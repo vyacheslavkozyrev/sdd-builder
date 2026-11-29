@@ -84,7 +84,8 @@ describe('F-11 AC-042 a selected arrow shows the connection panel', () => {
     const panel = panelFor(demo, arrowSelection('intake', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'));
     expect(panel).toEqual({
       kind: 'arrow',
-      arrow: { sourceName: 'Intake', targetName: 'Build' },
+      arrow: { source: 'intake', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' },
+      names: { sourceName: 'Intake', targetName: 'Build' },
     });
   });
 
@@ -97,7 +98,8 @@ describe('F-11 AC-042 one item is selected at a time', () => {
   it('F-11 AC-042 selecting an arrow after a flow shows only the arrow panel', () => {
     expect(panelFor(demo, arrowSelection('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'ship'))).toEqual({
       kind: 'arrow',
-      arrow: { sourceName: 'Build', targetName: 'Ship' },
+      arrow: { source: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', target: 'ship' },
+      names: { sourceName: 'Build', targetName: 'Ship' },
     });
   });
 

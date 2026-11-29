@@ -5,7 +5,9 @@ import { deleteFlow } from './delete.js';
 import { editFlowField, setFlowApproval } from './fields.js';
 import type { Model, Pipeline, RowResult, Rule } from './fields.js';
 import type { Flow } from './model.js';
-import { ArgumentRows, ArtifactRows, RuleTagRows } from './RowEditors.js';
+import { ArgumentRows } from './ArgumentRows.js';
+import { ArtifactRows } from './ArtifactRows.js';
+import { RuleTagRows } from './RuleTagRows.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { getFlowPanelStyles } from './flowPanelStyles.js';
 import { isEmptyText, keyUpText, refusalOf } from './requiredText.js';
@@ -13,7 +15,8 @@ import { isEmptyText, keyUpText, refusalOf } from './requiredText.js';
 // The flow panel of the Pipeline tab (F-11 AC-019, AC-020 to AC-023, AC-027, AC-028). It shows the
 // fields of the selected flow in this order: name, description, arguments, model, body, outcome
 // artifacts, rule tags, Human approval. The argument, artifact and rule tag lists are the row editors of
-// RowEditors.tsx, the same ones the pipeline panel uses. There is no checks field and no next-flow field.
+// ArgumentRows.tsx, RuleTagRows.tsx and ArtifactRows.tsx, the same ones the pipeline panel uses. There is no
+// checks field and no next-flow field.
 //
 // Each edit goes through the parser's field rules (fields.ts). An accepted edit is reported to the
 // caller as the new pipeline. A refused edit keeps the saved value in the field and shows the parser's reason

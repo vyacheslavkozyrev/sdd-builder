@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { pipeline as core } from '@sddbuilder/core';
 import { buildProjectConfig, buildRequestBody } from '../src/analyze/config.js';
-import { defaultPipelineValue, type WizardValues } from '../src/wizard/state.js';
+import { type WizardValues } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 // The path of every `index` key in a JSON value, at any level; an empty list when there is none.
 function indexKeysIn(value: unknown, path = '$'): string[] {

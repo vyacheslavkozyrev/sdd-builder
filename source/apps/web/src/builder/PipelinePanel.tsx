@@ -5,7 +5,8 @@ import { getFlowPanelStyles } from './flowPanelStyles.js';
 import type { Model, Pipeline, Rule } from './fields.js';
 import { editPipelineField } from './pipelineFields.js';
 import type { PipelineField, PipelineFieldResult } from './pipelineFields.js';
-import { ArgumentRows, RuleTagRows } from './RowEditors.js';
+import { ArgumentRows } from './ArgumentRows.js';
+import { RuleTagRows } from './RuleTagRows.js';
 import { emptyReasonOf, isEmptyText, keyUpText, refusalOf } from './requiredText.js';
 
 // The pipeline panel of the Pipeline tab (F-11 AC-042, AC-043 to AC-045). It is shown when no flow and no
@@ -16,9 +17,9 @@ import { emptyReasonOf, isEmptyText, keyUpText, refusalOf } from './requiredText
 // Each text, model and tools edit goes through the parser's field rules (pipelineFields.ts, which uses
 // `parseProjectConfig` in core). An accepted edit is reported to the caller as the new pipeline. A refused
 // edit keeps the saved value and shows the parser's reason beneath the field; the required name shows it only while
-// it is empty (device fix 2026-11-24). The argument and rule tag
-// lists are the row editors of RowEditors.tsx, the same ones the flow panel uses. The panel has no Delete
-// control: the pipeline cannot be removed.
+// it is empty (device fix 2026-11-24). The argument and rule tag lists are the row editors (ArgumentRows.tsx,
+// RuleTagRows.tsx), the same ones the flow panel uses. The panel has no Delete control: the pipeline cannot be
+// removed.
 
 // The models offered by the model field (AC-045). The blank option unsets the model.
 const MODELS: readonly Model[] = ['haiku', 'sonnet', 'opus', 'inherit'];

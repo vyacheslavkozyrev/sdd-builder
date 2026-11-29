@@ -115,9 +115,3 @@ export function structureMarks(pipelineState: Pipeline, rules: readonly Rule[]):
     blockedFlowIds: pipelineState.flows.filter((flow) => blockedIndexes.has(flow.index)).map((flow) => flow.id),
   };
 }
-
-// The controls the builder turns off because of the marks. None: blockers disable no control, so the
-// editing, Delete flow, Delete connection, + and the drags stay available (AC-037).
-export function disabledControls(): readonly string[] {
-  return [];
-}

@@ -2,8 +2,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { pipeline as core } from '@sddbuilder/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ArgumentRows, ArtifactRows, RuleTagRows, TEMPLATE_HELP_TEXT } from '../src/builder/RowEditors.js';
-import type { ListTarget } from '../src/builder/RowEditors.js';
+import { ArgumentRows } from '../src/builder/ArgumentRows.js';
+import { ArtifactRows, TEMPLATE_HELP_TEXT } from '../src/builder/ArtifactRows.js';
+import { RuleTagRows } from '../src/builder/RuleTagRows.js';
+import type { ListTarget } from '../src/builder/rowShared.js';
 import { FlowPanel } from '../src/builder/FlowPanel.js';
 import { PipelinePanel } from '../src/builder/PipelinePanel.js';
 import {

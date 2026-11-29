@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildProjectConfig } from '../src/analyze/config.js';
 import { projectTree, type TreeNode } from '../src/analyze/tree.js';
 import { loadGenerationTemplates } from '../src/analyze/templates.js';
-import { defaultPipelineValue, type RuleValues, type WizardValues } from '../src/wizard/state.js';
+import { type RuleValues, type WizardValues } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 function valuesWith(rules: readonly RuleValues[]): WizardValues {
   return {

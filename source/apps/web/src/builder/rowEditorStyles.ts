@@ -3,8 +3,9 @@ import { FIELD_HEIGHT, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 
 // Style getter for the row and list editors of the builder panels (.claude/rules/web-styling.md). It takes
-// the theme and returns the style objects RowEditors passes to `sx`. Colours come from the theme's palette;
-// the title, the plus and minus buttons and the field surfaces are the shared shapes of common.ts.
+// the theme and returns the style objects the row editors (ArgumentRows, RuleTagRows, ArtifactRows) pass to
+// `sx`. Colours come from the theme's palette; the title, the plus and minus buttons and the field surfaces are
+// the shared shapes of common.ts.
 
 export interface RowEditorStyles {
   // One list: its title row, then its rows, then its new row or group.

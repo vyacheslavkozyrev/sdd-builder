@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Pipeline, Rule } from '../src/builder/fields.js';
 import { PipelinePanel } from '../src/builder/PipelinePanel.js';
 import { editPipelineField, type PipelineFieldEdit } from '../src/builder/pipelineFields.js';
-import { defaultPipelineValue } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 // The pipeline panel is rendered in the DOM, so this file runs in jsdom (architecture.md §5).
 

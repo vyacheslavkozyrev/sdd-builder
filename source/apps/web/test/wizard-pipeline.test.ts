@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { pipeline as core } from '@sddbuilder/core';
-import {
-  createInitialWizardState,
-  defaultPipelineValue,
-  emptyPipelineValue,
-  wizardReducer,
-  type WizardState,
-} from '../src/wizard/state.js';
+import { createInitialWizardState, emptyPipelineValue, wizardReducer, type WizardState } from '../src/wizard/state.js';
 import { addBlock } from '../src/builder/blocks.js';
 import { flowArrows } from '../src/builder/blockArrows.js';
-import { valuesWith } from './wizardValues.js';
+import { defaultPipelineValue, valuesWith } from './wizardValues.js';
 
 type Pipeline = core.Pipeline;
 

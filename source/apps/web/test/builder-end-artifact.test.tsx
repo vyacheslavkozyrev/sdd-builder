@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { pipeline as core } from '@sddbuilder/core';
-import { EndPanel } from '../src/builder/BlockPanel.js';
+import { EndPanel } from '../src/builder/EndPanel.js';
 import { addBlock } from '../src/builder/blocks.js';
 import { addFlowArtifact, toDocument, type Pipeline } from '../src/builder/fields.js';
 

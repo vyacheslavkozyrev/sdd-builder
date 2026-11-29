@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { pipeline as core } from '@sddbuilder/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addAgentArgument, addAgentRuleTag, addAgentTool } from '../src/builder/blockAgentFields.js';
-import { AgentPanel } from '../src/builder/BlockPanel.js';
+import { AgentPanel } from '../src/builder/AgentPanel.js';
 import type { Pipeline, Rule } from '../src/builder/fields.js';
 
 // The Agent lists of the panel are rendered in the DOM, so this file runs in jsdom (architecture.md §5).

@@ -29,11 +29,12 @@ export interface ArrowPanel {
   readonly targetName: string;
 }
 
-// The panel shown for the selection: the pipeline, a flow, or an arrow.
+// The panel shown for the selection: the pipeline, a flow, or an arrow. The arrow panel carries the arrow, which its
+// Delete connection needs, and the names of its two flows, which it shows.
 export type Panel =
   | { readonly kind: 'pipeline'; readonly pipeline: Pipeline }
   | { readonly kind: 'flow'; readonly flow: Flow }
-  | { readonly kind: 'arrow'; readonly arrow: ArrowPanel };
+  | { readonly kind: 'arrow'; readonly arrow: Arrow; readonly names: ArrowPanel };
 
 // The panel data for `arrow`, frozen so that no caller can write a name. An arrow that is not in
 // the pipeline is a programmer error and throws (as in connect.ts).
@@ -60,7 +61,7 @@ export function panelFor(pipelineState: Pipeline, selection: Selection): Panel {
       return { kind: 'flow', flow };
     }
     case 'arrow':
-      return { kind: 'arrow', arrow: arrowPanel(pipelineState, selection.arrow) };
+      return { kind: 'arrow', arrow: selection.arrow, names: arrowPanel(pipelineState, selection.arrow) };
   }
 }
 

@@ -3,7 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { pipeline as core } from '@sddbuilder/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { editAgentField } from '../src/builder/blockFields.js';
-import { AgentPanel, ConditionPanel, EndPanel, StartPanel } from '../src/builder/BlockPanel.js';
+import { AgentPanel } from '../src/builder/AgentPanel.js';
+import { ConditionPanel } from '../src/builder/ConditionPanel.js';
+import { EndPanel } from '../src/builder/EndPanel.js';
+import { StartPanel } from '../src/builder/StartPanel.js';
 import { editConditionDescription, setConditionRoundLimit } from '../src/builder/blockCondition.js';
 import type { Pipeline } from '../src/builder/fields.js';
 

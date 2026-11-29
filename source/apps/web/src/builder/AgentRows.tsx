@@ -11,7 +11,7 @@ import type { Pipeline, Rule } from './fields.js';
 // 2026-11-24). It is a compact list: a title with + in it, then one row per tool with its minus. The + opens a line
 // for a new value; the line is saved when focus leaves it or Enter is pressed, through the functions of
 // blockAgentFields.ts, which check the value. A refused value keeps the saved list and shows its reason beneath the
-// list. The argument and rule tag lists are the row editors of RowEditors.tsx with the Agent target.
+// list. The argument and rule tag lists are the row editors (ArgumentRows.tsx, RuleTagRows.tsx) with the Agent target.
 
 export interface AgentListProps {
   readonly flowId: string;

@@ -14,7 +14,8 @@ import {
   type RuleActions,
 } from '../src/wizard/RuleList.js';
 import type { RuleValues, WizardState, WizardValues } from '../src/wizard/state.js';
-import { createInitialWizardState, defaultPipelineValue, wizardReducer } from '../src/wizard/state.js';
+import { createInitialWizardState, wizardReducer } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 const BLANK_VALUES: WizardValues = {
   name: '',

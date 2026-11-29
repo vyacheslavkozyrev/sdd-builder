@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pipeline } from '@sddbuilder/core';
 import { addFlow } from '../src/builder/model.js';
 import { addBlock } from '../src/builder/blocks.js';
-import { disabledControls, structureMarks } from '../src/builder/marks.js';
+import { structureMarks } from '../src/builder/marks.js';
 import type { Pipeline, PlacedFinding, StructureMarks } from '../src/builder/marks.js';
 
 type Flow = pipeline.Flow;
@@ -166,19 +166,6 @@ describe('F-11 AC-036 a finding with no drawn item is listed, with its path and 
       'pipeline.flows.0.name',
       'pipeline.flows.0.body',
     ]);
-  });
-});
-
-describe('F-11 AC-037 blockers disable no control', () => {
-  it('reports no disabled control while a blocker exists', () => {
-    const state = pipelineOf({ ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), body: '' }, flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'));
-    const marks = structureMarks(state, []);
-    expect(marks.blockedFlowIds.length).toBeGreaterThan(0);
-    expect(disabledControls()).toEqual([]);
-  });
-
-  it('reports no disabled control when there is no blocker either', () => {
-    expect(disabledControls()).toEqual([]);
   });
 });
 
@@ -397,7 +384,6 @@ describe('F-12 AC-047 a new unlinked block is not refused, and its marks say wha
     expect(onNew.length).toBeGreaterThan(0);
     expect(onNew.map((entry) => entry.finding.path)).toContain('pipeline.flows.0.blocks.2.description');
     expect(marks.blockedFlowIds).toEqual(['ea3211a4-b64b-5204-9451-6fe12fd7c655']);
-    expect(disabledControls()).toEqual([]);
   });
 });
 
@@ -418,7 +404,6 @@ describe('F-16 AC-021 a repeat id from an earlier session is not extended and st
     expect(repeated.length).toBeGreaterThan(0);
     expect(repeated.every((entry) => entry.placement.kind === 'block')).toBe(true);
     expect(marks.blockedFlowIds).toEqual(['ea3211a4-b64b-5204-9451-6fe12fd7c655']);
-    expect(disabledControls()).toEqual([]);
   });
 });
 
@@ -428,6 +413,5 @@ describe('F-12 AC-048 marks are read-only', () => {
     const before = JSON.stringify(state);
     structureMarks(state, []);
     expect(JSON.stringify(state)).toBe(before);
-    expect(disabledControls()).toEqual([]);
   });
 });

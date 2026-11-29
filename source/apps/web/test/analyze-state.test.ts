@@ -11,7 +11,8 @@ import {
   type AnalysisState,
 } from '../src/analyze/analysisState.js';
 import { buildProjectConfig } from '../src/analyze/config.js';
-import { defaultPipelineValue, type WizardValues } from '../src/wizard/state.js';
+import { type WizardValues } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 function valuesWith(overrides: Partial<WizardValues>): WizardValues {
   return {

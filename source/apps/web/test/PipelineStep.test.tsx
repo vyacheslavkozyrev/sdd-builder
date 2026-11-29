@@ -15,8 +15,8 @@ import { theme } from '../src/theme.js';
 import { builderRules, PipelineStep } from '../src/wizard/PipelineStep.js';
 import { getPipelineStepStyles } from '../src/wizard/pipelineStepStyles.js';
 import type { RuleValues, WizardValues } from '../src/wizard/state.js';
-import { defaultPipelineValue, emptyPipelineValue } from '../src/wizard/state.js';
-import { valuesWith } from './wizardValues.js';
+import { emptyPipelineValue } from '../src/wizard/state.js';
+import { defaultPipelineValue, valuesWith } from './wizardValues.js';
 
 // The Workflow step (F-11 AC-002, AC-031, screen 01 and 06). The canvas is React Flow, so its props are
 // captured by a wrapper (as in Canvas.test.tsx) and the handlers the step wires are called the way React
@@ -1037,5 +1037,25 @@ describe('F-16 AC-023 an argument added in a document with new flows survives a 
 
     expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
+  });
+});
+
+describe('F-11 AC-037 blockers disable no control', () => {
+  it('keeps Add flow, the flow tab and the block toolbox enabled while a flow has a blocker', () => {
+    const pipeline = defaultPipelineValue();
+    const blocked = pipeline.flows[0];
+    if (blocked === undefined) throw new Error('the default pipeline has no flow');
+    const flows = pipeline.flows.map((flow) => (flow.id === blocked.id ? { ...flow, body: '' } : flow));
+    renderStep({ ...valuesWith('Tracker', ''), pipeline: { ...pipeline, flows } });
+
+    expect((screen.getByRole('button', { name: 'Add flow' }) as HTMLButtonElement).disabled).toBe(false);
+    const tab = tabNamed(blocked.name);
+    expect(tab.getAttribute('aria-disabled')).not.toBe('true');
+
+    fireEvent.click(tab);
+    const toolbar = screen.getByRole('toolbar', { name: 'Add a block' });
+    for (const name of ['Agent', 'Condition', 'End']) {
+      expect((within(toolbar).getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(false);
+    }
   });
 });

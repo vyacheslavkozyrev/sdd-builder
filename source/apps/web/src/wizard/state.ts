@@ -74,19 +74,6 @@ function emptyStack(): StackValues {
   return { language: '', framework: '', platform: '', buildTool: '', testFramework: '' };
 }
 
-// A fresh copy of the default pipeline (F-11 AC-039, AC-040). The default is cloned before it is checked,
-// so no two wizard states share the object or any array inside it. It is checked by the parser: the
-// default is data, and a default that the parser refuses is a programmer error.
-export function defaultPipelineValue(): Pipeline {
-  const parsed = core.parseProjectConfig({
-    schemaVersion: 2,
-    rules: [],
-    pipeline: structuredClone(core.defaultPipeline),
-  });
-  if (!parsed.ok) throw new Error(`the default pipeline is refused: ${JSON.stringify(parsed.problems)}`);
-  return parsed.config.pipeline;
-}
-
 // A new project starts with an empty pipeline (F-16 AC-019): no flow, no argument, no name or description.
 // The parser refuses it until the user adds a flow and a name, so /analyze answers 422 with those problems.
 export function emptyPipelineValue(): Pipeline {

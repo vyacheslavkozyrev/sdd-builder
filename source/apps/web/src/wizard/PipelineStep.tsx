@@ -2,12 +2,22 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { pipeline } from '@sddbuilder/core';
-import { AgentPanel, ConditionPanel, EndPanel, StartPanel } from '../builder/BlockPanel.js';
+import { AgentPanel } from '../builder/AgentPanel.js';
+import { ConditionPanel } from '../builder/ConditionPanel.js';
+import { EndPanel } from '../builder/EndPanel.js';
+import { StartPanel } from '../builder/StartPanel.js';
 import { BlockArrowPanel, ConnectionPanel } from '../builder/ConnectionPanel.js';
 import { BlockCanvas } from '../builder/BlockCanvas.js';
 import { Canvas } from '../builder/Canvas.js';
-import type { BlockSelection } from '../builder/panel.js';
-import { afterDeleteBlock, blockPanelFor } from '../builder/panel.js';
+import {
+  afterDeleteBlock,
+  afterDeleteFlow,
+  blockPanelFor,
+  panelFor,
+  type BlockSelection,
+  type PanelState,
+  type Selection,
+} from '../builder/panel.js';
 import { flowArrows } from '../builder/blockArrows.js';
 import type { BlockArrow, OutputName } from '../builder/blockArrows.js';
 import { addBlock } from '../builder/blocks.js';
@@ -15,15 +25,13 @@ import type { BlockKind } from '../builder/blocks.js';
 import type { Rule } from '../builder/fields.js';
 import { ErrorPanel } from '../builder/ErrorPanel.js';
 import { FlowPanel } from '../builder/FlowPanel.js';
-import { CurrentPipelineContext } from '../builder/RowEditors.js';
+import { CurrentPipelineContext } from '../builder/rowShared.js';
 import { canvasLayout } from '../builder/layout.js';
 import { findingsOfBlock, WarningNote, warningsAt } from '../builder/MarkViews.js';
 import { structureMarks } from '../builder/marks.js';
 import type { StructureMarks } from '../builder/marks.js';
 import { addFlow } from '../builder/model.js';
 import type { Flow, Pipeline, Tab } from '../builder/model.js';
-import { afterDeleteFlow } from '../builder/panel.js';
-import type { PanelState, Selection } from '../builder/panel.js';
 import { PipelinePanel } from '../builder/PipelinePanel.js';
 import { PipelineTabs } from '../builder/PipelineTabs.js';
 import { ruleId, ruleIdProblem } from './technical.js';
@@ -378,8 +386,10 @@ function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
     );
   }
 
+  // The panel of the selected item comes from `panelFor`, the one rule for it (F-11 AC-042).
+  const selectedPanel = panelFor(pipelineState, selection);
   const properties = (() => {
-    switch (selection.kind) {
+    switch (selectedPanel.kind) {
       case 'pipeline':
         return {
           title: 'Pipeline',
@@ -389,7 +399,7 @@ function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
           ),
         };
       case 'flow': {
-        const flow = flowNamed(pipelineState, selection.id);
+        const { flow } = selectedPanel;
         return {
           title: `Flow: ${flow.name}`,
           subtitle: `Generates .claude/commands/${pipeline.flowFileName(flow)}.md`,
@@ -410,7 +420,7 @@ function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
           title: 'Connection',
           subtitle: 'An arrow only points one flow to another.',
           body: (
-            <ConnectionPanel pipelineState={pipelineState} arrow={selection.arrow} onDelete={deleteConnectionDone} />
+            <ConnectionPanel pipelineState={pipelineState} arrow={selectedPanel.arrow} onDelete={deleteConnectionDone} />
           ),
         };
     }

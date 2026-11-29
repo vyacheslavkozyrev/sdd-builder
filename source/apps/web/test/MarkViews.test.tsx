@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findingsOfBlock, markedItems, WarningNote, warningsAt } from '../src/builder/MarkViews.js';
 import { ErrorPanel } from '../src/builder/ErrorPanel.js';
-import { AgentPanel } from '../src/builder/BlockPanel.js';
+import { AgentPanel } from '../src/builder/AgentPanel.js';
 import { BlockCanvas } from '../src/builder/BlockCanvas.js';
 import type { Flow } from '../src/builder/model.js';
 import { structureMarks } from '../src/builder/marks.js';

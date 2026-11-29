@@ -6,7 +6,8 @@ import { theme } from '../src/theme.js';
 import type { RuleActions } from '../src/wizard/RuleList.js';
 import { ARCHITECTURE_HELP_LINE, STACK_HELP_LINES, TechnicalStep } from '../src/wizard/TechnicalStep.js';
 import type { ProjectValuesPatch, StackValues, WizardState, WizardValues } from '../src/wizard/state.js';
-import { defaultPipelineValue, wizardReducer } from '../src/wizard/state.js';
+import { wizardReducer } from '../src/wizard/state.js';
+import { defaultPipelineValue } from './wizardValues.js';
 
 const EMOJI = '\u{1F600}'; // one code point, two UTF-16 units
 

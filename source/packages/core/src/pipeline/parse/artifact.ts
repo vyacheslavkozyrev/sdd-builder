@@ -1,10 +1,4 @@
-import {
-  childPath,
-  readList,
-  readObject,
-  readText,
-  type ProblemCollector,
-} from '../check/primitives.js';
+import { checkKeys, childPath, readList, readObject, readText, type ProblemCollector } from '../check/primitives.js';
 import type { Artifact } from '../model.js';
 
 // The outcome artifacts of a flow (pipeline-schema.md §2, `artifact`; decision 38; AC-036 to AC-039,
@@ -22,20 +16,7 @@ function readArtifact(value: unknown, path: string, problems: ProblemCollector):
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!ARTIFACT_KEYS.includes(key)) {
-      problems.add(childPath(path, key), `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of ARTIFACT_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, ARTIFACT_KEYS, ARTIFACT_KEYS, problems)) return undefined;
 
   const labelPath = childPath(path, 'label');
   const label = readText(record.label, labelPath, LABEL_RULE, problems);

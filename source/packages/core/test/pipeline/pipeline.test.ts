@@ -174,10 +174,10 @@ describe('F-02 AC-019 the pipeline argument rows follow the argument rules and n
     ]);
   });
 
-  it('reports a row with an unknown key at the path of the row, as the flow arguments do', () => {
+  it('reports a row with an unknown key at the path of that key, as the flow arguments do (AC-007)', () => {
     const value = { ...validPipeline, arguments: [{ id: 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', required: true, hint: 'h', extra: 1 }] };
     expect(readP(value).problems).toEqual([
-      { path: 'pipeline.arguments.0', message: 'has an unknown key extra' },
+      { path: 'pipeline.arguments.0.extra', message: 'has an unknown key extra' },
     ]);
   });
 });

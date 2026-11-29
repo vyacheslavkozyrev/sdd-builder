@@ -220,6 +220,13 @@ Counts below are passing test cases whose title names the criterion (a table-dri
 
 ## Amendments
 
+```
+### Amendment — 2026-11-29 (lead review: one key check, unknown keys at the key's path)
+**Changed**: stories.md AC-066 now says an unknown key on a rule is refused at the path of that key, as AC-007 says. The nine readers share one `checkKeys` helper (check/primitives.ts); the argument and rule readers, which reported an unknown key at the row's path, now report it at the key's path like every other reader. The unused `readRequired` is removed. The path helpers of check/ and analyze/ are one module (check/paths.ts). `isFileSafeId` is renamed `isFileSafeName`, since ids are GUIDs (F-16 AC-028).
+**Reason**: AC-007 and AC-066 disagreed; the code followed AC-066 for two readers only. Duplicated loops and helpers recorded in Deferred Findings (T004, T005, T011; F-03 T003, T007).
+**Impact**: none on behaviour beyond the unknown-key path of an argument row or a rule. Tests updated.
+```
+
 ### Amendment — 2026-11-19 (list-item document index)
 **Changed**: `spec/specifications/F-02-pipeline-model/progress.md`; `source/packages/core/src/pipeline/model.ts` (Rule, Argument, Flow, the four block kinds gain `index: number`; `ruleTags` becomes `RuleTag { ruleId, index }`); parse readers `lists.ts`, `rules.ts`, `argument.ts`, `block.ts`, `start.ts`, `end.ts`, `condition.ts`, `agent.ts`, `flow.ts`, `pipeline.ts`; checks `ids.ts`, `block-links.ts`, `flow-links.ts`, `rule-tags.ts`; tests in ids, block-links, rule-tags, flow-links and the parser suites.
 **Reason**: the readers drop refused items and compacted the list, so every path after a refused item pointed at the wrong item (for example `ruleTags ["Bad Id", "missing"]` reported the unknown rule at `ruleTags.0`). Owner decision 2026-11-19: option 1, each kept item carries its document index. Tools, reads, writes and artifacts stay plain: no cross-check reads them, and their readers already report at document positions.

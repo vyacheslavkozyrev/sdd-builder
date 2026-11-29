@@ -24,14 +24,15 @@ export const ROOT_PATH = 'root';
 export const NONE_TEXT = 'none';
 export const NONE_REFUSAL = `'none' is not an artifact: leave it blank for an End that produces no artifact`;
 
-const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
-const ID_MAX = 60;
+const FILE_SAFE_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+const FILE_SAFE_NAME_MAX = 60;
 const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// The file-safe form of an id: lowercase letters, digits and hyphens, starting with a letter. Shared by the
-// readers and the structural analysis, so both use one pattern (F-03 AC-026, AC-027).
-export function isFileSafeId(value: string): boolean {
-  return ID_PATTERN.test(value);
+// The file-safe form of a name (an agent's name, which becomes its file name): lowercase letters, digits and
+// hyphens, starting with a letter. Shared by the reader and the structural analysis, so both use one pattern
+// (F-03 AC-026, AC-027). Ids are GUIDs and do not use it (F-16 AC-028).
+export function isFileSafeName(value: string): boolean {
+  return FILE_SAFE_NAME_PATTERN.test(value);
 }
 
 const MODELS: readonly Model[] = ['haiku', 'sonnet', 'opus', 'inherit'];
@@ -132,7 +133,7 @@ export function readId(value: unknown, path: string, problems: ProblemCollector)
 // A file-safe name (an agent's `name`, which becomes a file name): not an id, so it is not a GUID (F-02 AC-048).
 export function readFileSafeName(value: unknown, path: string, problems: ProblemCollector): string | undefined {
   if (typeof value !== 'string') return refuse(value, path, problems, 'a file-safe name (text)');
-  if (!isFileSafeId(value) || codePoints(value) > ID_MAX) {
+  if (!isFileSafeName(value) || codePoints(value) > FILE_SAFE_NAME_MAX) {
     problems.add(
       path,
       'must be a file-safe name: lowercase letters, digits and hyphens, starting with a letter, at most 60 characters',
@@ -149,20 +150,29 @@ export function readModel(value: unknown, path: string, problems: ProblemCollect
   return undefined;
 }
 
-// A required key: absent is a problem; present is read by `read`.
-export function readRequired<T>(
+// The keys of an object (F-02 AC-008): a key not in `allowed` is refused at its own path, and a key of `required`
+// that is absent is refused at the object's path. Returns true when every key passed, so the reader can go on.
+export function checkKeys(
   record: Record<string, unknown>,
-  key: string,
-  parentPath: string,
+  path: string,
+  allowed: readonly string[],
+  required: readonly string[],
   problems: ProblemCollector,
-  read: Reader<T>,
-): T | undefined {
-  const path = childPath(parentPath, key);
-  if (!Object.hasOwn(record, key)) {
-    problems.add(path, 'is required');
-    return undefined;
+): boolean {
+  let complete = true;
+  for (const key of Object.keys(record)) {
+    if (!allowed.includes(key)) {
+      problems.add(childPath(path, key), `has an unknown key ${key}`);
+      complete = false;
+    }
   }
-  return read(record[key], path, problems);
+  for (const key of required) {
+    if (!Object.hasOwn(record, key)) {
+      problems.add(path, `is missing the key ${key}`);
+      complete = false;
+    }
+  }
+  return complete;
 }
 
 // An optional key: absent is accepted; present is read by `read`, so `null` is refused (AC-010).

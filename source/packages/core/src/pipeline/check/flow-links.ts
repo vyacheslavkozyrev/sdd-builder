@@ -1,4 +1,5 @@
-import { childPath, ROOT_PATH } from './primitives.js';
+import { flowPath } from './paths.js';
+import { childPath } from './primitives.js';
 import type { Flow, Problem, ProjectConfig } from '../model.js';
 
 // Flow names and the `next` links between flows (decisions 38, 39; AC-028, AC-031 to AC-035).
@@ -8,12 +9,6 @@ import type { Flow, Problem, ProjectConfig } from '../model.js';
 // returns to a flow already in the chain (AC-034). In a pipeline of more than one flow, a flow with neither an
 // outgoing nor an incoming `next` is refused (AC-035). Each check returns its problems; an empty list means the
 // names and links are valid.
-
-const FLOWS_PATH = childPath(childPath(ROOT_PATH, 'pipeline'), 'flows');
-
-function flowPath(flow: Flow): string {
-  return childPath(FLOWS_PATH, String(flow.index));
-}
 
 export function checkFlowNames(config: Pick<ProjectConfig, 'pipeline'>): Problem[] {
   const seen = new Set<string>();

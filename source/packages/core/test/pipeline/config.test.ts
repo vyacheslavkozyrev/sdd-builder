@@ -259,7 +259,7 @@ describe('F-02 AC-007 an unknown key is refused at every level, with the path of
       'a rule',
       () => ({
         input: rootWith(cloneDefault(), { rules: [{ id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Text.', zeta: 1 }] }),
-        path: 'rules.0',
+        path: 'rules.0.zeta',
       }),
     ],
     [
@@ -275,7 +275,7 @@ describe('F-02 AC-007 an unknown key is refused at every level, with the path of
       () => {
         const pipeline = cloneDefault();
         ((pipeline.arguments as Doc[])[0] as Doc).zeta = 1;
-        return { input: rootWith(pipeline), path: 'pipeline.arguments.0' };
+        return { input: rootWith(pipeline), path: 'pipeline.arguments.0.zeta' };
       },
     ],
     [

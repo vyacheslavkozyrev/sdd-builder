@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkKeys,
   codePoints,
   createProblemCollector,
   readBoolean,
@@ -8,7 +9,6 @@ import {
   readModel,
   readObject,
   readOptional,
-  readRequired,
   readText,
   type ProblemCollector,
 } from '../../src/pipeline/check/primitives.js';
@@ -56,9 +56,9 @@ describe('F-02 AC-009 a value of the wrong JSON type is refused at its path', ()
     ]);
   });
 
-  it('refuses null for a required key', () => {
+  it('refuses null for a present key', () => {
     const problems = collector();
-    const result = readRequired({ next: null }, 'next', 'flow', problems, (v, p, q) => readId(v, p, q));
+    const result = readOptional({ next: null }, 'next', 'flow', problems, (v, p, q) => readId(v, p, q));
     expect(result).toBeUndefined();
     expect(problems.list()[0]?.path).toBe('flow.next');
   });
@@ -97,10 +97,28 @@ describe('F-02 AC-010 an absent optional key is accepted, a null one is refused'
     expect(problems.list()).toEqual([]);
   });
 
-  it('reports a required key that is absent, at its path', () => {
+});
+
+describe('F-02 AC-008 checkKeys refuses unknown keys at their own path and missing keys at the object', () => {
+  it('passes an object with every required key and no other', () => {
     const problems = collector();
-    expect(readRequired({}, 'id', 'flows[0]', problems, read)).toBeUndefined();
-    expect(problems.list()).toEqual([{ path: 'flows[0].id', message: 'is required' }]);
+    expect(checkKeys({ id: 'x', hint: 'y' }, 'rules.0', ['id', 'hint', 'note'], ['id', 'hint'], problems)).toBe(true);
+    expect(problems.list()).toEqual([]);
+  });
+
+  it('refuses an unknown key at the path of that key', () => {
+    const problems = collector();
+    expect(checkKeys({ id: 'x', index: 0 }, 'rules.0', ['id'], ['id'], problems)).toBe(false);
+    expect(problems.list()).toEqual([{ path: 'rules.0.index', message: 'has an unknown key index' }]);
+  });
+
+  it('refuses a missing key at the path of the object, after the unknown keys', () => {
+    const problems = collector();
+    expect(checkKeys({ extra: 1 }, 'flows.0', ['id'], ['id'], problems)).toBe(false);
+    expect(problems.list()).toEqual([
+      { path: 'flows.0.extra', message: 'has an unknown key extra' },
+      { path: 'flows.0', message: 'is missing the key id' },
+    ]);
   });
 });
 

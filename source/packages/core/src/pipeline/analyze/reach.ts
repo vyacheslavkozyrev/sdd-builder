@@ -1,4 +1,5 @@
-import { childPath, ROOT_PATH } from '../check/primitives.js';
+import { blockPath, FLOWS_PATH } from '../check/paths.js';
+import { childPath } from '../check/primitives.js';
 import type { Block, Flow, ProjectConfig, Route } from '../model.js';
 import type { PositionedFinding } from './finding.js';
 
@@ -9,12 +10,6 @@ import type { PositionedFinding } from './finding.js';
 // that is not reached gets one blocker at its path.
 
 const REACH_RULE = 'block-reach';
-const PIPELINE_PATH = childPath(ROOT_PATH, 'pipeline');
-const FLOWS_PATH = childPath(PIPELINE_PATH, 'flows');
-
-function blockPath(flow: Flow, block: Block): string {
-  return childPath(childPath(childPath(FLOWS_PATH, String(flow.index)), 'blocks'), String(block.index));
-}
 
 // The id a route leads to, or undefined for a `{stop}` route or a route that is absent (a partial model).
 function routeTarget(route: Route | undefined): string | undefined {

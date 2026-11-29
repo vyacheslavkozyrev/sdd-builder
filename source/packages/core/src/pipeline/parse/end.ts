@@ -1,4 +1,5 @@
 import {
+  checkKeys,
   childPath,
   describeValue,
   NONE_REFUSAL,
@@ -38,20 +39,7 @@ export function readEnd(
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!END_KEYS.includes(key)) {
-      problems.add(childPath(path, key), `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of REQUIRED_END_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, END_KEYS, REQUIRED_END_KEYS, problems)) return undefined;
 
   const id = readId(record.id, childPath(path, 'id'), problems);
   if (record.kind !== 'end') {

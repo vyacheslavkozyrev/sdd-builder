@@ -1,4 +1,5 @@
-import { childPath, isFileSafeId, ROOT_PATH } from '../check/primitives.js';
+import { blockPath, flowPath } from '../check/paths.js';
+import { childPath, isFileSafeName } from '../check/primitives.js';
 import type { AgentBlock, Block, Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
@@ -6,16 +7,6 @@ import type { PositionedFinding, Position } from './finding.js';
 // any other id (F-16 AC-028). An agent name must be file-safe (AC-027), since it names the agent file. A flow needs a name
 // and a body, and an agent needs a description, none of them blank (AC-028, AC-029). A flow's description and arguments may
 // be empty, so they are not checked here. Each finding sits at the path of the field it refuses.
-
-const FLOWS_PATH = childPath(childPath(ROOT_PATH, 'pipeline'), 'flows');
-
-function flowPath(flow: Flow): string {
-  return childPath(FLOWS_PATH, String(flow.index));
-}
-
-function blockPath(flow: Flow, block: Block): string {
-  return childPath(childPath(flowPath(flow), 'blocks'), String(block.index));
-}
 
 function isBlank(text: string): boolean {
   return !/\S/.test(text);
@@ -42,7 +33,7 @@ function identityAndTextOfAgent(flow: Flow, block: AgentBlock): PositionedFindin
   const position: Position = { flow: flow.index, block: block.index, slot: -1 };
   const findings: PositionedFinding[] = [];
 
-  if (!isFileSafeId(block.name)) {
+  if (!isFileSafeName(block.name)) {
     findings.push(
       blocker(
         'agent-name',

@@ -20,9 +20,9 @@ describe('F-02 AC-066 a rule requires id, title and text', () => {
     ]);
   });
 
-  it('refuses a rule with an unknown key with a problem at the rule path', () => {
+  it('refuses a rule with an unknown key with a problem at the path of that key (AC-007)', () => {
     expect(problemsOf({ ...validRoot, rules: [{ ...validRule, owner: 'me' }] })).toEqual([
-      { path: 'rules.0', message: 'has an unknown key owner' },
+      { path: 'rules.0.owner', message: 'has an unknown key owner' },
     ]);
   });
 

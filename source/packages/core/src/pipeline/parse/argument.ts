@@ -1,4 +1,5 @@
 import {
+  checkKeys,
   childPath,
   readBoolean,
   readId,
@@ -26,20 +27,7 @@ function readArgument(
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!ARGUMENT_KEYS.includes(key)) {
-      problems.add(path, `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of ARGUMENT_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, ARGUMENT_KEYS, ARGUMENT_KEYS, problems)) return undefined;
 
   const id = readId(record.id, childPath(path, 'id'), problems);
   const required = readBoolean(record.required, childPath(path, 'required'), problems);

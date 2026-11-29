@@ -1,7 +1,8 @@
 import {
+  checkKeys,
   childPath,
-  readModel,
   readList,
+  readModel,
   readObject,
   readOptional,
   readText,
@@ -50,20 +51,7 @@ export function readPipeline(value: unknown, path: string, problems: ProblemColl
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!PIPELINE_KEYS.includes(key)) {
-      problems.add(childPath(path, key), `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of REQUIRED_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, PIPELINE_KEYS, REQUIRED_KEYS, problems)) return undefined;
 
   const name = readText(record.name, childPath(path, 'name'), { max: 100, nonBlank: true }, problems);
   const description = readLongText(record.description, childPath(path, 'description'), problems);

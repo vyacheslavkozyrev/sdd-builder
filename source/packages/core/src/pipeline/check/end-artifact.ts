@@ -1,4 +1,5 @@
-import { childPath, NONE_REFUSAL, NONE_TEXT, ROOT_PATH } from './primitives.js';
+import { FLOWS_PATH } from './paths.js';
+import { childPath, NONE_REFUSAL, NONE_TEXT } from './primitives.js';
 import type { Flow, Problem, ProjectConfig } from '../model.js';
 
 // An End block names an artifact of its flow (pipeline-schema.md §2, `blockEnd`; AC-064, AC-065).
@@ -8,9 +9,6 @@ import type { Flow, Problem, ProjectConfig } from '../model.js';
 // no artifacts (AC-065). The text `none` is refused whether or not an artifact is labelled none (AC-032).
 // Returns the problems in document order; an empty list means every end names an artifact of its flow,
 // or none. Ends that did not parse are not seen here.
-
-const PIPELINE_PATH = childPath(ROOT_PATH, 'pipeline');
-const FLOWS_PATH = childPath(PIPELINE_PATH, 'flows');
 
 export function checkEndArtifacts(config: Pick<ProjectConfig, 'pipeline'>): Problem[] {
   const problems: Problem[] = [];

@@ -1,5 +1,6 @@
 import { flowArrowOrder } from '../flow-order.js';
-import { childPath, ROOT_PATH } from './primitives.js';
+import { blockPath } from './paths.js';
+import { childPath } from './primitives.js';
 import type { Block, ConditionBlock, Flow, Problem, ProjectConfig, Route } from '../model.js';
 
 // Block references inside a flow (pipeline-schema.md §3; AC-045, AC-046, AC-054, AC-059 to AC-062).
@@ -12,9 +13,6 @@ import type { Block, ConditionBlock, Flow, Problem, ProjectConfig, Route } from 
 // of another flow, or to an id that is no block, is refused at the path of the reference. Returns the
 // problems in document order; an empty list means every reference is valid. Routes that did not parse
 // are not seen here.
-
-const PIPELINE_PATH = childPath(ROOT_PATH, 'pipeline');
-const FLOWS_PATH = childPath(PIPELINE_PATH, 'flows');
 
 // The position of each block in the arrow order of its flow: "later" and "earlier" compare these positions.
 function positionsOf(flow: Flow): ReadonlyMap<string, number> {
@@ -44,13 +42,13 @@ function resolveTarget(flow: Flow, to: string, pipelineIds: ReadonlySet<string>)
 function checkStartOrAgentNext(
   flow: Flow,
   block: Block,
-  blockPath: string,
+  at: string,
   pipelineIds: ReadonlySet<string>,
   positions: ReadonlyMap<string, number>,
   problems: Problem[],
 ): void {
   if (block.kind !== 'start' && block.kind !== 'agent') return;
-  const path = childPath(blockPath, 'next');
+  const path = childPath(at, 'next');
   // A partial model (analysed, not parsed) may have no next: it is refused here instead of read.
   if (block.next === undefined) {
     problems.push({ path, message: 'must name a block of this flow, got nothing' });
@@ -121,14 +119,13 @@ export function checkBlockLinks(config: Pick<ProjectConfig, 'pipeline'>): Proble
   const problems: Problem[] = [];
 
   flows.forEach((flow) => {
-    const blocksPath = childPath(childPath(FLOWS_PATH, String(flow.index)), 'blocks');
     const positions = positionsOf(flow);
     flow.blocks.forEach((block) => {
-      const blockPath = childPath(blocksPath, String(block.index));
-      checkStartOrAgentNext(flow, block, blockPath, pipelineIds, positions, problems);
+      const at = blockPath(flow, block);
+      checkStartOrAgentNext(flow, block, at, pipelineIds, positions, problems);
       if (block.kind !== 'condition') return;
-      checkRoute(flow, block, block.true, childPath(blockPath, 'true'), pipelineIds, positions, problems);
-      checkRoute(flow, block, block.false, childPath(blockPath, 'false'), pipelineIds, positions, problems);
+      checkRoute(flow, block, block.true, childPath(at, 'true'), pipelineIds, positions, problems);
+      checkRoute(flow, block, block.false, childPath(at, 'false'), pipelineIds, positions, problems);
     });
   });
 

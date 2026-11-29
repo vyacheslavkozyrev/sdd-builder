@@ -1,10 +1,4 @@
-import {
-  childPath,
-  describeValue,
-  readId,
-  readObject,
-  type ProblemCollector,
-} from '../check/primitives.js';
+import { checkKeys, childPath, describeValue, readId, readObject, type ProblemCollector } from '../check/primitives.js';
 import type { StartBlock } from '../model.js';
 
 // The Start block of a flow (pipeline-schema.md §2, `blockStart`; AC-044). A start requires `id`,
@@ -23,20 +17,7 @@ export function readStart(
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!START_KEYS.includes(key)) {
-      problems.add(childPath(path, key), `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of START_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, START_KEYS, START_KEYS, problems)) return undefined;
 
   const id = readId(record.id, childPath(path, 'id'), problems);
   const next = readId(record.next, childPath(path, 'next'), problems);

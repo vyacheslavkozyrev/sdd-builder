@@ -1,3 +1,4 @@
+import { flowPath } from '../check/paths.js';
 import { childPath, ROOT_PATH } from '../check/primitives.js';
 import { flowFileName } from '../generate/flow-file.js';
 import { ruleFileName } from '../generate/rule-file.js';
@@ -12,7 +13,6 @@ import type { Position, PositionedFinding } from './finding.js';
 // one file twice, so the later one is a blocker at its title. A title with no letter or digit gives an empty file name, which
 // is a blocker at its title too (the same rule as a flow name, AC-014). The rule's id is not used for the name.
 
-const FLOWS_PATH = childPath(childPath(ROOT_PATH, 'pipeline'), 'flows');
 const RULES_PATH = childPath(ROOT_PATH, 'rules');
 const PIPELINE_FILE_NAME = 'pipeline';
 const NAME_RULE = 'command-file-name';
@@ -20,10 +20,6 @@ const CLASH_RULE = 'command-file-clash';
 const RULE_NAME_RULE = 'rule-file-name';
 const RULE_CLASH_RULE = 'rule-file-clash';
 const PIPELINE_POSITION: Position = { flow: -1, block: -1, slot: -1 };
-
-function flowPath(flow: Flow): string {
-  return childPath(FLOWS_PATH, String(flow.index));
-}
 
 function blocker(rule: string, flow: Flow, message: string): PositionedFinding {
   const position: Position = { flow: flow.index, block: -1, slot: -1 };

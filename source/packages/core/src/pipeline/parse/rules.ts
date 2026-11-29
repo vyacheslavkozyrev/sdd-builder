@@ -1,4 +1,5 @@
 import {
+  checkKeys,
   childPath,
   readId,
   readList,
@@ -19,20 +20,7 @@ function readRule(value: unknown, path: string, problems: ProblemCollector, inde
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!RULE_KEYS.includes(key)) {
-      problems.add(path, `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of RULE_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, RULE_KEYS, RULE_KEYS, problems)) return undefined;
 
   const id = readId(record.id, childPath(path, 'id'), problems);
   const title = readText(record.title, childPath(path, 'title'), { max: 100 }, problems);

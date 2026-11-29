@@ -243,7 +243,7 @@ This feature is an enabler: the stories are written for the developer who builds
 
 #### Acceptance Criteria
 
-- [ ] AC-066 `[auto]`: A rule requires `id`, `title` and `text`; `id` follows the id rule of AC-016. A rule missing one of the three keys, or with an unknown key, is refused with the path of the rule.
+- [ ] AC-066 `[auto]`: A rule requires `id`, `title` and `text`; `id` follows the id rule of AC-016. A rule missing one of the three keys is refused with the path of the rule; an unknown key is refused at the path of that key, as AC-007 says (amended 2026-11-29, lead review).
 - [ ] AC-067 `[auto]`: A rule `title` is at most 100 code points (100 is accepted; 101 is refused with the path of `title`). A rule `text` is at most 1,000 code points (1,001 is refused with the path of `text`).
 - [ ] AC-068 `[auto]`: A rule `id` is unique in the whole project: a rule id that equals another rule id, a flow id, a block id or an argument id is refused with the path of the later one.
 - [ ] AC-069 `[auto]`: The `rules` list may be empty. A pipeline with no rules and no rule tags is accepted.

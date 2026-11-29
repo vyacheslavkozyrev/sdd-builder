@@ -25,10 +25,10 @@ describe('F-02 AC-015 an argument row requires id, required and hint', () => {
     });
   });
 
-  it('refuses a row with an unknown key at the row path', () => {
+  it('refuses a row with an unknown key at the path of that key (AC-007)', () => {
     expect(read([{ ...validRow, default: 'x' }])).toEqual({
       rows: [],
-      problems: [{ path: `${LIST}.0`, message: 'has an unknown key default' }],
+      problems: [{ path: `${LIST}.0.default`, message: 'has an unknown key default' }],
     });
   });
 

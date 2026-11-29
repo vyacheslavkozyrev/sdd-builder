@@ -1,4 +1,4 @@
-import { childPath, ROOT_PATH } from '../check/primitives.js';
+import { blockPath, flowPath, FLOWS_PATH } from '../check/paths.js';
 import type { Block, Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
@@ -6,17 +6,7 @@ import type { PositionedFinding, Position } from './finding.js';
 // its own path, once for each Start after the first. A flow with no Start, or with no End, is refused at the flow's
 // path. An empty flow gets both blockers, Start first. A pipeline with no flow is refused at `root.pipeline.flows`.
 
-const PIPELINE_PATH = childPath(ROOT_PATH, 'pipeline');
-const FLOWS_PATH = childPath(PIPELINE_PATH, 'flows');
 const PIPELINE_POSITION: Position = { flow: -1, block: -1, slot: -1 };
-
-function flowPath(flow: Flow): string {
-  return childPath(FLOWS_PATH, String(flow.index));
-}
-
-function blockPath(flow: Flow, block: Block): string {
-  return childPath(childPath(flowPath(flow), 'blocks'), String(block.index));
-}
 
 function blocker(rule: string, path: string, position: Position, message: string): PositionedFinding {
   return { severity: 'blocker', rule, path, message, position };

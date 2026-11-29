@@ -1,4 +1,5 @@
 import {
+  checkKeys,
   childPath,
   readBoolean,
   readId,
@@ -43,20 +44,7 @@ export function readFlow(
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
-  let complete = true;
-  for (const key of Object.keys(record)) {
-    if (!FLOW_KEYS.includes(key)) {
-      problems.add(childPath(path, key), `has an unknown key ${key}`);
-      complete = false;
-    }
-  }
-  for (const key of REQUIRED_KEYS) {
-    if (!Object.hasOwn(record, key)) {
-      problems.add(path, `is missing the key ${key}`);
-      complete = false;
-    }
-  }
-  if (!complete) return undefined;
+  if (!checkKeys(record, path, FLOW_KEYS, REQUIRED_KEYS, problems)) return undefined;
 
   const id = readId(record.id, childPath(path, 'id'), problems);
   const name = readText(record.name, childPath(path, 'name'), { max: 100, nonBlank: true }, problems);

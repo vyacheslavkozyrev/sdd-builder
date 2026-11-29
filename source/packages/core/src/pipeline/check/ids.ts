@@ -1,3 +1,4 @@
+import { blockPath, flowPath, FLOWS_PATH, PIPELINE_PATH } from './paths.js';
 import { childPath, ROOT_PATH } from './primitives.js';
 import type { Argument, Block, Problem, ProjectConfig } from '../model.js';
 
@@ -24,9 +25,7 @@ interface AgentName {
 }
 
 const RULES_PATH = childPath(ROOT_PATH, 'rules');
-const PIPELINE_PATH = childPath(ROOT_PATH, 'pipeline');
 const PIPELINE_ARGUMENTS_PATH = childPath(PIPELINE_PATH, 'arguments');
-const FLOWS_PATH = childPath(PIPELINE_PATH, 'flows');
 
 function argumentOccurrences(list: readonly Argument[], listPath: string): Occurrence[] {
   return list.map((row) => ({
@@ -52,11 +51,11 @@ function collectOccurrences(config: Pick<ProjectConfig, 'rules' | 'pipeline'>): 
 
   occurrences.push(...argumentOccurrences(pipeline.arguments, PIPELINE_ARGUMENTS_PATH));
   pipeline.flows.forEach((flow) => {
-    const flowPath = childPath(FLOWS_PATH, String(flow.index));
-    occurrences.push({ id: flow.id, kind: 'flow', path: childPath(flowPath, 'id') });
-    occurrences.push(...argumentOccurrences(flow.arguments, childPath(flowPath, 'arguments')));
+    const at = flowPath(flow);
+    occurrences.push({ id: flow.id, kind: 'flow', path: childPath(at, 'id') });
+    occurrences.push(...argumentOccurrences(flow.arguments, childPath(at, 'arguments')));
     flow.blocks.forEach((block) => {
-      occurrences.push(...blockOccurrences(block, childPath(childPath(flowPath, 'blocks'), String(block.index))));
+      occurrences.push(...blockOccurrences(block, blockPath(flow, block)));
     });
   });
   return occurrences;

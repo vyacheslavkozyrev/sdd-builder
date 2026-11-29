@@ -12,8 +12,7 @@ const NOT_RUN = 'No analysis has run on this brief yet.';
 const REVIEW_NOT_FINISHED = 'The analysis did not finish. Analyze again.';
 const STALE_NOTE = 'The project changed since the last analysis. Analyze again.';
 const EARLIER_RESULT = 'Earlier result (not current)';
-const GREEN_RESULT ='Result: no blocker and no warning. You can generate the project.';
-const WARNING_RESULT = 'Result: a warning is present. Fix it, then Analyze again to generate.';
+const GREEN_RESULT = 'Result: no blocker. You can generate the project.';
 
 const SEVERITY_LABELS: Readonly<Record<FindingSeverity, string>> = {
   blocker: 'Blocker',
@@ -45,9 +44,9 @@ export interface ResultLine {
   readonly green: boolean;
 }
 
-// The result line for a current result, or `null` when there is none to show. Green wins: it needs no blocker, no
-// warning and a review that ran (AC-015, AC-016). Otherwise the first reason that applies is named, in the order of
-// the approved screens: an analysis that did not finish, then a blocker, then a warning.
+// The result line for a current result, or `null` when there is none to show. Green wins: it needs no blocker and a
+// review that ran (AC-015, AC-016, F-16 AC-034). Otherwise the first reason that applies is named, in the order of the
+// approved screens: an analysis that did not finish, then a blocker.
 export function resultLine(state: AnalysisState, configKey: string): ResultLine | null {
   if (state.kind !== 'result') return null;
   if (isGreen(state, configKey)) return { text: GREEN_RESULT, green: true };
@@ -58,9 +57,6 @@ export function resultLine(state: AnalysisState, configKey: string): ResultLine 
   }
   if (findings.some((finding) => finding.severity === 'blocker')) {
     return { text: `Result: ${countText(findings)}. Fix the blocker, then Analyze again.`, green: false };
-  }
-  if (findings.some((finding) => finding.severity === 'warning')) {
-    return { text: WARNING_RESULT, green: false };
   }
   return null;
 }

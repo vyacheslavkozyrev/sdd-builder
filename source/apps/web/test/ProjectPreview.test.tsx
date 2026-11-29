@@ -98,7 +98,6 @@ describe('F-13 AC-025 Generate and download stays disabled with its reason', () 
     ['not run', { kind: 'not-run' }, 'Run Analyze first'],
     ['out of date', analysisResult('older-configuration', review('ok')), 'Run Analyze first'],
     ['a blocker', analysisResult(KEY, review('ok', [{ severity: 'blocker', subject: 'Idea', message: 'Empty.' }])), 'Fix the blocker to generate'],
-    ['a warning', analysisResult(KEY, review('ok', [{ severity: 'warning', subject: 'Rules', message: 'None.' }])), 'Fix the warning to generate'],
     ['a failed review', analysisResult(KEY, review('failed')), 'Analysis failed. Analyze again to generate.'],
     ['an error', analysisError(KEY, 429, {}), 'Run Analyze first'],
   ];
@@ -116,5 +115,21 @@ describe('F-13 AC-025 Generate and download stays disabled with its reason', () 
     view(analysisResult(KEY, review('ok', [{ severity: 'info', subject: 'Flow', message: 'No check is set.' }])));
     expect(screen.queryByText('Run Analyze first')).toBeNull();
     expect(screen.queryByText('Fix the blocker to generate')).toBeNull();
+  });
+});
+
+describe('F-16 AC-034 Generate and download is enabled on warnings and info, with no reason', () => {
+  it('F-16 AC-034 is enabled with a warning and shows no reason', () => {
+    view(analysisResult(KEY, review('ok', [{ severity: 'warning', subject: 'Rules', message: 'None.' }])));
+    const button = screen.getByRole('button', { name: 'Generate and download' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.queryByText('Fix the warning to generate')).toBeNull();
+  });
+
+  it('F-16 AC-034 is enabled with an info finding only and shows no reason', () => {
+    view(analysisResult(KEY, review('ok', [{ severity: 'info', subject: 'Flow', message: 'No check is set.' }])));
+    const button = screen.getByRole('button', { name: 'Generate and download' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.queryByText('Run Analyze first')).toBeNull();
   });
 });

@@ -54,11 +54,11 @@ export function isOutOfDate(state: AnalysisState, key: string): boolean {
   return state.kind !== 'not-run' && state.key !== key;
 }
 
-// Green only for a result on the current configuration, with the review `ok` and no blocker or warning in either
-// list of findings. An info finding does not stop it (AC-015).
+// Green only for a result on the current configuration, with the review `ok` and no blocker in either list of
+// findings. A warning or an info finding does not stop it (AC-015, F-16 AC-034).
 export function isGreen(state: AnalysisState, key: string): boolean {
   if (state.kind !== 'result' || state.key !== key) return false;
   const { result } = state;
   if (result.review.status !== 'ok') return false;
-  return [...result.findings, ...result.review.findings].every((finding) => finding.severity === 'info');
+  return ![...result.findings, ...result.review.findings].some((finding) => finding.severity === 'blocker');
 }

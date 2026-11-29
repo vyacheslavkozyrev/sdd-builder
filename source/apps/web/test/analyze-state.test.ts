@@ -50,7 +50,7 @@ function stateWith(analysis: AnalysisResult, key = KEY): AnalysisState {
   return analysisResult(key, analysis);
 }
 
-describe('F-13 AC-015 green only for a current, ok result with no blocker or warning', () => {
+describe('F-13 AC-015 F-16 AC-034 green only for a current, ok result with no blocker', () => {
   const cases: Array<{ name: string; state: AnalysisState; green: boolean }> = [
     { name: 'a result with no findings and review ok is green', state: stateWith(result({})), green: true },
     {
@@ -69,14 +69,14 @@ describe('F-13 AC-015 green only for a current, ok result with no blocker or war
       green: false,
     },
     {
-      name: 'a structural warning stops it',
+      name: 'F-16 AC-034 a structural warning does not stop it',
       state: stateWith(result({ findings: [finding('warning')] })),
-      green: false,
+      green: true,
     },
     {
-      name: 'a review warning stops it',
+      name: 'F-16 AC-034 a review warning does not stop it',
       state: stateWith(result({ reviewFindings: [finding('warning')] })),
-      green: false,
+      green: true,
     },
     {
       name: 'a review blocker stops it',
@@ -94,9 +94,9 @@ describe('F-13 AC-015 green only for a current, ok result with no blocker or war
       green: false,
     },
     {
-      name: 'an info finding beside a warning does not make it green',
+      name: 'F-16 AC-034 an info finding beside a warning does not stop it',
       state: stateWith(result({ findings: [finding('info'), finding('warning')] })),
-      green: false,
+      green: true,
     },
     { name: 'not run is not green', state: { kind: 'not-run' }, green: false },
     { name: 'pending is not green', state: startAnalysis(KEY), green: false },

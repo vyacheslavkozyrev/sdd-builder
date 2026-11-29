@@ -11,7 +11,6 @@ import {
 import {
   ANALYSIS_FAILED,
   FIX_BLOCKER,
-  FIX_WARNING,
   RUN_ANALYZE_FIRST,
   generateDisabledReason,
 } from '../src/analyze/generateReason.js';
@@ -81,16 +80,6 @@ describe('F-13 AC-017 each state where Generate is disabled gives one reason, th
       reason: FIX_BLOCKER,
     },
     {
-      name: 'a warning in the structural findings gives Fix the warning',
-      state: stateWith(result({ findings: [finding('warning')] })),
-      reason: FIX_WARNING,
-    },
-    {
-      name: 'a warning in the review findings gives Fix the warning',
-      state: stateWith(result({ reviewFindings: [finding('warning')] })),
-      reason: FIX_WARNING,
-    },
-    {
       name: 'a failed review gives Analysis failed',
       state: stateWith(result({ status: 'failed' })),
       reason: ANALYSIS_FAILED,
@@ -111,9 +100,9 @@ describe('F-13 AC-017 each state where Generate is disabled gives one reason, th
       reason: FIX_BLOCKER,
     },
     {
-      name: 'a warning wins over a failed review',
+      name: 'F-16 AC-034 a failed review wins over a warning',
       state: stateWith(result({ status: 'skipped', reviewFindings: [finding('warning')] })),
-      reason: FIX_WARNING,
+      reason: ANALYSIS_FAILED,
     },
   ];
 
@@ -122,6 +111,16 @@ describe('F-13 AC-017 each state where Generate is disabled gives one reason, th
       expect(generateDisabledReason(state, KEY)).toBe(reason);
     });
   }
+});
+
+describe('F-13 AC-017 F-16 AC-034 a warning does not disable Generate, so it gives no reason', () => {
+  it('F-13 AC-017 F-16 AC-034 a warning in the structural findings gives no reason', () => {
+    expect(generateDisabledReason(stateWith(result({ findings: [finding('warning')] })), KEY)).toBeNull();
+  });
+
+  it('F-13 AC-017 F-16 AC-034 a warning in the review findings gives no reason', () => {
+    expect(generateDisabledReason(stateWith(result({ reviewFindings: [finding('warning')] })), KEY)).toBeNull();
+  });
 });
 
 describe('F-13 AC-025 Generate is enabled (no reason) only when the analysis is green', () => {
@@ -154,4 +153,66 @@ describe('F-13 AC-025 Generate is enabled (no reason) only when the analysis is 
       expect(generateDisabledReason(state, KEY) === null).toBe(isGreen(state, KEY));
     }
   });
+});
+
+describe('F-16 AC-034 Generate is enabled unless there is a blocker, a failed or skipped review, or no current analysis', () => {
+  const enabled: Array<{ name: string; state: AnalysisState }> = [
+    { name: 'F-16 AC-034 warnings only enable Generate', state: stateWith(result({ findings: [finding('warning'), finding('warning')] })) },
+    {
+      name: 'F-16 AC-034 warnings in the review only enable Generate',
+      state: stateWith(result({ reviewFindings: [finding('warning')] })),
+    },
+    {
+      name: 'F-16 AC-034 warnings and info together enable Generate',
+      state: stateWith(result({ findings: [finding('warning'), finding('info')], reviewFindings: [finding('info')] })),
+    },
+    { name: 'F-16 AC-034 info only enables Generate', state: stateWith(result({ findings: [finding('info')] })) },
+    {
+      name: 'F-16 AC-034 info in the review only enables Generate',
+      state: stateWith(result({ reviewFindings: [finding('info'), finding('info')] })),
+    },
+  ];
+
+  for (const { name, state } of enabled) {
+    it(`${name}`, () => {
+      expect(isGreen(state, KEY)).toBe(true);
+      expect(generateDisabledReason(state, KEY)).toBeNull();
+    });
+  }
+
+  const disabled: Array<{ name: string; state: AnalysisState; reason: string }> = [
+    {
+      name: 'F-16 AC-034 a blocker disables Generate with its reason',
+      state: stateWith(result({ findings: [finding('blocker')] })),
+      reason: FIX_BLOCKER,
+    },
+    {
+      name: 'F-16 AC-034 a blocker in the review disables Generate with its reason',
+      state: stateWith(result({ reviewFindings: [finding('blocker')] })),
+      reason: FIX_BLOCKER,
+    },
+    {
+      name: 'F-16 AC-034 a failed review disables Generate with its reason',
+      state: stateWith(result({ status: 'failed' })),
+      reason: ANALYSIS_FAILED,
+    },
+    {
+      name: 'F-16 AC-034 a skipped review disables Generate with its reason',
+      state: stateWith(result({ status: 'skipped' })),
+      reason: ANALYSIS_FAILED,
+    },
+    { name: 'F-16 AC-034 a not-run analysis disables Generate with its reason', state: { kind: 'not-run' }, reason: RUN_ANALYZE_FIRST },
+    {
+      name: 'F-16 AC-034 an out-of-date analysis disables Generate with its reason',
+      state: stateWith(result({}), OTHER_KEY),
+      reason: RUN_ANALYZE_FIRST,
+    },
+  ];
+
+  for (const { name, state, reason } of disabled) {
+    it(`${name}`, () => {
+      expect(isGreen(state, KEY)).toBe(false);
+      expect(generateDisabledReason(state, KEY)).toBe(reason);
+    });
+  }
 });

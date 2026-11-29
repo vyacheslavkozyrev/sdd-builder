@@ -102,7 +102,7 @@ async function greenStep(extra: (url: string) => Promise<Response>) {
   const recording = recorder();
   renderStep(fetchFn, recording.save);
   tickAndAnalyze();
-  await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+  await screen.findByText('Result: no blocker. You can generate the project.');
   return { calls, ...recording };
 }
 
@@ -117,13 +117,14 @@ describe('F-13 AC-025 Generate and download is enabled only on a green analysis'
     expect(recording.saved).toHaveLength(0);
   });
 
-  it('is disabled on a result with a warning', async () => {
+  it('F-16 AC-034 is enabled on a result with a warning, with no reason and the no blocker line', async () => {
     const { fetchFn } = fakeFetch((url) => (url === '/analyze' ? json(WARNING_REPLY) : zip()));
     renderStep(fetchFn, recorder().save);
     tickAndAnalyze();
-    await screen.findByText('Add a rule block.');
-    expect(generateButton().disabled).toBe(true);
-    expect(screen.getByText('Fix the warning to generate')).toBeTruthy();
+    await screen.findByText('Result: no blocker. You can generate the project.');
+    expect(screen.getByText('Add a rule block.')).toBeTruthy();
+    expect(generateButton().disabled).toBe(false);
+    expect(screen.queryByText(/Fix the warning/)).toBeNull();
   });
 
   it('is enabled on a green result', async () => {
@@ -138,7 +139,7 @@ describe('F-13 AC-026 Generate sends one POST /generate with the same configurat
     const recording = recorder();
     renderStep(pending.fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
 
     fireEvent.click(generateButton());
     expect(generateButton().disabled).toBe(true);
@@ -167,7 +168,7 @@ describe('F-13 AC-027 a zip reply is saved as sddbuilder-project.zip', () => {
     const { fetchFn } = fakeFetch((url) => (url === '/analyze' ? json(GREEN_REPLY) : zip()));
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     await screen.findByRole('button', { name: 'Generate and download' });
     expect(recording.saved).toHaveLength(1);
@@ -183,7 +184,7 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     const { fetchFn } = fakeFetch((url) => (url === '/analyze' ? json(GREEN_REPLY) : json({ error: 'busy' }, 429)));
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     expect(await screen.findByText('Analysis could not run (429): too many requests. Try again later.')).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
@@ -199,7 +200,7 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     );
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     expect(await screen.findByText('Analysis could not run: network error.')).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
@@ -212,7 +213,7 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     );
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     expect(await screen.findByText('Analysis could not run (200): the service returned an error. Try again later.')).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
@@ -229,7 +230,7 @@ describe('F-13 AC-029 a 422 lists every problem and keeps the entered values', (
     const before = JSON.stringify(VALUES);
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     expect(await screen.findByText('Analysis could not run (422): the configuration is over a limit.')).toBeTruthy();
     for (const problem of problems) expect(screen.getByText(problem)).toBeTruthy();
@@ -243,7 +244,7 @@ describe('F-13 AC-026 a second click while pending sends no second request', () 
     const pending = generatePending(GREEN_REPLY);
     renderStep(pending.fetchFn, recorder().save);
     tickAndAnalyze();
-    await screen.findByText('Result: no blocker and no warning. You can generate the project.');
+    await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     fireEvent.click(generateButton());
     expect(pending.calls.filter((call) => call.url === '/generate')).toHaveLength(1);

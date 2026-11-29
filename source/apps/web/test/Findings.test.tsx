@@ -167,10 +167,10 @@ describe('F-13 AC-011 a 422 reply lists every problem, one line each', () => {
   });
 });
 
-describe('F-13 AC-016 a green analysis shows the no blocker and no warning line', () => {
+describe('F-13 AC-016 F-16 AC-034 a green analysis shows the no blocker line', () => {
   it('shows the green result line for a current result with only info findings', () => {
     view(analysisResult(KEY, result({ findings: [finding('info', 'Flow · complete', 'No check is set.')] })));
-    expect(screen.getByText('Result: no blocker and no warning. You can generate the project.')).toBeTruthy();
+    expect(screen.getByText('Result: no blocker. You can generate the project.')).toBeTruthy();
   });
 
   it('computes the line for each case of the approved screens', () => {
@@ -178,7 +178,7 @@ describe('F-13 AC-016 a green analysis shows the no blocker and no warning line'
       {
         name: 'a green result',
         state: analysisResult(KEY, result({})),
-        text: 'Result: no blocker and no warning. You can generate the project.',
+        text: 'Result: no blocker. You can generate the project.',
         green: true,
       },
       {
@@ -197,10 +197,10 @@ describe('F-13 AC-016 a green analysis shows the no blocker and no warning line'
         green: false,
       },
       {
-        name: 'a warning only',
+        name: 'F-16 AC-034 a warning only is green',
         state: analysisResult(KEY, result({ reviewFindings: [finding('warning', 'a', 'a')] })),
-        text: 'Result: a warning is present. Fix it, then Analyze again to generate.',
-        green: false,
+        text: 'Result: no blocker. You can generate the project.',
+        green: true,
       },
       {
         name: 'two blockers',
@@ -228,9 +228,9 @@ describe('F-13 AC-016 a green analysis shows the no blocker and no warning line'
     }
   });
 
-  it('shows no green line when a blocker or a warning is present', () => {
-    view(analysisResult(KEY, result({ findings: [finding('warning', 'Rules', 'Empty.')] })));
-    expect(screen.queryByText(/no blocker and no warning/)).toBeNull();
+  it('F-16 AC-034 shows no green line when a blocker is present', () => {
+    view(analysisResult(KEY, result({ findings: [finding('blocker', 'Rules', 'Empty.')] })));
+    expect(screen.queryByText(/You can generate the project/)).toBeNull();
   });
 });
 

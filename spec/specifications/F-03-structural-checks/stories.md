@@ -96,7 +96,7 @@ This feature is an enabler: the stories are written for the developer who builds
 - AC-014 `[auto]`: a Start or Agent `next` that names a block of another flow, or no block, gives a blocker at the `next` path.
 - AC-015 `[auto]`: a condition with no `true` route, or no `false` route, gives a blocker at the condition's path that names the missing output.
 - AC-016 `[auto]`: a route whose `to` names a block of another flow, or no block, gives a blocker at the route's `to` path.
-- AC-017 `[auto]`: a route whose `to` names the condition itself, or an earlier block of its flow that is not an agent (a start, a condition or an end), gives a blocker at the route's `to` path, with or without a `roundLimit`.
+- AC-017 `[auto]`: a route whose `to` names the condition itself, or an earlier block of its flow that is not an agent (a start or a condition), gives a blocker at the route's `to` path, with or without a `roundLimit`. *Amended 2026-11-29 by F-16 AC-045: an End always comes last in the arrow order, so it is never an earlier block; a `roundLimit` on a route to an End is still a blocker (AC-018).*
 - AC-018 `[auto]`: a route with a `roundLimit` whose `to` names a later block gives a blocker at the route's `to` path, because a round limit is only for a retry to an earlier agent.
 - AC-019 `[auto]`: a route `{to}` to an earlier agent of its flow with no `roundLimit` gives a blocker at the route's `to` path, with the message that a return needs a `roundLimit` (as F-02 AC-061 refuses it).
 - AC-020 `[auto]`: a route `{to, roundLimit}` to an earlier agent of the same flow has no finding; a route `{to}` to a later block of the same flow has no finding; `{stop: true}` has no finding.

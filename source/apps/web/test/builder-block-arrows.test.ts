@@ -158,9 +158,9 @@ describe('F-12 AC-008 return arrows', () => {
     });
   });
 
-  it('F-12 AC-008 an arrow into an End is a return when the End comes before its source in the arrow order', () => {
-    // c1 reaches the End e1 first in the arrow order; c2, reached by c1's false route after e1, routes back to e1,
-    // which is earlier, so c2's false route is a return.
+  it('F-16 AC-045 an arrow into an End is never a return, even when another arrow reaches the End first', () => {
+    // c1 reaches the End first; c2, reached by c1's false route, also routes to it. An End always comes last, so c2's
+    // arrow into it is a plain forward arrow.
     const flow = flowWith([
       start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'),
       condition(
@@ -173,7 +173,7 @@ describe('F-12 AC-008 return arrows', () => {
     ]);
     expect(arrowFrom(flowArrows(flow), '68c39d16-f241-5c87-ba5b-396054d60783', 'false')).toMatchObject({
       toId: 'dc76d30c-c949-5210-9231-2848444c3d42',
-      isReturn: true,
+      isReturn: false,
       roundLimit: null,
     });
   });

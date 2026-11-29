@@ -127,16 +127,13 @@ describe('F-02 AC-046 a start next that names another flow or no block is refuse
         ]),
       ),
     );
-    // The Agent `2cb36792-5a03-58cf-a718-bba6be0b9122` is no arrow's target, so it follows the End `209887a4-405a-54db-9cb0-96e58323b4e1` in the arrow order: its next is a loop.
+    // The Agent `2cb36792-5a03-58cf-a718-bba6be0b9122` is no arrow's target, but the End always comes last (F-16 AC-045),
+    // so its next to the End is not a loop.
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.blocks.0.next',
         message:
           'must name a block of this flow, got 2cb36792-5a03-58cf-a718-bba6be0b9122, which is a block of another flow',
-      },
-      {
-        path: 'pipeline.flows.1.blocks.2.next',
-        message: 'must name a later block of this flow; a return needs a condition with roundLimit',
       },
     ]);
   });
@@ -475,14 +472,10 @@ describe('F-02 AC-061 a round-limited route that names a block other than an ear
       agent('2cb36792-5a03-58cf-a718-bba6be0b9122', 'c6aa4797-99c3-5de1-a1c5-ff4762474687'),
       end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
     ];
-    // The End is reached from the condition's true route first, so it is earlier than `2cb36792-5a03-58cf-a718-bba6be0b9122` in the arrow order
-    // and the Agent `2cb36792-5a03-58cf-a718-bba6be0b9122`'s next to the End is a return that no plain route may make (F-12 order).
+    // The End is reached from the condition's true route first, but an End always comes last (F-16 AC-045), so the
+    // Agent `2cb36792-5a03-58cf-a718-bba6be0b9122`'s next to the End is a later block and is accepted.
     expect(checkBlockLinks(config(flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', blocks)))).toEqual([
       { path: 'pipeline.flows.0.blocks.2.false.to', message: `${REFUSED}, got 2cb36792-5a03-58cf-a718-bba6be0b9122` },
-      {
-        path: 'pipeline.flows.0.blocks.3.next',
-        message: 'must name a later block of this flow; a return needs a condition with roundLimit',
-      },
     ]);
   });
 
@@ -649,10 +642,11 @@ describe('F-02 AC-045 to AC-062 the problems come back in document order', () =>
         ]),
       ),
     );
+    // The condition's true route to the Agent is not a problem: the unlinked condition is walked before the Agent it
+    // enters (F-16 AC-045).
     expect(result.map((problem) => problem.path)).toEqual([
       'pipeline.flows.0.blocks.0.next',
       'pipeline.flows.0.blocks.1.next',
-      'pipeline.flows.0.blocks.2.true.to',
     ]);
   });
 });

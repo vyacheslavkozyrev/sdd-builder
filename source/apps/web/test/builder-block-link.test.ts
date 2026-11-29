@@ -284,7 +284,7 @@ describe('F-12 AC-017 a false route returns to an earlier Agent only', () => {
     ).toMatchObject({ false: { to: 'dc76d30c-c949-5210-9231-2848444c3d42' } });
   });
 
-  it('F-12 AC-017 refuses a false route to an End the arrow order reaches before the Condition', () => {
+  it('F-16 AC-046 links a false route to an End that another arrow reaches first: an End is always later', () => {
     const flow = flowWith([
       start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'),
       condition(
@@ -296,8 +296,50 @@ describe('F-12 AC-017 a false route returns to an earlier Agent only', () => {
       end('dc76d30c-c949-5210-9231-2848444c3d42'),
     ]);
     expect(
-      reason(linkBlocks(flow, '68c39d16-f241-5c87-ba5b-396054d60783', 'false', 'dc76d30c-c949-5210-9231-2848444c3d42')),
-    ).toBe('Only an Agent can be returned to.');
+      linkBlocks(flow, '68c39d16-f241-5c87-ba5b-396054d60783', 'false', 'dc76d30c-c949-5210-9231-2848444c3d42').ok,
+    ).toBe(true);
+  });
+
+  it('F-16 AC-046 links the true route of a Condition to an End added before it, with nothing linked yet (owner bug)', () => {
+    const flow = flowWith([
+      start('s1', ''),
+      end('dc76d30c-c949-5210-9231-2848444c3d42'),
+      condition('68c39d16-f241-5c87-ba5b-396054d60783', { to: '' }, { stop: true }),
+    ]);
+    const result = linkBlocks(
+      flow,
+      '68c39d16-f241-5c87-ba5b-396054d60783',
+      'true',
+      'dc76d30c-c949-5210-9231-2848444c3d42',
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('F-16 AC-046 links the true route of a Condition to an Agent added before it, with nothing linked yet', () => {
+    const flow = flowWith([
+      start('s1', ''),
+      agent('cc968016-8ddb-5a20-94ad-2b6f1f4b5fac', ''),
+      condition('68c39d16-f241-5c87-ba5b-396054d60783', { to: '' }, { stop: true }),
+    ]);
+    const result = linkBlocks(
+      flow,
+      '68c39d16-f241-5c87-ba5b-396054d60783',
+      'true',
+      'cc968016-8ddb-5a20-94ad-2b6f1f4b5fac',
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('F-16 AC-046 still refuses a true route back to an Agent the flow already runs before the Condition (negative case)', () => {
+    const flow = flowWith([
+      start('s1', 'cc968016-8ddb-5a20-94ad-2b6f1f4b5fac'),
+      agent('cc968016-8ddb-5a20-94ad-2b6f1f4b5fac', '68c39d16-f241-5c87-ba5b-396054d60783'),
+      condition('68c39d16-f241-5c87-ba5b-396054d60783', { to: '' }, { stop: true }),
+      end('dc76d30c-c949-5210-9231-2848444c3d42'),
+    ]);
+    expect(
+      reason(linkBlocks(flow, '68c39d16-f241-5c87-ba5b-396054d60783', 'true', 'cc968016-8ddb-5a20-94ad-2b6f1f4b5fac')),
+    ).toBe('Only a false route can return to an earlier Agent.');
   });
 
   it('refuses a false route to an earlier Condition', () => {

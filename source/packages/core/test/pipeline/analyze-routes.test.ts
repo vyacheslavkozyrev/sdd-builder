@@ -116,7 +116,6 @@ function endReachedFirst(routes: Routes): ProjectConfig {
 }
 
 const TRUE_TO = 'pipeline.flows.0.blocks.2.true.to';
-const CHECK_TRUE_TO = 'pipeline.flows.0.blocks.3.true.to';
 const FALSE_TO = 'pipeline.flows.0.blocks.2.false.to';
 const CONDITION = 'pipeline.flows.0.blocks.2';
 const START_NEXT = 'pipeline.flows.0.blocks.0.next';
@@ -222,12 +221,12 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
     [{ path: TRUE_TO, message: RETURN_NEEDS_AGENT('5c0f2c3f-cca2-5a06-a76c-9f46c2f59923') }],
   ],
   [
-    'F-03 AC-017 a route to an earlier end gives a blocker at the to path, without a roundLimit',
+    'F-16 AC-045 a plain route to an End that another arrow reaches first has no finding: an End is always later',
     endReachedFirst({ true: { to: 'f425ace6-acef-578b-9f1b-799f436aaed0' }, false: STOP }),
-    [{ path: CHECK_TRUE_TO, message: SAME_FLOW_LATER('f425ace6-acef-578b-9f1b-799f436aaed0') }],
+    [],
   ],
   [
-    'F-03 AC-017 a route to an earlier end gives a blocker at the to path, with a roundLimit',
+    'F-03 AC-017 a round-limited route to an end gives a blocker at the to path: only an agent can be returned to',
     afterEnd({ true: STOP, false: { to: 'f425ace6-acef-578b-9f1b-799f436aaed0', roundLimit: 3 } }),
     [{ path: FALSE_TO, message: RETURN_NEEDS_AGENT('f425ace6-acef-578b-9f1b-799f436aaed0') }],
   ],

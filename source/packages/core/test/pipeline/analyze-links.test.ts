@@ -218,8 +218,9 @@ const crossFlowCases: Array<[string, ProjectConfig, Expected[]]> = [
   [
     'F-03 AC-014 a start next that names the end of its own flow gives a blocker at the next path (F-02 kind rule)',
     pipelineOf(flow(0, BUILD, undefined, startNext(blockId(BUILD, 3)))),
-    // The Agent is no arrow's target, so it follows the End in the arrow order: its next names an earlier block.
-    [START_NEXT_0_0, { rule: 'block-link', path: 'pipeline.flows.0.blocks.1.next' }],
+    // The Agent is no arrow's target; it is walked before the End, which always comes last (F-16 AC-045), so its next
+    // to the End is a later block and gives no finding.
+    [START_NEXT_0_0],
   ],
   ['F-03 AC-014 a valid config has no link finding', validConfig(), []],
   [

@@ -55,7 +55,7 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
       ],
     ],
     [
-      'the End is part of the walk, in the place the arrows reach it',
+      'F-16 AC-045 the End comes last, after a block whose arrow also reaches it',
       [
         start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'c3250c18-d047-5f77-9456-b24446aad79a'),
         condition(
@@ -69,8 +69,8 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
       [
         'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
         'c3250c18-d047-5f77-9456-b24446aad79a',
-        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
         'fdac7165-b540-5201-bca7-029a056ea40e',
+        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
       ],
     ],
     [
@@ -114,7 +114,7 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
       ],
     ],
     [
-      'blocks no arrow reaches follow the walked blocks in list order',
+      'F-16 AC-045 blocks no arrow from Start reaches follow, walked from their own first block, and the End comes last',
       [
         start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'fdac7165-b540-5201-bca7-029a056ea40e'),
         agent('6633b48d-142d-5c58-ad53-040e786cb000', '7ff41d95-5e13-5374-9be0-191b1e5e3d36'),
@@ -125,9 +125,9 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
       [
         'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
         'fdac7165-b540-5201-bca7-029a056ea40e',
-        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
         '6633b48d-142d-5c58-ad53-040e786cb000',
         '7ff41d95-5e13-5374-9be0-191b1e5e3d36',
+        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
       ],
     ],
     [
@@ -143,6 +143,32 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
         'c3250c18-d047-5f77-9456-b24446aad79a',
         'fdac7165-b540-5201-bca7-029a056ea40e',
         'c6aa4797-99c3-5de1-a1c5-ff4762474687',
+      ],
+    ],
+    [
+      'F-16 AC-045 an End added before a Condition that is not linked yet still comes after it',
+      [
+        start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', ''),
+        end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+        condition('c3250c18-d047-5f77-9456-b24446aad79a', { to: 'c6aa4797-99c3-5de1-a1c5-ff4762474687' }, STOP),
+      ],
+      [
+        'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
+        'c3250c18-d047-5f77-9456-b24446aad79a',
+        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
+      ],
+    ],
+    [
+      'F-16 AC-045 an unlinked chain keeps its direction: the block its arrow enters comes after it, whatever the list order',
+      [
+        start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', ''),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', ''),
+        condition('c3250c18-d047-5f77-9456-b24446aad79a', { to: 'fdac7165-b540-5201-bca7-029a056ea40e' }, STOP),
+      ],
+      [
+        'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
+        'c3250c18-d047-5f77-9456-b24446aad79a',
+        'fdac7165-b540-5201-bca7-029a056ea40e',
       ],
     ],
     [

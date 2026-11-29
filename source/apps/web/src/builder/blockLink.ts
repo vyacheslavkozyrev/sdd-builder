@@ -36,16 +36,18 @@ export function linkBlocks(flow: Flow, fromId: string, output: OutputName, targe
     return refuse('A Start has no input point.');
   }
 
-  const isReturn = isReturnRoute(flow, fromId, targetId);
+  // Earlier and later are judged with the new arrow in place (F-16 AC-046): a block no arrow reached yet comes after
+  // the block that now links to it, so only a link back to a block already before the source is a return.
+  const blocks = flow.blocks.map((block) => (block.id === fromId ? withRoute(block, output, targetId) : block));
+  const linked = { ...flow, blocks };
+  const isReturn = isReturnRoute(linked, fromId, targetId);
   if (isReturn && (output === 'true' || source.kind === 'agent')) {
     return refuse('Only a false route can return to an earlier Agent.');
   }
   if (isReturn && output === 'false' && target.kind !== 'agent') {
     return refuse('Only an Agent can be returned to.');
   }
-
-  const blocks = flow.blocks.map((block) => (block.id === fromId ? withRoute(block, output, targetId) : block));
-  return { ok: true, flow: { ...flow, blocks } };
+  return { ok: true, flow: linked };
 }
 
 function refuse(reason: string): LinkResult {

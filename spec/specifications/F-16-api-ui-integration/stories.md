@@ -368,6 +368,21 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-024: A link to a block that is not reached yet, or to an End, is a forward link (owner bug, 2026-11-29)
+
+**As a** user
+**I want to** link a Condition's true output to an End or an Agent I added before it
+**So that** the order I added blocks in does not decide whether a link is a return
+
+**Requirements:** R-16-25
+
+#### Acceptance Criteria
+
+- [ ] AC-045 `[auto]`: in the arrow order of a flow (`flowArrowOrder`), every End comes last, and blocks no arrow from Start reaches are walked from each such block that no other such block enters, so an unlinked chain keeps its direction. An arrow into an End is never a return, in the builder and in the analysis.
+- [ ] AC-046 `[auto]`: the builder judges whether a new link is a return with the link in place, so linking a Condition's true output to an End or an Agent added before it, with nothing linked yet, is accepted; a true route back to an Agent the flow already runs before the Condition is still refused.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -396,3 +411,4 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-22 — the analysis is kept, and findings lead to their place | AC-039, AC-040, AC-041 |
 | R-16-23 — a refused text shows its reason | AC-042 |
 | R-16-24 — the stepper moves and shows what needs attention | AC-043, AC-044 |
+| R-16-25 — a link to an unreached block or an End is forward | AC-045, AC-046 |

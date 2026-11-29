@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 31 of 31 tasks committed (T027 to T031 added by the UX review, 2026-11-29) |
+| Build    | ✅ Complete |      | 32 of 32 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -58,6 +58,7 @@ _While a task is in flight, this holds its ID and the step reached: `implemented
 | T029 | The privacy tick and the analysis are kept across steps; findings name their place and Open goes to it; a reply that finishes after New project is dropped (AC-039 to AC-041) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2109 of 2109, core 1282 of 1282 |
 | T030 | A refused text with content still reverts and now shows the parser's reason (pipeline, flow, Agent, Condition, argument, artifact); a refused new artifact label keeps its group open (AC-042) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2111 of 2111, core 1282 of 1282 |
 | T031 | Every step other than the current one opens on click (non-linear stepper); a step before the current one with a blank required value or a pipeline blocker shows needs attention; Next stays enabled (AC-043, AC-044) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2123 of 2123, core 1282 of 1282 |
+| T032 | Owner bug: a Condition's true route to an End added before it is accepted; every End is last in the arrow order and unlinked chains keep their direction (AC-045, AC-046) | Inline fix; reviewed in the session | task check passed: api 262 of 262, web 2126 of 2126, core 1284 of 1284 |
 | T017 to T021 | Every id is a generated GUID (AC-027, AC-028, AC-029): the parser accepts only GUIDs and keeps uniqueness; command and rule file names come from names (blank and clashing names are blockers); rule tags name rule files; the default pipeline has GUIDs; the builder generates ids and shows no id input; the wizard's rule file line uses core's name. One commit by owner approval | Review of the whole change: 1 blocker fixed (rule-block preview crash), 1 warning fixed (agent name message), comments fixed; the wizard rule name warning resolved by owner decision; 2 owner follow-ups recorded (GUIDs shown in process.md and pipeline.md; the 60-character file-name message) | task check passed: api 258 of 258, web 2032 of 2032, core 1272 of 1272 |
 | T002 | Docs: `architecture.md` §1 and §5 name the dev proxy's `/analyze` and `/generate` with the 300-second timeout | 0 warnings; docs only, no test | task check passed: api 251 of 251, web 1916 of 1916, core 1217 of 1217 |
 
@@ -226,6 +227,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-29 (owner bug: a true route to an End is refused as a return)
+**Changed**: stories.md gains US-024 (AC-045, AC-046, R-16-25); plan.md gains T032. The arrow order puts every End last and walks unlinked chains from their first block (pipeline-schema.md, ui.md); F-03 AC-017 no longer lists an End as an earlier block.
+**Reason**: an End added before a Condition, or reached first by another arrow, counted as earlier, so a forward link to it was refused in the builder and could be a blocker in the analysis.
+**Impact**: Build reopens for T032; Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-29 (owner: fix the high-impact UX review findings)

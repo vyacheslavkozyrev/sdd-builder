@@ -17,8 +17,7 @@ const RULE_TAG_RULE = 'rule-tag';
 const PIPELINE_POSITION: Position = { flow: -1, block: -1, slot: -1 };
 const PIPELINE_LEVEL_PATH = /^(?:rules\.\d+\.id|pipeline\.arguments\.\d+\.id|pipeline\.ruleTags\.\d+)$/;
 const FLOW_KEYS = 'id|name|body|description|next|model|approval|artifacts|arguments|ruleTags';
-const BLOCK_KEYS =
-  'id|kind|name|description|next|model|tools|body|outcome|producedArtifact|arguments|ruleTags';
+const BLOCK_KEYS = 'id|kind|name|description|next|model|tools|body|outcome|producedArtifact|arguments|ruleTags';
 const FLOW_PATH = new RegExp(`^pipeline\\.flows\\.(\\d+)\\.(?:${FLOW_KEYS})(?:\\.|$)`);
 const BLOCK_PATH = new RegExp(`^pipeline\\.flows\\.(\\d+)\\.blocks\\.(\\d+)\\.(?:${BLOCK_KEYS})(?:\\.|$)`);
 
@@ -42,8 +41,5 @@ function asBlockers(rule: string, problems: readonly Problem[]): PositionedFindi
 }
 
 export function reuseRule(config: ProjectConfig): PositionedFinding[] {
-  return [
-    ...asBlockers(UNIQUE_ID_RULE, checkIdsUnique(config)),
-    ...asBlockers(RULE_TAG_RULE, checkRuleTags(config)),
-  ];
+  return [...asBlockers(UNIQUE_ID_RULE, checkIdsUnique(config)), ...asBlockers(RULE_TAG_RULE, checkRuleTags(config))];
 }

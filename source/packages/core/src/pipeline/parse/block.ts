@@ -1,10 +1,4 @@
-import {
-  childPath,
-  describeValue,
-  readList,
-  readObject,
-  type ProblemCollector,
-} from '../check/primitives.js';
+import { childPath, describeValue, readList, readObject, type ProblemCollector } from '../check/primitives.js';
 import type { Block } from '../model.js';
 import { readAgent } from './agent.js';
 import { readCondition } from './condition.js';
@@ -40,10 +34,7 @@ function readBlock(value: unknown, path: string, problems: ProblemCollector, ind
     case 'end':
       return readEnd(record, path, problems, index);
     default:
-      problems.add(
-        childPath(path, 'kind'),
-        `must be start, agent, condition or end, got ${describeValue(kind)}`,
-      );
+      problems.add(childPath(path, 'kind'), `must be start, agent, condition or end, got ${describeValue(kind)}`);
       return undefined;
   }
 }

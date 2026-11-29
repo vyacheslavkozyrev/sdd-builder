@@ -47,7 +47,7 @@ function nextsOf(pipelineState: Pipeline): Array<[string, string | undefined]> {
   return pipelineState.flows.map((f) => [f.id, f.next]);
 }
 
-describe('F-11 AC-012 a drop counts only on another flow\'s left point', () => {
+describe("F-11 AC-012 a drop counts only on another flow's left point", () => {
   it('counts a drop on the left point of another flow', () => {
     expect(isLinkDrop('2d8eebb4-9a34-5eae-ae8d-88813520de08', left('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toBe(true);
   });
@@ -65,12 +65,21 @@ describe('F-11 AC-012 a drop counts only on another flow\'s left point', () => {
   });
 
   it("does not count a drop on the same flow's own left point", () => {
-    expect(isLinkDrop('2d8eebb4-9a34-5eae-ae8d-88813520de08', left('2d8eebb4-9a34-5eae-ae8d-88813520de08'))).toBe(false);
+    expect(isLinkDrop('2d8eebb4-9a34-5eae-ae8d-88813520de08', left('2d8eebb4-9a34-5eae-ae8d-88813520de08'))).toBe(
+      false,
+    );
   });
 
   it('creates a link when dropped on another flow left point', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
-    const result = dropLink(before, '2d8eebb4-9a34-5eae-ae8d-88813520de08', left('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
+    const result = dropLink(
+      before,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      left('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
     expect(nextsOf(result.pipeline)).toEqual([
@@ -80,9 +89,18 @@ describe('F-11 AC-012 a drop counts only on another flow\'s left point', () => {
   });
 
   it('changes nothing when the drop does not count, and gives no reason', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const drops: DropTarget[] = [empty, onArrow, body('ea3211a4-b64b-5204-9451-6fe12fd7c655'), right('ea3211a4-b64b-5204-9451-6fe12fd7c655'), left('2d8eebb4-9a34-5eae-ae8d-88813520de08')];
+    const drops: DropTarget[] = [
+      empty,
+      onArrow,
+      body('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      right('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      left('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+    ];
     for (const drop of drops) {
       expect(dropLink(before, '2d8eebb4-9a34-5eae-ae8d-88813520de08', drop)).toEqual({ kind: 'unchanged' });
     }
@@ -90,16 +108,32 @@ describe('F-11 AC-012 a drop counts only on another flow\'s left point', () => {
   });
 
   it('refuses a counted drop that the connect rules refuse, with the reason', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
-    const result = dropLink(before, '2d8eebb4-9a34-5eae-ae8d-88813520de08', left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
+    const result = dropLink(
+      before,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('"2d8eebb4-9a34-5eae-ae8d-88813520de08"');
   });
 
   it('refuses a counted drop that would close a loop, and keeps the pipeline', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const result = dropLink(before, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', left('2d8eebb4-9a34-5eae-ae8d-88813520de08'));
+    const result = dropLink(
+      before,
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      left('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('loop');
     expect(before).toEqual(snapshot);
@@ -108,8 +142,15 @@ describe('F-11 AC-012 a drop counts only on another flow\'s left point', () => {
 
 describe('F-11 AC-015 repointing the target end', () => {
   it('sets the source next to the flow the target end is dropped on', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    const arrow: Arrow = { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' };
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
+    const arrow: Arrow = {
+      source: '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+    };
     const result = repointArrow(before, arrow, 'target', left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
@@ -121,8 +162,17 @@ describe('F-11 AC-015 repointing the target end', () => {
   });
 
   it('keeps the other fields of both flows when the target end moves', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'target',
+      left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
     expect(result.pipeline.name).toBe('Demo');
@@ -132,15 +182,27 @@ describe('F-11 AC-015 repointing the target end', () => {
   });
 
   it('keeps the pipeline equal when the target end is dropped back on its own target', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', left('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'target',
+      left('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
     expect(result.pipeline).toEqual(before);
   });
 
   it('changes nothing when the target end is dropped on a drop that does not count', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     const snapshot = structuredClone(before);
     const drops: DropTarget[] = [
       empty,
@@ -151,7 +213,14 @@ describe('F-11 AC-015 repointing the target end', () => {
       right('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
     ];
     for (const drop of drops) {
-      expect(repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', drop)).toEqual({
+      expect(
+        repointArrow(
+          before,
+          { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+          'target',
+          drop,
+        ),
+      ).toEqual({
         kind: 'unchanged',
       });
     }
@@ -159,9 +228,17 @@ describe('F-11 AC-015 repointing the target end', () => {
   });
 
   it('refuses a target end dropped on a flow that is not in the pipeline, and keeps the pipeline', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', left('f3e6232e-93aa-572e-b8f6-2aa47177dd3d'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'target',
+      left('f3e6232e-93aa-572e-b8f6-2aa47177dd3d'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('"f3e6232e-93aa-572e-b8f6-2aa47177dd3d"');
     expect(before).toEqual(snapshot);
@@ -169,9 +246,18 @@ describe('F-11 AC-015 repointing the target end', () => {
 
   it('refuses a target end that would make a loop, with the reason, and keeps the pipeline', () => {
     // review -> specify -> plan. Moving the target end of specify onto review would close a loop.
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('3220de8a-cda2-5056-9296-97da044f7176', '2d8eebb4-9a34-5eae-ae8d-88813520de08'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('3220de8a-cda2-5056-9296-97da044f7176', '2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', left('3220de8a-cda2-5056-9296-97da044f7176'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'target',
+      left('3220de8a-cda2-5056-9296-97da044f7176'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('loop');
     expect(reasonOf(result)).toContain('"2d8eebb4-9a34-5eae-ae8d-88813520de08"');
@@ -181,8 +267,17 @@ describe('F-11 AC-015 repointing the target end', () => {
 
 describe('F-11 AC-015 repointing the source end', () => {
   it('moves the arrow to start from the flow whose right point the source end is dropped on', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
     expect(nextsOf(result.pipeline)).toEqual([
@@ -193,8 +288,17 @@ describe('F-11 AC-015 repointing the source end', () => {
   });
 
   it('clears the old source next and keeps the other fields of every flow', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(result.kind).toBe('changed');
     if (result.kind !== 'changed') return;
     expect(result.pipeline.flows[0]).toEqual(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'));
@@ -203,27 +307,52 @@ describe('F-11 AC-015 repointing the source end', () => {
   });
 
   it('refuses a drop on a flow that already has a next, with the reason, and keeps the pipeline', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('"47d4f7c9-a236-5d9b-b5a7-3f4724285515"');
     expect(before).toEqual(snapshot);
   });
 
   it('refuses a drop that would make the arrow point from a flow to itself', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('"ea3211a4-b64b-5204-9451-6fe12fd7c655"');
     expect(before).toEqual(snapshot);
   });
 
   it('refuses a source end dropped on a flow that is not in the pipeline, and keeps the pipeline', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('f3e6232e-93aa-572e-b8f6-2aa47177dd3d'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('f3e6232e-93aa-572e-b8f6-2aa47177dd3d'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('"f3e6232e-93aa-572e-b8f6-2aa47177dd3d"');
     expect(before).toEqual(snapshot);
@@ -231,16 +360,30 @@ describe('F-11 AC-015 repointing the source end', () => {
 
   it('refuses a move that would close a loop, and keeps the pipeline', () => {
     // specify -> plan -> ux -> review; moving the source end onto review would make review -> plan.
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', '47d4f7c9-a236-5d9b-b5a7-3f4724285515'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', '3220de8a-cda2-5056-9296-97da044f7176'), flow('3220de8a-cda2-5056-9296-97da044f7176'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', '47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', '3220de8a-cda2-5056-9296-97da044f7176'),
+      flow('3220de8a-cda2-5056-9296-97da044f7176'),
+    );
     const snapshot = structuredClone(before);
-    const result = repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('3220de8a-cda2-5056-9296-97da044f7176'));
+    const result = repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('3220de8a-cda2-5056-9296-97da044f7176'),
+    );
     expect(result.kind).toBe('refused');
     expect(reasonOf(result)).toContain('loop');
     expect(before).toEqual(snapshot);
   });
 
   it('changes nothing when the source end is dropped on a drop that does not count', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     const snapshot = structuredClone(before);
     const drops: DropTarget[] = [
       empty,
@@ -250,7 +393,14 @@ describe('F-11 AC-015 repointing the source end', () => {
       right('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
     ];
     for (const drop of drops) {
-      expect(repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', drop)).toEqual({
+      expect(
+        repointArrow(
+          before,
+          { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+          'source',
+          drop,
+        ),
+      ).toEqual({
         kind: 'unchanged',
       });
     }
@@ -260,20 +410,48 @@ describe('F-11 AC-015 repointing the source end', () => {
 
 describe('F-11 AC-015 repoint input and programmer errors', () => {
   it('does not change the pipeline it was given', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     const snapshot = structuredClone(before);
-    repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'target', left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
+    repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'source',
+      right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
+    repointArrow(
+      before,
+      { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      'target',
+      left('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+    );
     expect(before).toEqual(snapshot);
   });
 
   it('throws when the arrow named is not in the pipeline (a programmer error)', () => {
-    const before = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'));
-    expect(() => repointArrow(before, { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' }, 'target', left('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toThrow(
-      /no arrow from "2d8eebb4-9a34-5eae-ae8d-88813520de08" to "47d4f7c9-a236-5d9b-b5a7-3f4724285515"/,
+    const before = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
     );
-    expect(() => repointArrow(before, { source: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }, 'source', right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'))).toThrow(
-      /no arrow from "f3e6232e-93aa-572e-b8f6-2aa47177dd3d" to "ea3211a4-b64b-5204-9451-6fe12fd7c655"/,
-    );
+    expect(() =>
+      repointArrow(
+        before,
+        { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' },
+        'target',
+        left('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    ).toThrow(/no arrow from "2d8eebb4-9a34-5eae-ae8d-88813520de08" to "47d4f7c9-a236-5d9b-b5a7-3f4724285515"/);
+    expect(() =>
+      repointArrow(
+        before,
+        { source: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+        'source',
+        right('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      ),
+    ).toThrow(/no arrow from "f3e6232e-93aa-572e-b8f6-2aa47177dd3d" to "ea3211a4-b64b-5204-9451-6fe12fd7c655"/);
   });
 });

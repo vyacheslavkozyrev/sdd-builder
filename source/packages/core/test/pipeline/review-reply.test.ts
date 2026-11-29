@@ -145,9 +145,7 @@ describe('F-06 AC-016 kept entries keep reply order and are capped at 10', () =>
   ])('keeps the first 10 of %i valid entries and counts %i - 10 as dropped', (total, expectedDropped) => {
     const entries = Array.from({ length: total }, (_, index) => entry({ subject: `s${index}` }));
     const result = checkReview(reply(entries));
-    expect(result.findings.map((kept) => kept.subject)).toEqual(
-      Array.from({ length: 10 }, (_, index) => `s${index}`),
-    );
+    expect(result.findings.map((kept) => kept.subject)).toEqual(Array.from({ length: 10 }, (_, index) => `s${index}`));
     expect(result).toMatchObject({ status: 'ok', dropped: expectedDropped });
   });
 

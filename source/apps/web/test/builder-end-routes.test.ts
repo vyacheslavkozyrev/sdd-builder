@@ -78,20 +78,24 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a Condition route to
   it.each([
     ['End added first', true],
     ['End added last', false],
-  ])('F-12 (no criterion: Verify device fix 2026-11-24) gives no blocker for the true route when the %s', (_label, endFirst) => {
-    const flow = conditionToEnd(endFirst);
+  ])(
+    'F-12 (no criterion: Verify device fix 2026-11-24) gives no blocker for the true route when the %s',
+    (_label, endFirst) => {
+      const flow = conditionToEnd(endFirst);
 
-    const condition = flow.blocks.find((block) => block.kind === 'condition');
-    const end = flow.blocks.find((block) => block.kind === 'end');
-    if (condition?.kind !== 'condition' || end?.kind !== 'end') throw new Error('the flow lacks a condition or an end');
-    expect(condition.true).toEqual({ to: end.id });
-    expect(end.index).toBeGreaterThan(condition.index);
+      const condition = flow.blocks.find((block) => block.kind === 'condition');
+      const end = flow.blocks.find((block) => block.kind === 'end');
+      if (condition?.kind !== 'condition' || end?.kind !== 'end')
+        throw new Error('the flow lacks a condition or an end');
+      expect(condition.true).toEqual({ to: end.id });
+      expect(end.index).toBeGreaterThan(condition.index);
 
-    const routeBlockers = analyzeFlow(flow).filter(
-      (finding) => finding.severity === 'blocker' && /\.true\.to$/.test(finding.path),
-    );
-    expect(routeBlockers).toEqual([]);
-  });
+      const routeBlockers = analyzeFlow(flow).filter(
+        (finding) => finding.severity === 'blocker' && /\.true\.to$/.test(finding.path),
+      );
+      expect(routeBlockers).toEqual([]);
+    },
+  );
 
   it('F-12 (no criterion: Verify device fix 2026-11-24) keeps every End after the non-End blocks of the list', () => {
     const flow = conditionToEnd(true);

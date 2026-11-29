@@ -1,31 +1,17 @@
-import {
-  childPath,
-  readObject,
-  readText,
-  type ProblemCollector,
-  type Reader,
-} from '../check/primitives.js';
+import { childPath, readObject, readText, type Reader } from '../check/primitives.js';
 import type { Stack } from '../model.js';
 
 // The optional brief fields of a project config (pipeline-schema.md §2; AC-074 to AC-076).
 // Each one may be absent. Its text is counted in code points (AC-088).
 
-export const readName: Reader<string> = (value, path, problems) =>
-  readText(value, path, { max: 100 }, problems);
+export const readName: Reader<string> = (value, path, problems) => readText(value, path, { max: 100 }, problems);
 
-export const readIdea: Reader<string> = (value, path, problems) =>
-  readText(value, path, { max: 5000 }, problems);
+export const readIdea: Reader<string> = (value, path, problems) => readText(value, path, { max: 5000 }, problems);
 
 export const readArchitecture: Reader<string> = (value, path, problems) =>
   readText(value, path, { max: 5000 }, problems);
 
-const STACK_KEYS: readonly (keyof Stack)[] = [
-  'language',
-  'framework',
-  'platform',
-  'buildTool',
-  'testFramework',
-];
+const STACK_KEYS: readonly (keyof Stack)[] = ['language', 'framework', 'platform', 'buildTool', 'testFramework'];
 
 function isStackKey(key: string): key is keyof Stack {
   return (STACK_KEYS as readonly string[]).includes(key);

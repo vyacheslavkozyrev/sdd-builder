@@ -35,7 +35,12 @@ function flowWith(blocks: Flow['blocks']): Flow {
   return { ...emptyFlow, blocks };
 }
 
-const startBlock: Flow['blocks'][number] = { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '' };
+const startBlock: Flow['blocks'][number] = {
+  index: 0,
+  id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+  kind: 'start',
+  next: '',
+};
 
 const reason = 'This flow already has a Start block.';
 
@@ -43,12 +48,7 @@ describe('F-12 AC-001 toolbox buttons', () => {
   it('F-12 AC-001 shows four icon buttons, Agent, Condition, Start and End, in that order', () => {
     renderWithTheme(<Toolbox flow={emptyFlow} onAdd={vi.fn()} />);
     const buttons = screen.getAllByRole('button');
-    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Agent',
-      'Condition',
-      'Start',
-      'End',
-    ]);
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['Agent', 'Condition', 'Start', 'End']);
   });
 
   it('F-12 AC-001 has no Link, Move, Connection or Delete-flow control', () => {

@@ -40,13 +40,26 @@ function pipelineState(): Pipeline {
     tools: ['Read', 'Write', 'Edit', 'Bash'],
     body: 'Runs the feature from specify to complete.',
     ruleTags: [{ ruleId: '1b206118-4f23-5ed9-8340-8256dd24178c', index: 0 }],
-    flows: [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build')].map((item, index) => ({ ...item, index })),
+    flows: [
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+    ].map((item, index) => ({ ...item, index })),
   };
 }
 
 const RULES: readonly Rule[] = [
-  { index: 0, id: '1b206118-4f23-5ed9-8340-8256dd24178c', title: '1b206118-4f23-5ed9-8340-8256dd24178c', text: 'The general rule.' },
-  { index: 1, id: '2146d294-d7bb-5ff8-af8d-1981e7f569d7', title: '2146d294-d7bb-5ff8-af8d-1981e7f569d7', text: 'The qa rule.' },
+  {
+    index: 0,
+    id: '1b206118-4f23-5ed9-8340-8256dd24178c',
+    title: '1b206118-4f23-5ed9-8340-8256dd24178c',
+    text: 'The general rule.',
+  },
+  {
+    index: 1,
+    id: '2146d294-d7bb-5ff8-af8d-1981e7f569d7',
+    title: '2146d294-d7bb-5ff8-af8d-1981e7f569d7',
+    text: 'The qa rule.',
+  },
 ];
 
 function renderPanel(saved: Pipeline = pipelineState()) {
@@ -268,7 +281,12 @@ describe('F-11 AC-043 the default pipeline arguments on the pipeline panel', () 
       'b74a414b-c3b7-41f5-b780-08c2c613df86',
       expect.stringMatching(GUID),
     ]);
-    expect(next?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' });
+    expect(next?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    });
   });
 });
 
@@ -346,7 +364,12 @@ function newFlowsPipeline(): Pipeline {
     approval: false,
     blocks: [],
   });
-  return { name: '', description: '', arguments: [], flows: [added(0, '40174c6b-ffc9-5a01-af92-33a352fc884a'), added(1, '02e82ffe-8c62-50f5-acea-711320561fab')] };
+  return {
+    name: '',
+    description: '',
+    arguments: [],
+    flows: [added(0, '40174c6b-ffc9-5a01-af92-33a352fc884a'), added(1, '02e82ffe-8c62-50f5-acea-711320561fab')],
+  };
 }
 
 // Types `value` into the field one character at a time, as the user does, and checks each character is kept.

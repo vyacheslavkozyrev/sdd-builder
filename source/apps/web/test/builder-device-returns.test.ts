@@ -9,7 +9,9 @@ import type { Pipeline, Rule } from '../src/builder/fields.js';
 
 type Block = core.Block;
 
-const RULES: readonly Rule[] = [{ index: 0, id: '98e1e77f-fb50-5bd4-bd43-d48a78098c65', title: 'Plain style', text: 'Write plainly.' }];
+const RULES: readonly Rule[] = [
+  { index: 0, id: '98e1e77f-fb50-5bd4-bd43-d48a78098c65', title: 'Plain style', text: 'Write plainly.' },
+];
 
 // A pipeline with one empty flow `plan`, built the way the flow tab builds it: each step returns the new pipeline.
 function emptyPipeline(): Pipeline {
@@ -17,7 +19,18 @@ function emptyPipeline(): Pipeline {
     name: 'Demo',
     description: 'A demo pipeline.',
     arguments: [],
-    flows: [{ index: 0, id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', name: 'plan', arguments: [], body: 'Plan.', artifacts: [], approval: false, blocks: [] }],
+    flows: [
+      {
+        index: 0,
+        id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        name: 'plan',
+        arguments: [],
+        body: 'Plan.',
+        artifacts: [],
+        approval: false,
+        blocks: [],
+      },
+    ],
   } as unknown as Pipeline;
 }
 
@@ -46,7 +59,10 @@ function linked(pipelineState: Pipeline, from: string, output: 'next' | 'true' |
 
 // The pipeline with an Agent's name set, as the panel sets it.
 function named(pipelineState: Pipeline, id: string, name: string): Pipeline {
-  const result = editAgentField(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', id, { field: 'name', value: name } as never);
+  const result = editAgentField(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', id, {
+    field: 'name',
+    value: name,
+  } as never);
   if (!result.ok) throw new Error(`name refused: ${result.reason}`);
   return result.pipeline as Pipeline;
 }

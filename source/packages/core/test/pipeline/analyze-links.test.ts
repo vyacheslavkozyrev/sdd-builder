@@ -116,11 +116,7 @@ const flowCases: Array<[string, ProjectConfig, Expected[]]> = [
     pipelineOf(flow(0, BUILD, REVIEW), flow(1, REVIEW, undefined), flow(2, SHIP, undefined)),
     [FLOW_2],
   ],
-  [
-    'F-03 AC-010 a single flow with no next has no finding',
-    pipelineOf(flow(0, BUILD, undefined)),
-    [],
-  ],
+  ['F-03 AC-010 a single flow with no next has no finding', pipelineOf(flow(0, BUILD, undefined)), []],
   [
     'F-03 AC-011 a two-flow loop gives one blocker at the next that closes it',
     pipelineOf(flow(0, BUILD, REVIEW), flow(1, REVIEW, BUILD)),
@@ -152,10 +148,37 @@ const blockCases: Array<[string, ProjectConfig, Expected[]]> = [
   [
     'F-03 AC-012 a chain of agents that returns to an earlier agent gives one blocker at the closing next',
     withBlocks([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a' },
-      { index: 1, id: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a', kind: 'agent', name: 'first', description: 'First.', arguments: [], next: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01' },
-      { index: 2, id: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01', kind: 'agent', name: 'second', description: 'Second.', arguments: [], next: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a' },
-      { index: 3, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a',
+      },
+      {
+        index: 1,
+        id: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a',
+        kind: 'agent',
+        name: 'first',
+        description: 'First.',
+        arguments: [],
+        next: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01',
+      },
+      {
+        index: 2,
+        id: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01',
+        kind: 'agent',
+        name: 'second',
+        description: 'Second.',
+        arguments: [],
+        next: 'fd4283d1-dbb3-5741-9530-d76f88fbfa1a',
+      },
+      {
+        index: 3,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'out.md',
+      },
     ]),
     [{ rule: 'block-link', path: 'pipeline.flows.0.blocks.2.next' }],
   ],
@@ -169,10 +192,7 @@ const blockCases: Array<[string, ProjectConfig, Expected[]]> = [
 const crossFlowCases: Array<[string, ProjectConfig, Expected[]]> = [
   [
     'F-03 AC-014 an agent next that names a block of another flow gives a blocker at the next path',
-    pipelineOf(
-      flow(0, BUILD, REVIEW, agentNext(blockId(REVIEW, 3))),
-      flow(1, REVIEW, undefined),
-    ),
+    pipelineOf(flow(0, BUILD, REVIEW, agentNext(blockId(REVIEW, 3))), flow(1, REVIEW, undefined)),
     [AGENT_NEXT_0_1],
   ],
   [
@@ -201,17 +221,31 @@ const crossFlowCases: Array<[string, ProjectConfig, Expected[]]> = [
     // The Agent is no arrow's target, so it follows the End in the arrow order: its next names an earlier block.
     [START_NEXT_0_0, { rule: 'block-link', path: 'pipeline.flows.0.blocks.1.next' }],
   ],
-  [
-    'F-03 AC-014 a valid config has no link finding',
-    validConfig(),
-    [],
-  ],
+  ['F-03 AC-014 a valid config has no link finding', validConfig(), []],
   [
     'F-03 AC-016 a condition route that names a missing block is left to the route rule, not the links rule',
     withBlocks([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      { index: 1, id: '6235136f-9021-5aaf-9958-4bc813c4d9b1', kind: 'condition', description: 'Checks.', true: { to: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e' }, false: { stop: true } },
-      { index: 2, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      {
+        index: 1,
+        id: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+        kind: 'condition',
+        description: 'Checks.',
+        true: { to: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e' },
+        false: { stop: true },
+      },
+      {
+        index: 2,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'out.md',
+      },
     ]),
     [],
   ],

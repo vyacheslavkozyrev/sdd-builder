@@ -56,15 +56,13 @@ function reachOfFlow(flow: Flow): PositionedFinding[] {
   const reached = reachedFrom(flow, start.id);
   return flow.blocks
     .filter((block) => !reached.has(block.id))
-    .map(
-      (block): PositionedFinding => ({
-        severity: 'blocker',
-        rule: REACH_RULE,
-        path: blockPath(flow, block),
-        message: 'must be reached from the Start of its flow, got no next or route that leads to it',
-        position: { flow: flow.index, block: block.index, slot: -1 },
-      }),
-    );
+    .map((block): PositionedFinding => ({
+      severity: 'blocker',
+      rule: REACH_RULE,
+      path: blockPath(flow, block),
+      message: 'must be reached from the Start of its flow, got no next or route that leads to it',
+      position: { flow: flow.index, block: block.index, slot: -1 },
+    }));
 }
 
 export function reachRule(config: ProjectConfig): PositionedFinding[] {
@@ -111,15 +109,13 @@ function unreachedFlows(flows: readonly Flow[]): Flow[] {
 export function reachRules(config: ProjectConfig): PositionedFinding[] {
   const unreached = unreachedFlows(config.pipeline.flows);
   const unreachedIndexes = new Set(unreached.map((flow) => flow.index));
-  const flowFindings = unreached.map(
-    (flow): PositionedFinding => ({
-      severity: 'blocker',
-      rule: FLOW_REACH_RULE,
-      path: childPath(FLOWS_PATH, String(flow.index)),
-      message: FLOW_REACH_MESSAGE,
-      position: { flow: flow.index, block: -1, slot: -1 },
-    }),
-  );
+  const flowFindings = unreached.map((flow): PositionedFinding => ({
+    severity: 'blocker',
+    rule: FLOW_REACH_RULE,
+    path: childPath(FLOWS_PATH, String(flow.index)),
+    message: FLOW_REACH_MESSAGE,
+    position: { flow: flow.index, block: -1, slot: -1 },
+  }));
   const blockFindings = reachRule(config).filter((finding) => !unreachedIndexes.has(finding.position.flow));
   return [...flowFindings, ...blockFindings];
 }

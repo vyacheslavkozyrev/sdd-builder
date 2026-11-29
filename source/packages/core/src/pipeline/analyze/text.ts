@@ -1,6 +1,6 @@
 import { blockPath, flowPath } from '../check/paths.js';
 import { childPath, isFileSafeName } from '../check/primitives.js';
-import type { AgentBlock, Block, Flow, ProjectConfig } from '../model.js';
+import type { AgentBlock, Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
 // Identity and required text (F-03 AC-026 to AC-029). A flow id is not checked here: ids are GUIDs, and the parser refuses
@@ -52,9 +52,7 @@ function identityAndTextOfAgent(flow: Flow, block: AgentBlock): PositionedFindin
 }
 
 function identityAndTextOf(flow: Flow): PositionedFinding[] {
-  const agents = flow.blocks.flatMap((block) =>
-    block.kind === 'agent' ? identityAndTextOfAgent(flow, block) : [],
-  );
+  const agents = flow.blocks.flatMap((block) => (block.kind === 'agent' ? identityAndTextOfAgent(flow, block) : []));
   return [...identityAndTextOfFlow(flow), ...agents];
 }
 

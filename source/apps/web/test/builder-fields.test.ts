@@ -33,7 +33,10 @@ function pipelineOf(...flows: Flow[]): Pipeline {
 
 // The saved pipeline of most tests: two connected flows, so no link problem is reported.
 function linkedPipeline(): Pipeline {
-  return pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+  return pipelineOf(
+    flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  );
 }
 
 function edit(pipelineState: Pipeline, flowId: string, change: FlowFieldEdit) {
@@ -49,7 +52,10 @@ function flowOf(pipelineState: Pipeline, id: string): Flow {
 
 describe('F-11 AC-020 the flow name is required, trimmed and unique among the flows', () => {
   it('stores the trimmed name', () => {
-    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'name', value: '  Draft plan  ' });
+    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'name',
+      value: '  Draft plan  ',
+    });
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
     expect(flowOf(result.pipeline, 'ea3211a4-b64b-5204-9451-6fe12fd7c655').name).toBe('Draft plan');
@@ -74,7 +80,11 @@ describe('F-11 AC-020 the flow name is required, trimmed and unique among the fl
   });
 
   it('refuses a duplicate name when the other flow is the later one, and when it is the earlier one', () => {
-    const pipelineState = pipelineOf(flow('059aad66-4634-5108-80b4-48f465996d27', 'Alpha'), flow('511cb588-296c-58ee-95e0-c7b9cdb35445', 'Beta', 'eba2b431-0c8f-54bb-b072-e6ce9d4525a1'), flow('eba2b431-0c8f-54bb-b072-e6ce9d4525a1', 'Gamma'));
+    const pipelineState = pipelineOf(
+      flow('059aad66-4634-5108-80b4-48f465996d27', 'Alpha'),
+      flow('511cb588-296c-58ee-95e0-c7b9cdb35445', 'Beta', 'eba2b431-0c8f-54bb-b072-e6ce9d4525a1'),
+      flow('eba2b431-0c8f-54bb-b072-e6ce9d4525a1', 'Gamma'),
+    );
     const earlier = edit(pipelineState, '511cb588-296c-58ee-95e0-c7b9cdb35445', { field: 'name', value: 'Alpha' });
     const later = edit(pipelineState, '059aad66-4634-5108-80b4-48f465996d27', { field: 'name', value: 'Gamma' });
     expect(earlier).toEqual({
@@ -92,7 +102,10 @@ describe('F-11 AC-020 the flow name is required, trimmed and unique among the fl
   });
 
   it('accepts a name that differs from another flow only in case, since names are compared as written', () => {
-    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'name', value: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' });
+    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'name',
+      value: 'a0c3aad4-8765-5b23-8df5-7c03d481233c',
+    });
     expect(result).toMatchObject({ ok: true });
   });
 
@@ -111,7 +124,10 @@ describe('F-11 AC-020 the flow name is required, trimmed and unique among the fl
 
 describe('F-11 AC-021 the flow description is optional text of at most 1000 characters', () => {
   it('accepts a description of 1000 characters', () => {
-    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'description', value: 'x'.repeat(1000) });
+    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'description',
+      value: 'x'.repeat(1000),
+    });
     expect(result).toMatchObject({ ok: true });
   });
 
@@ -122,7 +138,10 @@ describe('F-11 AC-021 the flow description is optional text of at most 1000 char
 
   it('refuses a description of 1001 characters with the parser reason and keeps the saved one', () => {
     const saved = linkedPipeline();
-    const result = edit(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'description', value: 'x'.repeat(1001) });
+    const result = edit(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'description',
+      value: 'x'.repeat(1001),
+    });
     expect(result).toEqual({ ok: false, field: 'description', reason: 'must be at most 1000 characters' });
     expect(flowOf(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655').description).toBe('The Plan step.');
   });
@@ -130,12 +149,18 @@ describe('F-11 AC-021 the flow description is optional text of at most 1000 char
 
 describe('F-11 AC-022 the flow body is at most 1000 code points', () => {
   it('accepts a body of 1000 code points', () => {
-    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'body', value: 'x'.repeat(1000) });
+    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'body',
+      value: 'x'.repeat(1000),
+    });
     expect(result).toMatchObject({ ok: true });
   });
 
   it('counts an emoji as one code point, so 1000 emoji are accepted', () => {
-    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'body', value: '😀'.repeat(1000) });
+    const result = edit(linkedPipeline(), 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'body',
+      value: '😀'.repeat(1000),
+    });
     expect(result).toMatchObject({ ok: true });
   });
 
@@ -165,7 +190,13 @@ describe('F-11 AC-023 the flow model is haiku, sonnet, opus, inherit or unset', 
   });
 
   it('unsets the model when the value is undefined', () => {
-    const pipelineState = pipelineOf({ ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), model: 'opus' }, flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+    const pipelineState = pipelineOf(
+      {
+        ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+        model: 'opus',
+      },
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+    );
     const result = edit(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'model', value: undefined });
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
@@ -218,12 +249,20 @@ describe('F-11 AC-028 every flow field edit goes through the parser', () => {
     const result = edit(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'body', value: 'A new body.' });
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
-    expect(flowOf(result.pipeline, 'ea3211a4-b64b-5204-9451-6fe12fd7c655')).toEqual({ ...flowOf(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), body: 'A new body.' });
-    expect(flowOf(result.pipeline, 'a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual(flowOf(saved, 'a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+    expect(flowOf(result.pipeline, 'ea3211a4-b64b-5204-9451-6fe12fd7c655')).toEqual({
+      ...flowOf(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      body: 'A new body.',
+    });
+    expect(flowOf(result.pipeline, 'a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual(
+      flowOf(saved, 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    );
   });
 
   it('accepts an edit of a flow that has no link yet, since the link problem was there before the edit', () => {
-    const unlinked = pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+    const unlinked = pipelineOf(
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+    );
     const result = edit(unlinked, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'description', value: 'Edited.' });
     expect(result).toMatchObject({ ok: true });
   });
@@ -265,7 +304,10 @@ describe('F-16 AC-020 the body refusal is about the body', () => {
   });
 
   it('F-16 AC-020 keeps the parser reason for a body over the limit', () => {
-    const result = edit(newFlowPipeline(), '40174c6b-ffc9-5a01-af92-33a352fc884a', { field: 'body', value: 'x'.repeat(1001) });
+    const result = edit(newFlowPipeline(), '40174c6b-ffc9-5a01-af92-33a352fc884a', {
+      field: 'body',
+      value: 'x'.repeat(1001),
+    });
     expect(result).toEqual({ ok: false, field: 'body', reason: 'must be at most 1000 characters' });
   });
 
@@ -275,7 +317,10 @@ describe('F-16 AC-020 the body refusal is about the body', () => {
   });
 
   it('F-16 AC-020 accepts a description typed into a new flow that no flow links to yet', () => {
-    const result = edit(newFlowPipeline(), '40174c6b-ffc9-5a01-af92-33a352fc884a', { field: 'description', value: 'Writes the plan.' });
+    const result = edit(newFlowPipeline(), '40174c6b-ffc9-5a01-af92-33a352fc884a', {
+      field: 'description',
+      value: 'Writes the plan.',
+    });
     expect(result).toMatchObject({ ok: true });
   });
 });
@@ -284,7 +329,13 @@ describe('F-16 AC-020 the body refusal is about the body', () => {
 // The parser reports the missing link of the new flow only once the name is not blank.
 function blankNamePipeline(): Pipeline {
   const base = newFlowPipeline();
-  return { ...base, name: '', flows: base.flows.map((item) => (item.id === '40174c6b-ffc9-5a01-af92-33a352fc884a' ? { ...item, name: 'flow-1' } : item)) };
+  return {
+    ...base,
+    name: '',
+    flows: base.flows.map((item) =>
+      item.id === '40174c6b-ffc9-5a01-af92-33a352fc884a' ? { ...item, name: 'flow-1' } : item,
+    ),
+  };
 }
 
 describe('F-16 AC-025 a flow name is typed while another flow has no link', () => {

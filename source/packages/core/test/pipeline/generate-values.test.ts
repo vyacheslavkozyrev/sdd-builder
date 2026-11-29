@@ -41,7 +41,12 @@ function pipelineWith(overrides: Partial<Pipeline>): Pipeline {
   return { ...base, ...overrides };
 }
 
-const RULE: Rule = { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Plain style', text: 'Write short sentences.' };
+const RULE: Rule = {
+  index: 0,
+  id: '8f99cc27-78ab-5895-8637-5c13d7429593',
+  title: 'Plain style',
+  text: 'Write short sentences.',
+};
 
 describe('F-04 AC-017 the pipeline command values name the arguments and list the flows in order', () => {
   it('gives the pipeline name and description for inline placeholders', () => {
@@ -54,7 +59,10 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
     const base = validConfig().pipeline;
     expect(pipelineValues(base)['pipelineArguments']).toBe('\nNo arguments');
     const withArgs = pipelineWith({
-      arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject'), argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false)],
+      arguments: [
+        argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject'),
+        argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false),
+      ],
     });
     expect(pipelineValues(withArgs)['pipelineArguments']).toBe(
       '\n- `the subject` (required)\n- `unnamed argument` (optional)',
@@ -64,7 +72,12 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
   it('lists each flow once, in the order of the next links, with its description, and a stop step after a flow with approval on', () => {
     const pipeline = pipelineWith({
       flows: [
-        flow({ id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92', description: 'Plans the work.', approval: true, next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }),
+        flow({
+          id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+          description: 'Plans the work.',
+          approval: true,
+          next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+        }),
         flow({ id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }),
       ],
     });
@@ -79,7 +92,12 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
     const pipeline = pipelineWith({
       flows: [
         flow({ id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }),
-        flow({ id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92', description: 'Plans the work.', approval: true, next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }),
+        flow({
+          id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+          description: 'Plans the work.',
+          approval: true,
+          next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+        }),
       ],
     });
     expect(pipelineValues(pipeline)['pipelineFlows']).toBe(
@@ -210,7 +228,9 @@ describe('F-04 AC-003 the agent values name the file and carry the optional line
 
   it('gives one line per argument with its required mark and hint, or No arguments when there are none, as the flow layout does', () => {
     expect(agentValues(agent())['agentArguments']).toBe('\nNo arguments');
-    const values = agentValues(agent({ arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject')] }));
+    const values = agentValues(
+      agent({ arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject')] }),
+    );
     expect(values['agentArguments']).toBe('\n- `the subject` (required)');
   });
 
@@ -327,9 +347,7 @@ describe('F-05 AC-019 the tools line is one comma-separated list, quoted when YA
 
 describe('F-05 AC-020 the agent body has an Instructions heading and is empty when blank', () => {
   it('F-05 AC-020 writes the body under an Instructions heading', () => {
-    expect(agentValues(agent({ body: 'Keep it short.' }))['agentBody']).toBe(
-      '\n\n## Instructions\n\nKeep it short.',
-    );
+    expect(agentValues(agent({ body: 'Keep it short.' }))['agentBody']).toBe('\n\n## Instructions\n\nKeep it short.');
   });
 
   it('F-05 AC-020 keeps the line breaks of the body and drops the blank lines around it', () => {
@@ -365,15 +383,19 @@ describe('F-05 AC-022 the agent rule tags are one comma-separated list in their 
   });
 
   it('F-05 AC-022 writes one tag without a separator', () => {
-    expect(agentValues(agent({ ruleTags: [{ ruleId: '8f99cc27-78ab-5895-8637-5c13d7429593', index: 0 }] }), RULES)['agentRuleTags']).toBe('naming');
+    expect(
+      agentValues(agent({ ruleTags: [{ ruleId: '8f99cc27-78ab-5895-8637-5c13d7429593', index: 0 }] }), RULES)[
+        'agentRuleTags'
+      ],
+    ).toBe('naming');
   });
 
   it('F-16 AC-029 names the rule of an agent tag by its file name, and refuses a tag that names no rule', () => {
     const tags = [{ ruleId: 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', index: 0 }];
     expect(agentValues(agent({ ruleTags: tags }), RULES)['agentRuleTags']).toBe('style-guide');
-    expect(() => agentValues(agent({ ruleTags: [{ ruleId: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e', index: 0 }] }), RULES)).toThrow(
-      'names no rule of the project',
-    );
+    expect(() =>
+      agentValues(agent({ ruleTags: [{ ruleId: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e', index: 0 }] }), RULES),
+    ).toThrow('names no rule of the project');
   });
 
   it('F-05 AC-022 writes none when the block has no tags or an empty list', () => {

@@ -18,12 +18,7 @@ import type { Argument } from '../model.js';
 
 const ARGUMENT_KEYS: readonly string[] = ['id', 'required', 'hint'];
 
-function readArgument(
-  value: unknown,
-  path: string,
-  problems: ProblemCollector,
-  index: number,
-): Argument | undefined {
+function readArgument(value: unknown, path: string, problems: ProblemCollector, index: number): Argument | undefined {
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 
@@ -38,11 +33,7 @@ function readArgument(
 
 // Returns the rows that parse, in document order. Returns undefined when the value is not a list.
 // An empty list is accepted (AC-015).
-export function readArguments(
-  value: unknown,
-  path: string,
-  problems: ProblemCollector,
-): Argument[] | undefined {
+export function readArguments(value: unknown, path: string, problems: ProblemCollector): Argument[] | undefined {
   const items = readList(value, path, problems);
   if (items === undefined) return undefined;
 

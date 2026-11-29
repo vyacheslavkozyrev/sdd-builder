@@ -43,7 +43,14 @@ function bodyFixture(): Record<string, unknown> {
           approval: false,
           blocks: [
             { id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: '057f0771-8cfe-5f4c-aa15-11660925e7f5' },
-            { id: '057f0771-8cfe-5f4c-aa15-11660925e7f5', kind: 'agent', name: 'build-agent', description: 'Builds the project.', arguments: [], next: '68609423-b775-5e49-8a2f-ad8150b098bc' },
+            {
+              id: '057f0771-8cfe-5f4c-aa15-11660925e7f5',
+              kind: 'agent',
+              name: 'build-agent',
+              description: 'Builds the project.',
+              arguments: [],
+              next: '68609423-b775-5e49-8a2f-ad8150b098bc',
+            },
             { id: '68609423-b775-5e49-8a2f-ad8150b098bc', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
           ],
         },
@@ -385,18 +392,21 @@ describe('F-15 AC-029 each request writes one log line with the route, event and
     },
   ];
 
-  it.each(rows)('F-15 AC-029 $name writes exactly one line with route, event and status', async ({ text, answers, line }) => {
-    const h = harness(answers);
-    await h.app.request('/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: text,
-    });
+  it.each(rows)(
+    'F-15 AC-029 $name writes exactly one line with route, event and status',
+    async ({ text, answers, line }) => {
+      const h = harness(answers);
+      await h.app.request('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: text,
+      });
 
-    expect(h.lines).toEqual([line]);
-    expect(h.lines.join('\n')).not.toContain(IDEA);
-    expect(h.lines.join('\n')).not.toContain('Sorry');
-  });
+      expect(h.lines).toEqual([line]);
+      expect(h.lines.join('\n')).not.toContain(IDEA);
+      expect(h.lines.join('\n')).not.toContain('Sorry');
+    },
+  );
 
   it('F-15 AC-029 a zip request writes no line with file text or the brief idea', async () => {
     const body = bodyFixture();

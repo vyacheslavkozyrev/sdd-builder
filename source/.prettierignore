@@ -1,0 +1,5 @@
+node_modules
+dist
+package-lock.json
+# The templates are data: their text is what users download, so a formatter must not change it.
+templates

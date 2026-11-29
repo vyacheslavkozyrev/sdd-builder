@@ -32,9 +32,12 @@ describe('F-11 AC-006 layout follow-up: button captions do not wrap', () => {
     ['dialog cancel button', common.dialogCancel],
     ['dialog confirm button', common.dialogConfirm],
     ['plus and minus button', common.plusMinusButton],
-  ])('F-11 AC-006 layout follow-up: the shared %s has no fixed width, so the width follows the caption', (_name, shape) => {
-    expect(shape).not.toHaveProperty('width');
-  });
+  ])(
+    'F-11 AC-006 layout follow-up: the shared %s has no fixed width, so the width follows the caption',
+    (_name, shape) => {
+      expect(shape).not.toHaveProperty('width');
+    },
+  );
 
   it('F-11 AC-006 layout follow-up: the Delete connection button in the connection panel has a minimum width and no wrap', () => {
     const button = getConnectionPanelStyles(theme).deleteButton;

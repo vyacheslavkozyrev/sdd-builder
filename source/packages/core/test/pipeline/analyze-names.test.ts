@@ -4,7 +4,12 @@ import { reuseRule } from '../../src/pipeline/analyze/reuse.js';
 import type { AgentBlock, Argument, Block, Flow, ProjectConfig, Rule, RuleTag } from '../../src/pipeline/model.js';
 import { validConfig, withFlow } from './analyze-fixture.js';
 
-const RULE: Rule = { index: 0, id: 'e11673a5-c551-5a14-97b9-176a53e3b7f2', title: 'No secrets', text: 'Never write a secret.' };
+const RULE: Rule = {
+  index: 0,
+  id: 'e11673a5-c551-5a14-97b9-176a53e3b7f2',
+  title: 'No secrets',
+  text: 'Never write a secret.',
+};
 
 function ruleTags(...ruleIds: string[]): RuleTag[] {
   return ruleIds.map((ruleId, index) => ({ ruleId, index }));
@@ -27,7 +32,12 @@ function withSecondFlow(change: (flow: Flow) => Flow): ProjectConfig {
   const first = base.pipeline.flows[0];
   if (first === undefined) throw new Error('the fixture has no flow');
   const blocks: Block[] = [
-    { index: 0, id: '6c18878e-a086-52e1-98b8-fdc2886e8d35', kind: 'start', next: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01' },
+    {
+      index: 0,
+      id: '6c18878e-a086-52e1-98b8-fdc2886e8d35',
+      kind: 'start',
+      next: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01',
+    },
     {
       index: 1,
       id: 'e8a2e442-8bb9-5ea2-be8c-dceaff995e01',
@@ -98,25 +108,33 @@ const cases: Array<[string, ProjectConfig, Expected[]]> = [
     withSecondAgentNamed('build-agent'),
     AGENT_NAME_0_2,
   ],
-  [
-    'F-03 AC-027 agent names that differ have no finding',
-    withSecondAgentNamed('test-agent'),
-    [],
-  ],
+  ['F-03 AC-027 agent names that differ have no finding', withSecondAgentNamed('test-agent'), []],
   [
     'F-03 AC-030 a pipeline rule tag that names an existing rule has no finding',
-    withRules({ ...validConfig(), pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2') } }, [RULE]),
+    withRules(
+      {
+        ...validConfig(),
+        pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2') },
+      },
+      [RULE],
+    ),
     [],
   ],
   [
     'F-03 AC-030 a pipeline rule tag that names no rule gives a blocker at the tag path',
-    { ...validConfig(), pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2') } },
+    {
+      ...validConfig(),
+      pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2') },
+    },
     [{ rule: 'rule-tag', path: 'pipeline.ruleTags.0' }],
   ],
   [
     'F-03 AC-030 a flow rule tag that names no rule gives a blocker at the tag path',
     withRules(
-      withFlow((flow) => ({ ...flow, ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2', '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e') })),
+      withFlow((flow) => ({
+        ...flow,
+        ruleTags: ruleTags('e11673a5-c551-5a14-97b9-176a53e3b7f2', '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e'),
+      })),
       [RULE],
     ),
     [{ rule: 'rule-tag', path: 'pipeline.flows.0.ruleTags.1' }],
@@ -162,7 +180,9 @@ describe('F-03 AC-025, AC-027, AC-030 repeated ids, names and rule tags', () => 
   });
 
   it('F-03 AC-025 a repeated flow id is reported by the analysis entry', () => {
-    const result = analyzeStructure(withSecondFlow((flow) => ({ ...flow, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' })));
+    const result = analyzeStructure(
+      withSecondFlow((flow) => ({ ...flow, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' })),
+    );
     expect(result).toEqual(
       expect.arrayContaining([expect.objectContaining({ rule: 'unique-id', path: 'pipeline.flows.1.id' })]),
     );
@@ -200,7 +220,10 @@ const placedCases: Array<[string, ProjectConfig, Placed[]]> = [
   ],
   [
     'F-03 AC-030 a pipeline rule tag that names no rule is placed at pipeline level',
-    { ...validConfig(), pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('71b2ecbc-b1ec-5b8f-b792-a30a35989a2e') } },
+    {
+      ...validConfig(),
+      pipeline: { ...validConfig().pipeline, ruleTags: ruleTags('71b2ecbc-b1ec-5b8f-b792-a30a35989a2e') },
+    },
     [{ path: 'pipeline.ruleTags.0', position: PIPELINE_LEVEL }],
   ],
   [
@@ -225,7 +248,9 @@ const placedCases: Array<[string, ProjectConfig, Placed[]]> = [
     'F-03 AC-025 a block id that repeats in a later flow is placed in that block',
     withSecondFlow((flow) => ({
       ...flow,
-      blocks: flow.blocks.map((block) => (block.index === 0 ? { ...block, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551' } : block)),
+      blocks: flow.blocks.map((block) =>
+        block.index === 0 ? { ...block, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551' } : block,
+      ),
     })),
     [{ path: 'pipeline.flows.1.blocks.0.id', position: { flow: 1, block: 0, slot: -1 } }],
   ],

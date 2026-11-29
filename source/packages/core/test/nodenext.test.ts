@@ -12,16 +12,12 @@ const importerFile = join(virtualDir, 'virtual-importer.ts');
 const MISSING_EXTENSION_CODE = 2834;
 
 function parsedOptions(): ts.CompilerOptions {
-  const parsed = ts.getParsedCommandLineOfConfigFile(
-    join(coreDir, 'tsconfig.json'),
-    undefined,
-    {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-        throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-      },
+  const parsed = ts.getParsedCommandLineOfConfigFile(join(coreDir, 'tsconfig.json'), undefined, {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+      throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
     },
-  );
+  });
   if (!parsed) {
     throw new Error('packages/core/tsconfig.json could not be parsed');
   }
@@ -58,16 +54,12 @@ function diagnosticCodesFor(importerSource: string): number[] {
 
 describe('F-01 NodeNext import rule', () => {
   it('F-01 AC-004 reports a diagnostic for a relative import without the .js extension', () => {
-    const codes = diagnosticCodesFor(
-      "import { value } from './virtual-dep';\nexport const copy = value;\n",
-    );
+    const codes = diagnosticCodesFor("import { value } from './virtual-dep';\nexport const copy = value;\n");
     expect(codes).toContain(MISSING_EXTENSION_CODE);
   });
 
   it('F-01 AC-004 accepts a relative import written with the .js extension', () => {
-    const codes = diagnosticCodesFor(
-      "import { value } from './virtual-dep.js';\nexport const copy = value;\n",
-    );
+    const codes = diagnosticCodesFor("import { value } from './virtual-dep.js';\nexport const copy = value;\n");
     expect(codes).toEqual([]);
   });
 });

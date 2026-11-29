@@ -3,7 +3,11 @@ import { parseReply } from '../src/generate/parse-reply.js';
 
 describe('F-15 AC-016 parseReply', () => {
   it.each([
-    ['a valid object', '{"CLAUDE.md":"# Project","rules/a.md":"text"}', { 'CLAUDE.md': '# Project', 'rules/a.md': 'text' }],
+    [
+      'a valid object',
+      '{"CLAUDE.md":"# Project","rules/a.md":"text"}',
+      { 'CLAUDE.md': '# Project', 'rules/a.md': 'text' },
+    ],
     ['an empty object', '{}', {}],
     ['an object with surrounding whitespace', ' \n{"a":"b"}\n ', { a: 'b' }],
   ])('F-15 AC-016 accepts %s', (_name, text, expected) => {

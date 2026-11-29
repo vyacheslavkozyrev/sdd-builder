@@ -106,18 +106,13 @@ function stillInFlow(flow: Flow, selection: BlockSelection): boolean {
     case 'block':
       return flow.blocks.some((block) => block.id === selection.blockId);
     case 'blockArrow':
-      return flowArrows(flow).some(
-        (arrow) => arrow.fromId === selection.fromId && arrow.output === selection.output,
-      );
+      return flowArrows(flow).some((arrow) => arrow.fromId === selection.fromId && arrow.output === selection.output);
   }
 }
 
 // The warnings beside one flow box: the warnings on the box, then those on its outgoing arrow.
 function warningsBeside(marks: StructureMarks, flowId: string) {
-  return [
-    ...warningsAt(marks, { kind: 'flow', flowId }),
-    ...warningsAt(marks, { kind: 'arrow', source: flowId }),
-  ];
+  return [...warningsAt(marks, { kind: 'flow', flowId }), ...warningsAt(marks, { kind: 'arrow', source: flowId })];
 }
 
 // The title and subtitle of the properties card. A block's panel draws its own title, so no header is given.
@@ -394,9 +389,7 @@ function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
         return {
           title: 'Pipeline',
           subtitle: 'Generates .claude/commands/pipeline.md',
-          body: (
-            <PipelinePanel pipelineState={pipelineState} rules={rules} onChange={onPipelineChange} />
-          ),
+          body: <PipelinePanel pipelineState={pipelineState} rules={rules} onChange={onPipelineChange} />,
         };
       case 'flow': {
         const { flow } = selectedPanel;
@@ -420,7 +413,11 @@ function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
           title: 'Connection',
           subtitle: 'An arrow only points one flow to another.',
           body: (
-            <ConnectionPanel pipelineState={pipelineState} arrow={selectedPanel.arrow} onDelete={deleteConnectionDone} />
+            <ConnectionPanel
+              pipelineState={pipelineState}
+              arrow={selectedPanel.arrow}
+              onDelete={deleteConnectionDone}
+            />
           ),
         };
     }

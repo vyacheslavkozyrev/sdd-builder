@@ -44,7 +44,13 @@ describe('F-11 AC-001 tab row order', () => {
   });
 
   it('F-11 AC-001 the Pipeline tab comes first, then one tab per flow in pipeline order', () => {
-    const tabs = tabOrder(pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('3220de8a-cda2-5056-9296-97da044f7176')));
+    const tabs = tabOrder(
+      pipelineOf(
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+        flow('3220de8a-cda2-5056-9296-97da044f7176'),
+      ),
+    );
     expect(tabs).toEqual([
       { kind: 'pipeline' },
       { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
@@ -54,7 +60,9 @@ describe('F-11 AC-001 tab row order', () => {
   });
 
   it('F-11 AC-001 the tab row follows the list order, not the ids in sorted order', () => {
-    const tabs = tabOrder(pipelineOf(flow('92de9bc8-5aab-5343-97cd-31a2761e2d02'), flow('aab39af1-f7ee-5872-8009-be002cd04380')));
+    const tabs = tabOrder(
+      pipelineOf(flow('92de9bc8-5aab-5343-97cd-31a2761e2d02'), flow('aab39af1-f7ee-5872-8009-be002cd04380')),
+    );
     expect(tabs.slice(1)).toEqual([
       { kind: 'flow', id: '92de9bc8-5aab-5343-97cd-31a2761e2d02' },
       { kind: 'flow', id: 'aab39af1-f7ee-5872-8009-be002cd04380' },
@@ -77,8 +85,16 @@ describe('F-11 AC-003 the default name is the lowest free flow-N', () => {
     ['an empty pipeline', [], 'flow-1'],
     ['flow-1 taken by a name', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-1')], 'flow-2'],
     ['flow-1 is an id, which does not take the name', [flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')], 'flow-1'],
-    ['flow-1 and flow-2 taken by names', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-1'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'flow-2')], 'flow-3'],
-    ['a gap: flow-1 and flow-3 taken by names', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-1'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'flow-3')], 'flow-2'],
+    [
+      'flow-1 and flow-2 taken by names',
+      [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-1'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'flow-2')],
+      'flow-3',
+    ],
+    [
+      'a gap: flow-1 and flow-3 taken by names',
+      [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-1'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'flow-3')],
+      'flow-2',
+    ],
     ['flow-2 taken by a name, flow-1 free', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-2')], 'flow-1'],
     ['flow-01 is not flow-1', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-01')], 'flow-1'],
     ['flow-x is not a number', [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'flow-x')], 'flow-1'],
@@ -93,8 +109,13 @@ describe('F-11 AC-003 the default name is the lowest free flow-N', () => {
 
 describe('F-11 AC-003 + appends an empty flow after the last one', () => {
   it('F-11 AC-003 the new flow is appended after the last flow', () => {
-    const { pipeline } = addFlow(pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')));
-    expect(pipeline.flows.slice(0, 2).map((f) => f.id)).toEqual(['ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c']);
+    const { pipeline } = addFlow(
+      pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')),
+    );
+    expect(pipeline.flows.slice(0, 2).map((f) => f.id)).toEqual([
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      'a0c3aad4-8765-5b23-8df5-7c03d481233c',
+    ]);
     expect(pipeline.flows[2]?.id).toMatch(GUID);
   });
 
@@ -127,7 +148,10 @@ describe('F-11 AC-003 + appends an empty flow after the last one', () => {
   it('F-11 AC-003 the new flow gets an index after every existing one, so none repeats', () => {
     const existing: Pipeline = {
       ...pipelineOf(),
-      flows: [flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'a0c3aad4-8765-5b23-8df5-7c03d481233c', 4)],
+      flows: [
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'a0c3aad4-8765-5b23-8df5-7c03d481233c', 4),
+      ],
     };
     const { pipeline } = addFlow(existing);
     expect(pipeline.flows[2]?.index).toBe(5);
@@ -186,8 +210,11 @@ describe('F-12 AC-049 each flow keeps its own blocks', () => {
     expect(pipeline.flows[1]?.blocks).toBe(before.flows[1]?.blocks);
   });
 
-  it('F-12 AC-049 a block added on a flow tab leaves the other flow\'s blocks unchanged', () => {
-    const before = pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), addBlock(flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'), 'start').flow);
+  it("F-12 AC-049 a block added on a flow tab leaves the other flow's blocks unchanged", () => {
+    const before = pipelineOf(
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      addBlock(flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'), 'start').flow,
+    );
     const after = {
       ...before,
       flows: before.flows.map((f) => (f.id === 'ea3211a4-b64b-5204-9451-6fe12fd7c655' ? addBlock(f, 'agent').flow : f)),
@@ -220,7 +247,9 @@ describe('F-16 AC-027 newId gives a lower-case GUID with or without randomUUID',
 
   it('F-16 AC-027 with randomUUID removed from the global, newId still returns a lower-case version 4 GUID', () => {
     const real = globalThis.crypto;
-    vi.stubGlobal('crypto', { getRandomValues: <T extends ArrayBufferView>(bytes: T): T => real.getRandomValues(bytes) });
+    vi.stubGlobal('crypto', {
+      getRandomValues: <T extends ArrayBufferView>(bytes: T): T => real.getRandomValues(bytes),
+    });
     for (let i = 0; i < 20; i += 1) {
       const id = newId();
       expect(id).toMatch(GUID);
@@ -230,10 +259,12 @@ describe('F-16 AC-027 newId gives a lower-case GUID with or without randomUUID',
   });
 
   it('F-16 AC-027 the GUID fallback fills the bytes it is given, so the id follows them', () => {
-    vi.stubGlobal('crypto', { getRandomValues: <T extends ArrayBufferView>(bytes: T): T => {
-      new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength).fill(0xff);
-      return bytes;
-    } });
+    vi.stubGlobal('crypto', {
+      getRandomValues: <T extends ArrayBufferView>(bytes: T): T => {
+        new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength).fill(0xff);
+        return bytes;
+      },
+    });
     expect(newId()).toBe('ffffffff-ffff-4fff-bfff-ffffffffffff');
   });
 });

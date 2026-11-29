@@ -35,12 +35,7 @@ const readLongText: Reader<string> = (value, path, problems) => readText(value, 
 const readBody: Reader<string> = (value, path, problems) =>
   readText(value, path, { max: 1000, nonBlank: true }, problems);
 
-export function readFlow(
-  value: unknown,
-  path: string,
-  problems: ProblemCollector,
-  index: number,
-): Flow | undefined {
+export function readFlow(value: unknown, path: string, problems: ProblemCollector, index: number): Flow | undefined {
   const record = readObject(value, path, problems);
   if (record === undefined) return undefined;
 

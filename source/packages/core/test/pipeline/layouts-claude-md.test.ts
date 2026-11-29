@@ -141,7 +141,10 @@ describe('F-05 layouts: CLAUDE.md lists the files the generator plans', () => {
   it('F-05 AC-027 lists each rule file of the configuration with its title, and no other rule (F-16 AC-029: the file takes its name from the title)', () => {
     const config: ProjectConfig = {
       ...validConfig(),
-      rules: [rule(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', 'Write short sentences.'), rule(1, 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', 'Safety', 'No secrets.')],
+      rules: [
+        rule(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', 'Write short sentences.'),
+        rule(1, 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', 'Safety', 'No secrets.'),
+      ],
     };
     const planned = planOf(config).map((file) => file.path);
     const rules = planned.filter((path) => path.startsWith('.claude/rules/'));

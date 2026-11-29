@@ -1,6 +1,6 @@
 import { blockPath } from '../check/paths.js';
 import { childPath } from '../check/primitives.js';
-import type { Block, ConditionBlock, Flow, ProjectConfig } from '../model.js';
+import type { ConditionBlock, Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
 // A condition's description is required text (F-12 AC-046). A blank description is a blocker at the

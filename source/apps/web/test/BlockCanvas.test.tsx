@@ -36,8 +36,21 @@ const emptyFlow: Flow = {
 const loopFlow: Flow = {
   ...emptyFlow,
   blocks: [
-    { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
-    { index: 1, id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', kind: 'agent', name: 'planner', description: 'Writes the plan', arguments: [], next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' },
+    {
+      index: 0,
+      id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+      kind: 'start',
+      next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+    },
+    {
+      index: 1,
+      id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+      kind: 'agent',
+      name: 'planner',
+      description: 'Writes the plan',
+      arguments: [],
+      next: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
+    },
     {
       index: 2,
       id: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
@@ -54,8 +67,21 @@ const loopFlow: Flow = {
 const trueReturnFlow: Flow = {
   ...emptyFlow,
   blocks: [
-    { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
-    { index: 1, id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', kind: 'agent', name: 'planner', description: '', arguments: [], next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' },
+    {
+      index: 0,
+      id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+      kind: 'start',
+      next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+    },
+    {
+      index: 1,
+      id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+      kind: 'agent',
+      name: 'planner',
+      description: '',
+      arguments: [],
+      next: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
+    },
     {
       index: 2,
       id: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
@@ -72,15 +98,35 @@ const trueReturnFlow: Flow = {
 const precheckFlow: Flow = {
   ...emptyFlow,
   blocks: [
-    { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
-    { index: 1, id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', kind: 'condition', description: 'The brief is complete', true: { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' }, false: { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' } },
+    {
+      index: 0,
+      id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+      kind: 'start',
+      next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+    },
+    {
+      index: 1,
+      id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+      kind: 'condition',
+      description: 'The brief is complete',
+      true: { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' },
+      false: { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' },
+    },
     { index: 2, id: 'c2b443aa-3d75-5a54-8874-426073a3fc41', kind: 'end', outcome: 'done', producedArtifact: '' },
   ],
 };
 
 describe('F-12 AC-006 (UI) an empty flow', () => {
   it('F-12 AC-006 (UI) shows "No blocks yet." and no drawing when the flow has no blocks', () => {
-    renderWithTheme(<BlockCanvas flow={emptyFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={emptyFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByText('No blocks yet.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /block/ })).toBeNull();
   });
@@ -88,13 +134,29 @@ describe('F-12 AC-006 (UI) an empty flow', () => {
 
 describe('F-12 AC-010 (UI) the heading and the count line', () => {
   it('F-12 AC-010 (UI) shows the flow name and "0 Agents, 0 Conditions" for an empty flow', () => {
-    renderWithTheme(<BlockCanvas flow={emptyFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={emptyFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByRole('heading', { name: 'plan' })).toBeTruthy();
     expect(screen.getByText('0 Agents, 0 Conditions')).toBeTruthy();
   });
 
   it('F-12 AC-010 (UI) counts the Agents and the Conditions of the flow', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByText('1 Agents, 1 Conditions')).toBeTruthy();
   });
 });
@@ -116,7 +178,15 @@ describe('F-16 AC-030 (UI) a blank Agent name on the canvas', () => {
 
 describe('F-12 AC-007 AC-008 (UI) drawn blocks and arrows', () => {
   it('F-12 AC-007 (UI) draws each block with its kind and its text', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Start block' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Agent block: planner' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Condition block: The reviewer approves' })).toBeTruthy();
@@ -127,21 +197,51 @@ describe('F-12 AC-007 AC-008 (UI) drawn blocks and arrows', () => {
 
   it('F-12 AC-007 (UI) draws a Condition description below its diamond when its false route returns, and above it otherwise', () => {
     const { unmount } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     expect(screen.getByText('The reviewer approves').getAttribute('y')).toBe('470');
     unmount();
-    renderWithTheme(<BlockCanvas flow={precheckFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={precheckFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByText('The brief is complete').getAttribute('y')).toBe('370');
   });
 
   it('F-12 AC-007 (UI) draws a Condition description below its diamond when its true route returns', () => {
-    renderWithTheme(<BlockCanvas flow={trueReturnFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={trueReturnFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByText('The retry is needed').getAttribute('y')).toBe('470');
   });
 
   it('F-12 AC-007 (UI) ends the description left of the diamond when the true route returns and the false route goes forward', () => {
-    renderWithTheme(<BlockCanvas flow={trueReturnFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={trueReturnFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     // The diamond is the third block: its centre is 294, so the caption ends at 286, left of the false line at 294.
     const caption = screen.getByText('The retry is needed');
     expect(caption.getAttribute('x')).toBe('286');
@@ -150,7 +250,15 @@ describe('F-12 AC-007 AC-008 (UI) drawn blocks and arrows', () => {
   });
 
   it('F-12 AC-007 (UI) ends the description left of the diamond when the false route returns and the true route goes forward', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     const caption = screen.getByText('The reviewer approves');
     expect(caption.getAttribute('x')).toBe('286');
     expect(caption.getAttribute('text-anchor')).toBe('end');
@@ -158,7 +266,15 @@ describe('F-12 AC-007 AC-008 (UI) drawn blocks and arrows', () => {
   });
 
   it('F-12 AC-008 (UI) draws the true and false labels and "up to 3 rounds" on the return', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(screen.getByText('true')).toBeTruthy();
     expect(screen.getByText('false')).toBeTruthy();
     expect(screen.getByText('up to 3 rounds')).toBeTruthy();
@@ -168,7 +284,15 @@ describe('F-12 AC-007 AC-008 (UI) drawn blocks and arrows', () => {
 
 describe('F-12 (no criterion: screen 01 footer) the footer hint', () => {
   it('F-12 (no criterion: screen 01 footer) shows the footer hint under the drawing', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(
       screen.getByText(
         'Arrows run the blocks in order. A dashed arrow is a return: a false branch back to an earlier Agent.',
@@ -180,22 +304,48 @@ describe('F-12 (no criterion: screen 01 footer) the footer hint', () => {
 describe('F-12 AC-011 (UI) clicks select a block, an arrow or nothing', () => {
   it('F-12 AC-011 (UI) selects the block that was clicked', () => {
     const onSelect = vi.fn<(selection: BlockSelection) => void>();
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: planner' }));
     expect(onSelect).toHaveBeenLastCalledWith({ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' });
   });
 
   it('F-12 AC-011 (UI) selects the arrow that was clicked, by its block and output', () => {
     const onSelect = vi.fn<(selection: BlockSelection) => void>();
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'false arrow from Condition: The reviewer approves' }));
-    expect(onSelect).toHaveBeenLastCalledWith({ kind: 'blockArrow', fromId: 'c2b443aa-3d75-5a54-8874-426073a3fc41', output: 'false' });
+    expect(onSelect).toHaveBeenLastCalledWith({
+      kind: 'blockArrow',
+      fromId: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
+      output: 'false',
+    });
   });
 
   it('F-12 (no criterion: user decision for T015) clears the selection when the empty canvas is clicked', () => {
     const onSelect = vi.fn<(selection: BlockSelection) => void>();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const drawing = container.querySelector('svg');
     if (drawing === null) {
@@ -211,16 +361,45 @@ describe('F-12 AC-011 (UI) clicks select a block, an arrow or nothing', () => {
 const endLastFlow: Flow = {
   ...emptyFlow,
   blocks: [
-    { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
-    { index: 1, id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', kind: 'agent', name: 'planner', description: '', arguments: [], next: 'bf4df531-9a24-5612-8519-d9ed8b883586' },
-    { index: 2, id: 'c2b443aa-3d75-5a54-8874-426073a3fc41', kind: 'agent', name: 'reviewer', description: '', arguments: [], next: '' },
+    {
+      index: 0,
+      id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+      kind: 'start',
+      next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+    },
+    {
+      index: 1,
+      id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+      kind: 'agent',
+      name: 'planner',
+      description: '',
+      arguments: [],
+      next: 'bf4df531-9a24-5612-8519-d9ed8b883586',
+    },
+    {
+      index: 2,
+      id: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
+      kind: 'agent',
+      name: 'reviewer',
+      description: '',
+      arguments: [],
+      next: '',
+    },
     { index: 3, id: 'bf4df531-9a24-5612-8519-d9ed8b883586', kind: 'end', outcome: 'done', producedArtifact: '' },
   ],
 };
 
 describe('F-12 AC-009 (UI) the End block is drawn last', () => {
   it('F-12 AC-009 (UI) draws the End circle after every other block of the flow', () => {
-    renderWithTheme(<BlockCanvas flow={endLastFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={endLastFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     const blockNames = screen
       .getAllByRole('button', { name: /block/ })
       .map((group) => group.getAttribute('aria-label'));
@@ -231,7 +410,9 @@ describe('F-12 AC-009 (UI) the End block is drawn last', () => {
 describe('F-12 AC-002 (UI) the toolbox adds a block on this canvas', () => {
   it('F-12 AC-002 (UI) passes the kind of a toolbox press to onAdd', () => {
     const onAdd = vi.fn();
-    renderWithTheme(<BlockCanvas flow={emptyFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={onAdd} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas flow={emptyFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={onAdd} onChange={vi.fn()} />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Agent' }));
     expect(onAdd).toHaveBeenCalledWith('agent');
   });
@@ -241,9 +422,30 @@ describe('F-12 AC-002 (UI) the toolbox adds a block on this canvas', () => {
 const dragFlow: Flow = {
   ...emptyFlow,
   blocks: [
-    { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
-    { index: 1, id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', kind: 'agent', name: 'planner', description: '', arguments: [], next: '' },
-    { index: 2, id: 'c2b443aa-3d75-5a54-8874-426073a3fc41', kind: 'agent', name: 'reviewer', description: '', arguments: [], next: '' },
+    {
+      index: 0,
+      id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+      kind: 'start',
+      next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+    },
+    {
+      index: 1,
+      id: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+      kind: 'agent',
+      name: 'planner',
+      description: '',
+      arguments: [],
+      next: '',
+    },
+    {
+      index: 2,
+      id: 'c2b443aa-3d75-5a54-8874-426073a3fc41',
+      kind: 'agent',
+      name: 'reviewer',
+      description: '',
+      arguments: [],
+      next: '',
+    },
     { index: 3, id: 'bf4df531-9a24-5612-8519-d9ed8b883586', kind: 'end', outcome: 'done', producedArtifact: '' },
   ],
 };
@@ -251,7 +453,11 @@ const dragFlow: Flow = {
 // The same flow with the planner's arrow to the reviewer, for the arrow-end drags of F-12 AC-019.
 const linkedFlow: Flow = {
   ...dragFlow,
-  blocks: dragFlow.blocks.map((block) => (block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent' ? { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' } : block)),
+  blocks: dragFlow.blocks.map((block) =>
+    block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent'
+      ? { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' }
+      : block,
+  ),
 };
 
 // The group of a block on the drawing, by its accessible name.
@@ -292,25 +498,57 @@ function bandText(): string | null {
 
 describe('F-12 AC-013 (UI) connection points by kind', () => {
   it('F-12 AC-013 (UI) draws one output on a Start and no input', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(portRoles(groupOf('Start block'))).toEqual(['next']);
   });
 
   it('F-12 AC-013 (UI) draws an input and one output on an Agent, and an input and two outputs on a Condition', () => {
-    renderWithTheme(<BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(portRoles(groupOf('Agent block: planner'))).toEqual(['input', 'next']);
     expect(portRoles(groupOf('Condition block: The reviewer approves'))).toEqual(['input', 'true', 'false']);
   });
 
   it('F-12 AC-013 (UI) draws an input and no output on an End', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     expect(portRoles(groupOf('End block'))).toEqual(['input']);
   });
 });
 
 describe('F-12 AC-013 (UI) connection points look like the F-11 handles', () => {
   it('F-12 AC-013 (UI) draws a 2.5 px accent dot with a 1 px paper ring, and a transparent 6 px hit area around it', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     const [hit, dot] = Array.from(portOf(groupOf('Agent block: planner'), 'next').querySelectorAll('circle'));
     expect(hit?.getAttribute('r')).toBe('6');
     expect(hit?.getAttribute('fill')).toBe('none');
@@ -323,7 +561,15 @@ describe('F-12 AC-013 (UI) connection points look like the F-11 handles', () => 
   });
 
   it('F-12 AC-013 (UI) a press on an output point starts a link and does not move its block', () => {
-    const { container } = renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    const { container } = renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
     const before = plannerX();
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'), { clientX: 100, clientY: 420 });
@@ -337,7 +583,13 @@ describe('F-12 AC-012 (UI) a drag from an output point to an input point links t
   it('F-12 AC-012 (UI) shows the arrow while the drag moves, and links the blocks on the drop', () => {
     const onChange = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerMove(drawingOf(container), { clientX: 300, clientY: 400 });
@@ -346,14 +598,24 @@ describe('F-12 AC-012 (UI) a drag from an output point to an input point links t
     expect(previewOf(container)).toBeNull();
     expect(onChange).toHaveBeenCalledWith({
       ...dragFlow,
-      blocks: dragFlow.blocks.map((block) => (block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent' ? { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' } : block)),
+      blocks: dragFlow.blocks.map((block) =>
+        block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent'
+          ? { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' }
+          : block,
+      ),
     });
   });
 
   it('F-12 AC-012 (UI) keeps the selection after a drag: the click that follows a drop does not clear it', () => {
     const onSelect = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={dragFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: reviewer'));
@@ -364,7 +626,13 @@ describe('F-12 AC-012 (UI) a drag from an output point to an input point links t
   it('F-12 AC-012 (UI) lets the next click on the empty canvas clear the selection after a drop on a block', () => {
     const onSelect = vi.fn<(selection: BlockSelection) => void>();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={dragFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: reviewer'));
@@ -377,7 +645,13 @@ describe('F-12 AC-012 (UI) a drag from an output point to an input point links t
   it('F-12 AC-012 (UI) ends the drag without a change when the drop lands on nothing', () => {
     const onChange = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerMove(drawingOf(container), { clientX: 300, clientY: 400 });
@@ -391,7 +665,15 @@ describe('F-12 AC-012 (UI) a drag from an output point to an input point links t
 describe('F-12 AC-014 to AC-018 (UI) a refused drop shows its reason and changes nothing', () => {
   it('F-12 AC-015 (UI) refuses a drop on the block itself with the reason', () => {
     const onChange = vi.fn();
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: planner'));
     expect(bandText()).toBe('Refused · A block cannot link to itself.');
@@ -399,21 +681,45 @@ describe('F-12 AC-014 to AC-018 (UI) a refused drop shows its reason and changes
   });
 
   it('F-12 AC-014 (UI) refuses a Start linked to an End with the reason', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Start block'), 'next'));
     fireEvent.pointerUp(groupOf('End block'));
     expect(bandText()).toBe('Refused · A Start links to an Agent or a Condition.');
   });
 
   it('F-12 AC-015 (UI) refuses a second arrow from an output that already has one', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Start block'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: reviewer'));
     expect(bandText()).toBe('Refused · This block already has an arrow from this point.');
   });
 
   it('F-12 AC-016 (UI) refuses an Agent linked back to an earlier Agent', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Agent block: reviewer'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: planner'));
     expect(bandText()).toBe('Refused · Only a false route can return to an earlier Agent.');
@@ -422,7 +728,13 @@ describe('F-12 AC-014 to AC-018 (UI) a refused drop shows its reason and changes
   it('F-12 AC-018 (UI) a drag that starts at an input point does not start a link', () => {
     const onChange = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: reviewer'), 'input'));
     fireEvent.pointerMove(drawingOf(container), { clientX: 300, clientY: 400 });
@@ -433,7 +745,15 @@ describe('F-12 AC-014 to AC-018 (UI) a refused drop shows its reason and changes
   });
 
   it('F-12 AC-018 (UI) refuses a drop on the Start, which has no input point', () => {
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Agent block: reviewer'), 'next'));
     fireEvent.pointerUp(groupOf('Start block'));
     expect(bandText()).toBe('Refused · A Start has no input point.');
@@ -441,7 +761,15 @@ describe('F-12 AC-014 to AC-018 (UI) a refused drop shows its reason and changes
 
   it('F-12 AC-012 (UI) clears the refusal when a later drag is accepted', () => {
     const onChange = vi.fn();
-    renderWithTheme(<BlockCanvas flow={dragFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />);
+    renderWithTheme(
+      <BlockCanvas
+        flow={dragFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
+    );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'));
     fireEvent.pointerUp(groupOf('Agent block: planner'));
     expect(bandText()).not.toBeNull();
@@ -471,7 +799,11 @@ describe('F-12 AC-019 (UI) dragging an end of the selected arrow moves that end'
     fireEvent.pointerUp(groupOf('End block'));
     expect(onChange).toHaveBeenCalledWith({
       ...linkedFlow,
-      blocks: linkedFlow.blocks.map((block) => (block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent' ? { ...block, next: 'bf4df531-9a24-5612-8519-d9ed8b883586' } : block)),
+      blocks: linkedFlow.blocks.map((block) =>
+        block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent'
+          ? { ...block, next: 'bf4df531-9a24-5612-8519-d9ed8b883586' }
+          : block,
+      ),
     });
   });
 
@@ -491,7 +823,9 @@ describe('F-12 AC-019 (UI) dragging an end of the selected arrow moves that end'
     // The Start's output is free in this flow, so the source end can take it.
     const freeStart: Flow = {
       ...linkedFlow,
-      blocks: linkedFlow.blocks.map((block) => (block.id === 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b' && block.kind === 'start' ? { ...block, next: '' } : block)),
+      blocks: linkedFlow.blocks.map((block) =>
+        block.id === 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b' && block.kind === 'start' ? { ...block, next: '' } : block,
+      ),
     };
     const { container } = renderWithTheme(
       <BlockCanvas flow={freeStart} selection={selected} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
@@ -501,8 +835,10 @@ describe('F-12 AC-019 (UI) dragging an end of the selected arrow moves that end'
     expect(onChange).toHaveBeenCalledWith({
       ...freeStart,
       blocks: freeStart.blocks.map((block) => {
-        if (block.id === 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b' && block.kind === 'start') return { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' };
-        if (block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent') return { ...block, next: '' };
+        if (block.id === 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b' && block.kind === 'start')
+          return { ...block, next: 'c2b443aa-3d75-5a54-8874-426073a3fc41' };
+        if (block.id === '3c045e8c-3b6a-5804-b19c-75424d4e43aa' && block.kind === 'agent')
+          return { ...block, next: '' };
         return block;
       }),
     });
@@ -523,7 +859,13 @@ describe('F-12 AC-019 (UI) dragging an end of the selected arrow moves that end'
 describe('F-12 (no criterion: Verify device fix 2026-11-23) the selected style matches F-11', () => {
   it('F-12 AC-007 (UI) draws a selected block with a 2 px primary outline on the paper', () => {
     renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const frame = groupOf('Agent block: planner').querySelector('rect');
     expect(frame?.getAttribute('stroke')).toBe(theme.palette.primary.main);
@@ -547,7 +889,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the selected style m
 
   it('F-12 AC-008 (UI) draws a normal arrow at 1 px with a closed 12.5 px arrowhead in the stroke colour', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const normal = container.querySelector('path[marker-end="url(#block-arrowhead)"]');
     expect(normal?.getAttribute('stroke-width')).toBe('1');
@@ -564,14 +912,22 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the selected style m
 
   it('draws the return and selected arrowheads with the same closed shape as the normal one', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const normal = container.querySelector('marker#block-arrowhead');
     const accent = container.querySelector('marker#block-arrowhead-accent');
     for (const attribute of ['markerWidth', 'markerHeight', 'viewBox', 'refX', 'refY', 'markerUnits', 'orient']) {
       expect(accent?.getAttribute(attribute)).toBe(normal?.getAttribute(attribute));
     }
-    expect(accent?.querySelector('polyline')?.getAttribute('points')).toBe(normal?.querySelector('polyline')?.getAttribute('points'));
+    expect(accent?.querySelector('polyline')?.getAttribute('points')).toBe(
+      normal?.querySelector('polyline')?.getAttribute('points'),
+    );
     expect(accent?.querySelector('polyline')?.getAttribute('fill')).toBe(theme.palette.primary.main);
     expect(container.querySelector('marker path')).toBeNull();
   });
@@ -580,7 +936,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the selected style m
 describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing keeps its own size in the canvas card', () => {
   it('draws the svg at the drawing width and height, without a viewBox that scales it', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const drawing = drawingOf(container);
     const own = blockDrawingOf(loopFlow);
@@ -592,7 +954,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing keeps it
   it('reads a drag at the natural size, offset by the svg box', () => {
     const onChange = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     const own = blockDrawingOf(loopFlow);
     // The svg sits 10 px right and 20 px down in the page, and one pixel is one drawing unit.
@@ -620,7 +988,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) a block can be dragg
   it('moves the block with its pointer, keeps the place while the flow tab stays open, and does not change the flow', () => {
     const onChange = vi.fn();
     const { container, rerender } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
     const before = plannerX();
@@ -646,7 +1020,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) a block can be dragg
   it('keeps the moved place of each flow tab when another flow tab is moved', () => {
     const other: Flow = { ...loopFlow, id: 'other-flow' };
     const { container, rerender } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
     const before = plannerX();
@@ -671,7 +1051,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) a block can be dragg
   it('does not select the block that a move ends on', () => {
     const onSelect = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     fireEvent.pointerDown(groupOf('Agent block: planner'), { clientX: 100, clientY: 420 });
     fireEvent.pointerMove(drawingOf(container), { clientX: 140, clientY: 420 });
@@ -683,7 +1069,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) a block can be dragg
   it('still selects a block that is pressed and released without a move', () => {
     const onSelect = vi.fn();
     renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     fireEvent.pointerDown(groupOf('Agent block: planner'), { clientX: 100, clientY: 420 });
     fireEvent.pointerUp(groupOf('Agent block: planner'), { clientX: 100, clientY: 420 });
@@ -693,7 +1085,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) a block can be dragg
 
   it('starts a link, not a move, when the press is on a connection point', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
     const before = plannerX();
@@ -708,7 +1106,12 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the error panel sits
   const blocker: StructureMarks = {
     findings: [
       {
-        finding: { severity: 'blocker', rule: 'test-rule', path: 'pipeline.flows.0', message: 'plan is not connected.' },
+        finding: {
+          severity: 'blocker',
+          rule: 'test-rule',
+          path: 'pipeline.flows.0',
+          message: 'plan is not connected.',
+        },
         placement: { kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
         label: { location: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', message: 'plan is not connected.' },
       },
@@ -718,7 +1121,14 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the error panel sits
 
   it('shows the error counter inside the canvas card, under the toolbox', () => {
     renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} marks={blocker} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+        marks={blocker}
+      />,
     );
     const card = screen.getByRole('region', { name: 'Flow canvas' });
     expect(within(card).getByRole('button', { name: '1 error' })).not.toBeNull();
@@ -726,7 +1136,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the error panel sits
 
   it('shows no error counter when the flow has no finding', () => {
     renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     expect(screen.queryByRole('button', { name: '1 error' })).toBeNull();
   });
@@ -749,7 +1165,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('moves the drawing by the pointer move when the press is on the empty drawing', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -760,7 +1182,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('does not move the drawing for a press that stays inside the slop', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -772,7 +1200,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
   it('clears the selection on a press without movement', () => {
     const onSelect = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -784,7 +1218,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
   it('keeps the selection after a pan: the click that ends the pan does not clear it', () => {
     const onSelect = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }} onSelect={onSelect} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'block', blockId: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }}
+        onSelect={onSelect}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -797,7 +1237,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
   it('does not pan when the press is on a block: the block moves and the drawing stays', () => {
     const onChange = vi.fn();
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={onChange} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={onChange}
+      />,
     );
     mockCapture(container);
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
@@ -812,7 +1258,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('moves a block by the pointer move while the drawing is panned, not by the pan', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     const plannerX = () => Number(groupOf('Agent block: planner').querySelector('rect')?.getAttribute('x'));
@@ -828,7 +1280,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('captures the pointer on a press on the empty drawing, so the pan goes on past the drawing', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -839,7 +1297,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('ends the pan when the browser cancels the pointer, so a later move does not move the drawing', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -857,7 +1321,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
       </ThemeProvider>
     );
     const { container, rerender } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -871,7 +1341,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('draws the link preview from the point to the pointer in the drawing units while the drawing is panned', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(drawingOf(container), { clientX: 300, clientY: 300 });
@@ -888,7 +1364,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) a press on the empty
 
   it('does not pan when the press is on a connection point: the link starts', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     mockCapture(container);
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'), { clientX: 100, clientY: 420 });
@@ -912,7 +1394,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) arrows stay curved w
 
   it('keeps every arrow a curved route after an Agent block is dragged', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const before = groupOf('Agent block: planner').innerHTML;
     fireEvent.pointerDown(groupOf('Agent block: planner'), { clientX: 100, clientY: 420 });
@@ -925,7 +1413,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) arrows stay curved w
 
   it('keeps the return arrow a curved route after the Condition it leaves is dragged', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const before = groupOf('Condition block: The reviewer approves').innerHTML;
     fireEvent.pointerDown(groupOf('Condition block: The reviewer approves'), { clientX: 100, clientY: 420 });
@@ -937,7 +1431,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) arrows stay curved w
 
   it('draws the link preview as a straight two-point line while a link is dragged', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     fireEvent.pointerDown(portOf(groupOf('Agent block: planner'), 'next'), { clientX: 100, clientY: 420 });
     fireEvent.pointerMove(drawingOf(container), { clientX: 160, clientY: 300 });
@@ -977,7 +1477,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing fills th
 
   it('F-12 (no criterion: Verify device fix 2026-11-23) draws the svg at the measured area, without scaling it', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const drawing = drawingOf(container);
     expect(drawing.getAttribute('width')).toBe('900');
@@ -987,7 +1493,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing fills th
 
   it('F-12 (no criterion: Verify device fix 2026-11-23) follows a resize of the canvas area', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     width = 1200;
     height = 800;
@@ -1002,7 +1514,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing fills th
     width = 100;
     height = 100;
     const { container } = renderWithTheme(
-      <BlockCanvas flow={loopFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={loopFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const natural = blockDrawingOf(loopFlow);
     expect(drawingOf(container).getAttribute('width')).toBe(String(natural.width));
@@ -1011,7 +1529,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the drawing fills th
 
   it('F-12 AC-009 (UI) keeps the End circle last in the drawing across the spread width', () => {
     const { container } = renderWithTheme(
-      <BlockCanvas flow={endLastFlow} selection={{ kind: 'none' }} onSelect={vi.fn()} onAdd={vi.fn()} onChange={vi.fn()} />,
+      <BlockCanvas
+        flow={endLastFlow}
+        selection={{ kind: 'none' }}
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onChange={vi.fn()}
+      />,
     );
     const blocks = blockDrawingOf(endLastFlow, { kind: 'none' }, {}, { width: 900, height: 700 }).blocks;
     expect(blocks[blocks.length - 1]?.kind).toBe('end');

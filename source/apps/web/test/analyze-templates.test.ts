@@ -55,7 +55,9 @@ describe('F-13 AC-021 templates in the browser', () => {
 
   it('refuses a manifest entry without a string path and a string layout', () => {
     expect(() => baseEntries('[{"path":"CLAUDE.md"}]')).toThrow('need a string path and a string layout');
-    expect(() => baseEntries('[{"path":1,"layout":"base/CLAUDE.md"}]')).toThrow('need a string path and a string layout');
+    expect(() => baseEntries('[{"path":1,"layout":"base/CLAUDE.md"}]')).toThrow(
+      'need a string path and a string layout',
+    );
   });
 
   it('reads a well-formed manifest into its path and layout pairs', () => {

@@ -57,9 +57,20 @@ function tabLabels(): string[] {
 
 describe('F-11 AC-001 tab row order', () => {
   it('F-11 AC-001 shows Pipeline first, then one tab per flow in pipeline order', () => {
-    renderTabs(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')));
+    renderTabs(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      ),
+    );
 
-    expect(tabLabels()).toEqual(['Pipeline', '2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c']);
+    expect(tabLabels()).toEqual([
+      'Pipeline',
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      'a0c3aad4-8765-5b23-8df5-7c03d481233c',
+    ]);
   });
 
   it('F-11 AC-001 shows the flow name on its tab, not its id', () => {
@@ -75,7 +86,12 @@ describe('F-11 AC-001 tab row order', () => {
   });
 
   it('F-11 AC-001 draws the + control after the last flow tab, outside the tab list', () => {
-    renderTabs(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan')));
+    renderTabs(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan'),
+      ),
+    );
 
     const tablist = screen.getByRole('tablist', { name: 'Pipeline tabs' });
     expect(Array.from(tablist.children).every((child) => child.getAttribute('role') === 'tab')).toBe(true);
@@ -88,7 +104,11 @@ describe('F-11 AC-001 tab row order', () => {
 
     const tablist = screen.getByRole('tablist', { name: 'Pipeline tabs' });
     expect(screen.queryByRole('button', { name: /remove|delete|close/i })).toBeNull();
-    expect(within(tablist).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Pipeline', 'specify']);
+    expect(
+      within(tablist)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Pipeline', 'specify']);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['+']);
   });
 });
@@ -102,7 +122,13 @@ describe('F-11 AC-001 open tab', () => {
   });
 
   it('F-11 AC-001 marks only the flow tab that is open', () => {
-    renderTabs(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan')), flowTab('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    renderTabs(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan'),
+      ),
+      flowTab('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
 
     expect(screen.getByRole('tab', { name: 'plan' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Pipeline' }).getAttribute('aria-selected')).toBe('false');
@@ -110,7 +136,13 @@ describe('F-11 AC-001 open tab', () => {
   });
 
   it('F-11 AC-001 marks the open flow tab by its id, even when its name differs', () => {
-    renderTabs(pipelineOf(flow('40174c6b-ffc9-5a01-af92-33a352fc884a', 'specify'), flow('02e82ffe-8c62-50f5-acea-711320561fab', 'plan')), flowTab('02e82ffe-8c62-50f5-acea-711320561fab'));
+    renderTabs(
+      pipelineOf(
+        flow('40174c6b-ffc9-5a01-af92-33a352fc884a', 'specify'),
+        flow('02e82ffe-8c62-50f5-acea-711320561fab', 'plan'),
+      ),
+      flowTab('02e82ffe-8c62-50f5-acea-711320561fab'),
+    );
 
     expect(screen.getByRole('tab', { name: 'plan' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'specify' }).getAttribute('aria-selected')).toBe('false');
@@ -119,7 +151,10 @@ describe('F-11 AC-001 open tab', () => {
 
 describe('F-11 AC-001 tab clicks', () => {
   it('F-11 AC-001 calls onSelectTab with the Pipeline tab when Pipeline is clicked', () => {
-    const { onSelectTab } = renderTabs(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08')), flowTab('2d8eebb4-9a34-5eae-ae8d-88813520de08'));
+    const { onSelectTab } = renderTabs(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08')),
+      flowTab('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+    );
 
     fireEvent.click(screen.getByRole('tab', { name: 'Pipeline' }));
 
@@ -128,7 +163,12 @@ describe('F-11 AC-001 tab clicks', () => {
   });
 
   it('F-11 AC-001 calls onSelectTab with the flow tab when a flow is clicked', () => {
-    const { onSelectTab } = renderTabs(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan')));
+    const { onSelectTab } = renderTabs(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'specify'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'plan'),
+      ),
+    );
 
     fireEvent.click(screen.getByRole('tab', { name: 'plan' }));
 

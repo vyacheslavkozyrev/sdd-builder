@@ -27,7 +27,8 @@ function allFindings(result: AnalysisResult): readonly AnalysisFinding[] {
 
 // "1 blocker, 2 warnings and 1 info", or "no finding" when there is none.
 function countText(findings: readonly AnalysisFinding[]): string {
-  const count = (severity: FindingSeverity): number => findings.filter((finding) => finding.severity === severity).length;
+  const count = (severity: FindingSeverity): number =>
+    findings.filter((finding) => finding.severity === severity).length;
   const blockers = count('blocker');
   const warnings = count('warning');
   const infos = count('info');
@@ -53,7 +54,10 @@ export function resultLine(state: AnalysisState, configKey: string): ResultLine 
   const { result } = state;
   const findings = allFindings(result);
   if (result.review.status !== 'ok') {
-    return { text: `Result: ${countText(findings)}. The analysis did not finish, so Generate stays off.`, green: false };
+    return {
+      text: `Result: ${countText(findings)}. The analysis did not finish, so Generate stays off.`,
+      green: false,
+    };
   }
   if (findings.some((finding) => finding.severity === 'blocker')) {
     return { text: `Result: ${countText(findings)}. Fix the blocker, then Analyze again.`, green: false };
@@ -62,9 +66,7 @@ export function resultLine(state: AnalysisState, configKey: string): ResultLine 
 }
 
 function failedOutcome(status: number | null, body: unknown): FailedOutcome {
-  return status === null
-    ? { kind: 'network-error', status: null, body: null }
-    : { kind: 'http-error', status, body };
+  return status === null ? { kind: 'network-error', status: null, body: null } : { kind: 'http-error', status, body };
 }
 
 export interface FindingsProps {

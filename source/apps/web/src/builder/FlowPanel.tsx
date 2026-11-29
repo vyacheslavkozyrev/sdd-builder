@@ -112,7 +112,10 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
   }
 
   function editModel(value: string) {
-    settle('model', editFlowField(pipelineState, rules, flow.id, { field: 'model', value: value === '' ? undefined : value }));
+    settle(
+      'model',
+      editFlowField(pipelineState, rules, flow.id, { field: 'model', value: value === '' ? undefined : value }),
+    );
   }
 
   function setApproval(approval: boolean) {
@@ -279,7 +282,11 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
               }}
             />
           }
-          label={<Box component="span" sx={styles.approvalLabel}>Human approval</Box>}
+          label={
+            <Box component="span" sx={styles.approvalLabel}>
+              Human approval
+            </Box>
+          }
         />
         {refusal('approval')}
       </Box>

@@ -20,7 +20,12 @@ export function validConfig(): ProjectConfig {
           artifacts: [{ label: 'out.md', template: 'The output' }],
           approval: false,
           blocks: [
-            { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c' },
+            {
+              index: 0,
+              id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+              kind: 'start',
+              next: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c',
+            },
             {
               index: 1,
               id: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c',
@@ -30,7 +35,13 @@ export function validConfig(): ProjectConfig {
               arguments: [],
               next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
             },
-            { index: 2, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+            {
+              index: 2,
+              id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+              kind: 'end',
+              outcome: 'done',
+              producedArtifact: 'out.md',
+            },
           ],
         },
       ],

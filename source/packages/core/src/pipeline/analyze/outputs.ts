@@ -1,5 +1,5 @@
 import { blockPath } from '../check/paths.js';
-import type { Block, ConditionBlock, Flow, ProjectConfig } from '../model.js';
+import type { ConditionBlock, Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
 // Both outputs of every condition are wired (F-03 AC-015). A condition with no `true` route, or no `false` route,

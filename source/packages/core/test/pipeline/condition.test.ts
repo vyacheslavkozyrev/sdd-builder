@@ -53,12 +53,15 @@ describe('F-02 AC-056 a condition requires id, kind, description, true and false
     });
   });
 
-  it.each([['condition'], [null], [[]], [1]])('refuses the value %j, which is not an object, at the block path', (value) => {
-    expect(readC(value)).toEqual({
-      block: undefined,
-      problems: [{ path: COND, message: expect.stringContaining('must be an object') }],
-    });
-  });
+  it.each([['condition'], [null], [[]], [1]])(
+    'refuses the value %j, which is not an object, at the block path',
+    (value) => {
+      expect(readC(value)).toEqual({
+        block: undefined,
+        problems: [{ path: COND, message: expect.stringContaining('must be an object') }],
+      });
+    },
+  );
 });
 
 describe('F-02 AC-057 a condition description is text that is not blank and at most 1,000 code points', () => {
@@ -101,7 +104,10 @@ describe('F-02 AC-057 a condition description is text that is not blank and at m
 describe('F-02 AC-058 a route is exactly {to}, {to, roundLimit} or {stop: true}', () => {
   it.each([
     [{ to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e' }, { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e' }],
-    [{ to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit: 2 }, { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit: 2 }],
+    [
+      { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit: 2 },
+      { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit: 2 },
+    ],
     [{ stop: true }, { stop: true }],
   ])('accepts the route %j on the true side', (route, expected) => {
     expect(readC({ ...validCondition, true: route }).block?.true).toEqual(expected);
@@ -147,7 +153,9 @@ describe('F-02 AC-058 a route is exactly {to}, {to, roundLimit} or {stop: true}'
 
 describe('F-02 AC-060 a round limit is an integer from 1 to 5', () => {
   it.each([1, 5])('accepts the round limit %s', (roundLimit) => {
-    expect(readC({ ...validCondition, false: { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit } }).problems).toEqual([]);
+    expect(
+      readC({ ...validCondition, false: { to: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e', roundLimit } }).problems,
+    ).toEqual([]);
   });
 
   it.each([

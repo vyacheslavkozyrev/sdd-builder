@@ -103,7 +103,10 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
   }
 
   function editModel(value: string) {
-    settle('model', editPipelineField(pipelineState, rules, { field: 'model', value: value === '' ? undefined : value }));
+    settle(
+      'model',
+      editPipelineField(pipelineState, rules, { field: 'model', value: value === '' ? undefined : value }),
+    );
   }
 
   // The ids a field's input is described by: its refusal's id while a refusal shows, plus any extra ids.

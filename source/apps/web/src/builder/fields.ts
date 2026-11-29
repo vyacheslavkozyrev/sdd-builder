@@ -37,8 +37,7 @@ export interface ArgumentRow {
 
 // The result of a row edit: the new pipeline, or the parser's reason for the row that was refused.
 export type RowResult =
-  | { readonly ok: true; readonly pipeline: Pipeline }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly pipeline: Pipeline } | { readonly ok: false; readonly reason: string };
 
 // Whose lists an edit changes: the pipeline's own lists (`'pipeline'`), or the lists of the flow at a position.
 type Holder = 'pipeline' | number;
@@ -560,7 +559,11 @@ export function editFlowArtifact(
         index === rowPosition ? artifactDocument(artifactWith(item, edit)) : artifactDocument(item),
       ),
       blocks: movesEnds
-        ? endsMoved(document.blocks as { readonly kind: string; readonly producedArtifact?: string }[], saved.label, edit.value)
+        ? endsMoved(
+            document.blocks as { readonly kind: string; readonly producedArtifact?: string }[],
+            saved.label,
+            edit.value,
+          )
         : document.blocks,
     }),
     editedPath,
@@ -583,7 +586,9 @@ function endsMoved<B extends { readonly kind: string; readonly producedArtifact?
   replacement: string,
 ): B[] {
   return blocks.map((block) =>
-    block.kind === 'end' && block.producedArtifact === removedLabel ? { ...block, producedArtifact: replacement } : block,
+    block.kind === 'end' && block.producedArtifact === removedLabel
+      ? { ...block, producedArtifact: replacement }
+      : block,
   );
 }
 
@@ -639,7 +644,8 @@ export function removeFlowArtifact(
     'document',
   );
   if (problem !== undefined) {
-    const endNamesIt = isUnder(problem.path, `${holderPath(position)}.blocks`) && problem.path.endsWith('.producedArtifact');
+    const endNamesIt =
+      isUnder(problem.path, `${holderPath(position)}.blocks`) && problem.path.endsWith('.producedArtifact');
     if (kept.length === 0 && namedByEnd(flow, removed.label) && endNamesIt) {
       return { ok: false, reason: ONLY_OUTCOME_REASON };
     }

@@ -97,12 +97,7 @@ export function readObject(
   return refuse(value, path, problems, 'an object');
 }
 
-export function readText(
-  value: unknown,
-  path: string,
-  rule: TextRule,
-  problems: ProblemCollector,
-): string | undefined {
+export function readText(value: unknown, path: string, rule: TextRule, problems: ProblemCollector): string | undefined {
   if (typeof value !== 'string') return refuse(value, path, problems, 'text');
   if (rule.nonBlank === true && !/\S/.test(value)) {
     problems.add(path, 'must not be blank');

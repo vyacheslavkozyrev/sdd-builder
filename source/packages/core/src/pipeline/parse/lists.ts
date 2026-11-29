@@ -1,10 +1,4 @@
-import {
-  childPath,
-  readId,
-  readList,
-  readText,
-  type ProblemCollector,
-} from '../check/primitives.js';
+import { childPath, readId, readList, readText, type ProblemCollector } from '../check/primitives.js';
 import type { RuleTag } from '../model.js';
 
 // The text and tag lists of an Agent, and of the pipeline and a flow where they recur (pipeline-schema.md

@@ -49,9 +49,7 @@ export function flowValues(flow: Flow, rules: readonly Rule[] = []): Record<stri
     flowRuleTags: ruleTagsText(flow.ruleTags, rules),
     flowSteps: linesOf(steps.map((block, index) => stepText(block, index + 1, places, flow))),
     flowConditions: linesOf(conditions.map((block, index) => conditionRule(block, index + 1, places, flow))),
-    flowApproval: flow.approval
-      ? "\n\nThe process stops here for the person's approval at the end of this flow."
-      : '',
+    flowApproval: flow.approval ? "\n\nThe process stops here for the person's approval at the end of this flow." : '',
   };
 }
 
@@ -68,7 +66,9 @@ function stepText(block: Block, number: number, places: ReadonlyMap<string, stri
     case 'agent':
       return agentStep(block, number);
     case 'condition':
-      return [`${number}. Check to pass: ${inlineText(block.description)}`, ...routeLines(block, places, flow)].join('\n');
+      return [`${number}. Check to pass: ${inlineText(block.description)}`, ...routeLines(block, places, flow)].join(
+        '\n',
+      );
     case 'end':
       return endStep(block, number);
   }
@@ -125,12 +125,7 @@ function placesOf(steps: readonly Block[]): Map<string, string> {
   return places;
 }
 
-function conditionRule(
-  block: ConditionBlock,
-  number: number,
-  places: ReadonlyMap<string, string>,
-  flow: Flow,
-): string {
+function conditionRule(block: ConditionBlock, number: number, places: ReadonlyMap<string, string>, flow: Flow): string {
   return [`${number}. ${inlineText(block.description)}`, ...routeLines(block, places, flow)].join('\n');
 }
 
@@ -145,12 +140,7 @@ function routeLines(block: ConditionBlock, places: ReadonlyMap<string, string>, 
 // A route as a sentence without its final full stop. A `{stop}` route reads "stop and ask the person what to do" and
 // asks a question built from the condition's description (decision 40). A return carries its round limit, checked here
 // as a programmer error.
-function routeText(
-  route: Route,
-  condition: ConditionBlock,
-  places: ReadonlyMap<string, string>,
-  flow: Flow,
-): string {
+function routeText(route: Route, condition: ConditionBlock, places: ReadonlyMap<string, string>, flow: Flow): string {
   if ('stop' in route) {
     return `stop and ask the person what to do: "The check did not pass: ${inlineText(condition.description)} What should happen next?"`;
   }

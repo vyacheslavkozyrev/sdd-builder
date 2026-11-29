@@ -66,7 +66,9 @@ function clamp(value: number, low: number, high: number): number {
 export function dragPreview(drawing: BlockDrawing, drag: DragState, pointer: Point): readonly Point[] {
   switch (drag.kind) {
     case 'link': {
-      const port = drawing.ports.find((candidate) => candidate.blockId === drag.fromId && candidate.role === drag.output);
+      const port = drawing.ports.find(
+        (candidate) => candidate.blockId === drag.fromId && candidate.role === drag.output,
+      );
       if (port === undefined) {
         throw new Error(`F-12: block ${drag.fromId} has no ${drag.output} point in the drawing`);
       }
@@ -82,7 +84,9 @@ export function dragPreview(drawing: BlockDrawing, drag: DragState, pointer: Poi
 // The first and last point of an arrow of the drawing: its source end and its target end. An arrow that is not in
 // the drawing is a programmer error and throws.
 function arrowEnds(drawing: BlockDrawing, arrow: ArrowEnds): { readonly first: Point; readonly last: Point } {
-  const found = drawing.arrows.find((candidate) => candidate.fromId === arrow.fromId && candidate.output === arrow.output);
+  const found = drawing.arrows.find(
+    (candidate) => candidate.fromId === arrow.fromId && candidate.output === arrow.output,
+  );
   const points = found?.points ?? [];
   const first = points[0];
   const last = points[points.length - 1];

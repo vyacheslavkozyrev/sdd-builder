@@ -10,8 +10,7 @@ export type GenerateState =
   | { readonly kind: 'error'; readonly failure: RequestFailure };
 
 export type GenerateReply =
-  | { readonly kind: 'save'; readonly blob: Blob }
-  | { readonly kind: 'failed'; readonly failure: RequestFailure };
+  { readonly kind: 'save'; readonly blob: Blob } | { readonly kind: 'failed'; readonly failure: RequestFailure };
 
 export function generateReply(outcome: FileOutcome): GenerateReply {
   if (outcome.kind === 'file') {

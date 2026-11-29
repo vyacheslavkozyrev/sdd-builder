@@ -40,7 +40,12 @@ function configFixture(): pipeline.ProjectConfig {
           artifacts: [{ label: 'out.md', template: 'The output' }],
           approval: false,
           blocks: [
-            { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: '057f0771-8cfe-5f4c-aa15-11660925e7f5' },
+            {
+              index: 0,
+              id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+              kind: 'start',
+              next: '057f0771-8cfe-5f4c-aa15-11660925e7f5',
+            },
             {
               index: 1,
               id: '057f0771-8cfe-5f4c-aa15-11660925e7f5',
@@ -50,7 +55,13 @@ function configFixture(): pipeline.ProjectConfig {
               arguments: [],
               next: '68609423-b775-5e49-8a2f-ad8150b098bc',
             },
-            { index: 2, id: '68609423-b775-5e49-8a2f-ad8150b098bc', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+            {
+              index: 2,
+              id: '68609423-b775-5e49-8a2f-ad8150b098bc',
+              kind: 'end',
+              outcome: 'done',
+              producedArtifact: 'out.md',
+            },
           ],
         },
       ],

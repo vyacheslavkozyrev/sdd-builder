@@ -29,7 +29,9 @@ function pipelineWith(flows: readonly Flow[]): Pipeline {
 
 describe('F-05 the diagram text starts with the flowchart line (the fence of AC-030 is a later task)', () => {
   it('has flowchart as its first line and no other line before the nodes', () => {
-    const lines = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify')])).split('\n');
+    const lines = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify')])).split(
+      '\n',
+    );
     expect(lines[0]).toBe('flowchart');
     expect(lines[1]).toBe('F1["Specify"]');
   });
@@ -67,13 +69,21 @@ describe('F-05 AC-031 the diagram has one node per flow in the order of the next
   });
 
   it('labels a node with the flow name, not the flow id', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('97e657c4-56fd-5c78-95f2-9287f437ca55', 'Specify the brief')]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('97e657c4-56fd-5c78-95f2-9287f437ca55', 'Specify the brief')]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["Specify the brief"]');
   });
 
   it('gives the same text for the same pipeline, every time', () => {
     const build = (): Pipeline =>
-      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92', approval: true }), flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan')]);
+      pipelineWith([
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', {
+          next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+          approval: true,
+        }),
+        flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan'),
+      ]);
     const first = processDiagram(build());
     expect(processDiagram(build())).toBe(first);
     expect(processDiagram(build())).toBe(first);
@@ -83,18 +93,26 @@ describe('F-05 AC-031 the diagram has one node per flow in the order of the next
 describe('F-05 AC-032 each next link is one unlabelled edge, and the last flow gets no edge', () => {
   it('draws one edge from each flow with a next link to the flow it names', () => {
     const lines = processDiagram(
-      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }), flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan')]),
+      pipelineWith([
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }),
+        flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan'),
+      ]),
     ).split('\n');
     expect(lines.filter((line) => line.includes('-->'))).toEqual(['F1 --> F2']);
   });
 
   it('gives no edge for the last flow and no edge for a single flow', () => {
-    expect(processDiagram(pipelineWith([flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan')]))).toBe('flowchart\nF1["Plan"]');
+    expect(processDiagram(pipelineWith([flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan')]))).toBe(
+      'flowchart\nF1["Plan"]',
+    );
   });
 
   it('gives edges with no label text on them', () => {
     const lines = processDiagram(
-      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }), flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan')]),
+      pipelineWith([
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }),
+        flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan'),
+      ]),
     ).split('\n');
     expect(lines).toContain('F1 --> F2');
     expect(lines.some((line) => line.includes('|'))).toBe(false);
@@ -130,18 +148,27 @@ describe('F-05 AC-034 a quote, bracket, brace, pipe or hash in a flow name is wr
   });
 
   it('F-05 AC-034 escapes every special character of one name and keeps the other characters', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'A "b" [c] {d} | e # f')]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'A "b" [c] {d} | e # f')]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["A #quot;b#quot; #91;c#93; #123;d#125; #124; e #35; f"]');
   });
 
   it('F-05 AC-034 escapes the name before the approval word, which stays as written', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Plan "v2"', { approval: true })]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Plan "v2"', { approval: true })]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["Plan #quot;v2#quot; approval"]');
   });
 
   it('F-05 AC-034 writes a line break in a name as a space, and a CRLF as one space', () => {
     const lines = processDiagram(
-      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Plan\nthe work', { next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }), flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Build\r\nit\rnow')]),
+      pipelineWith([
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Plan\nthe work', {
+          next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+        }),
+        flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Build\r\nit\rnow'),
+      ]),
     ).split('\n');
     expect(lines.slice(1, 3)).toEqual(['F1["Plan the work"]', 'F2["Build it now"]']);
   });
@@ -161,7 +188,10 @@ describe('F-05 AC-035 the same configuration gives the same diagram text, byte f
   it('F-05 AC-035 gives the same text on two calls for a config with special characters and line breaks', () => {
     const build = (): Pipeline =>
       pipelineWith([
-        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify "the" [brief]\n{now}', { approval: true, next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }),
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify "the" [brief]\n{now}', {
+          approval: true,
+          next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+        }),
         flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan | #1', { next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }),
         flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 'Build'),
       ]);
@@ -179,7 +209,10 @@ describe('F-05 AC-035 the same configuration gives the same diagram text, byte f
 
   it('F-05 AC-035 gives the same text on two calls with the same pipeline object', () => {
     const pipeline = pipelineWith([
-      flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Say "hi" {x}', { approval: true, next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }),
+      flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Say "hi" {x}', {
+        approval: true,
+        next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+      }),
       flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan'),
     ]);
     const first = processDiagram(pipeline);
@@ -191,25 +224,34 @@ describe('F-05 AC-035 the same configuration gives the same diagram text, byte f
 
 describe('F-05 AC-033 an approval flow ends its label with approval, and an approval-off flow has no such word', () => {
   it('ends the label of an approval flow with the word approval', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { approval: true })]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { approval: true })]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["Specify approval"]');
   });
 
   it('has no approval word in the label of a flow with approval off', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { approval: false })]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { approval: false })]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["Specify"]');
     expect(diagram).not.toContain('approval');
   });
 
   it('gives an approval-off flow whose name holds the word its name as typed, with no suffix', () => {
-    const diagram = processDiagram(pipelineWith([flowWith('82c969a4-365a-5525-8168-6ae1093b1867', 'Approval review', { approval: false })]));
+    const diagram = processDiagram(
+      pipelineWith([flowWith('82c969a4-365a-5525-8168-6ae1093b1867', 'Approval review', { approval: false })]),
+    );
     expect(diagram.split('\n')[1]).toBe('F1["Approval review"]');
   });
 
   it('marks each node by its own approval flag', () => {
     const lines = processDiagram(
       pipelineWith([
-        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', { approval: true, next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' }),
+        flowWith('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 'Specify', {
+          approval: true,
+          next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+        }),
         flowWith('fc358416-c66a-5fef-9c5e-a282b75cbd92', 'Plan', { approval: false }),
       ]),
     ).split('\n');

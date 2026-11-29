@@ -52,7 +52,14 @@ export function getProjectPreviewStyles(theme: Theme): ProjectPreviewStyles {
     bgcolor: theme.palette.background.paper,
   };
   return {
-    root: { boxSizing: 'border-box', display: 'flex', flexDirection: 'column', minWidth: 0, flex: '1 1 auto', minHeight: 0 },
+    root: {
+      boxSizing: 'border-box',
+      display: 'flex',
+      flexDirection: 'column',
+      minWidth: 0,
+      flex: '1 1 auto',
+      minHeight: 0,
+    },
     // The heading's line is 24 px: its baseline sits at y 66 and the count's at y 86 (F-13 screens 01 to 11).
     heading: { ...common.sectionTitle, lineHeight: '24px' },
     count: { ...common.secondaryText, mb: '12px' },

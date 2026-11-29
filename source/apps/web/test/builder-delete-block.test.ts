@@ -33,8 +33,20 @@ const CHECK: Block = {
   true: { to: '5f555f10-723d-5e0b-94a7-3933be0a0850' },
   false: { to: '70aa73b5-5296-5a99-a0cf-b43b92710cff', roundLimit: 3 },
 };
-const FINISH: Block = { index: 3, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: '' };
-const STOPPED: Block = { index: 4, id: 'b39ee88d-b7f2-56d3-9ebe-9684be554920', kind: 'end', outcome: 'stopped', producedArtifact: '' };
+const FINISH: Block = {
+  index: 3,
+  id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: '',
+};
+const STOPPED: Block = {
+  index: 4,
+  id: 'b39ee88d-b7f2-56d3-9ebe-9684be554920',
+  kind: 'end',
+  outcome: 'stopped',
+  producedArtifact: '',
+};
 
 function writeFlow(blocks: Block[] = [START, AGENT, CHECK, FINISH, STOPPED]): Flow {
   return {
@@ -77,13 +89,7 @@ describe('F-12 AC-039 delete block: the arrow count for the confirmation', () =>
   });
 
   it('does not count a route that names no block of the flow', () => {
-    const flow = writeFlow([
-      START,
-      { ...AGENT, next: 'missing' },
-      CHECK,
-      FINISH,
-      STOPPED,
-    ]);
+    const flow = writeFlow([START, { ...AGENT, next: 'missing' }, CHECK, FINISH, STOPPED]);
     // start to agent-a and check false back to agent-a; agent-a's next names no block.
     expect(arrowsRemovedBy(flow, '70aa73b5-5296-5a99-a0cf-b43b92710cff')).toBe(2);
   });
@@ -96,7 +102,12 @@ describe('F-12 AC-040 delete block: the block and its arrows are removed', () =>
     if (!result.ok) {
       return;
     }
-    expect(result.flow.blocks.map((block) => block.id)).toEqual(['start', 'check', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'b39ee88d-b7f2-56d3-9ebe-9684be554920']);
+    expect(result.flow.blocks.map((block) => block.id)).toEqual([
+      'start',
+      'check',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'b39ee88d-b7f2-56d3-9ebe-9684be554920',
+    ]);
     expect(blockOf(result.flow, 'start')).toEqual({ ...START, next: '' });
     expect(blockOf(result.flow, 'check')).toEqual({
       ...CHECK,
@@ -111,7 +122,12 @@ describe('F-12 AC-040 delete block: the block and its arrows are removed', () =>
     expect(result.ok).toBe(true);
     expect(flow).toEqual(before);
     if (result.ok) {
-      expect(result.flow.blocks.map((block) => block.id)).toEqual(['start', '70aa73b5-5296-5a99-a0cf-b43b92710cff', 'check', '5f555f10-723d-5e0b-94a7-3933be0a0850']);
+      expect(result.flow.blocks.map((block) => block.id)).toEqual([
+        'start',
+        '70aa73b5-5296-5a99-a0cf-b43b92710cff',
+        'check',
+        '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      ]);
       expect(blockOf(result.flow, '70aa73b5-5296-5a99-a0cf-b43b92710cff')).toEqual(AGENT);
       expect(blockOf(result.flow, 'check')).toEqual(CHECK);
       expect(blockOf(result.flow, '5f555f10-723d-5e0b-94a7-3933be0a0850')).toEqual(FINISH);
@@ -145,7 +161,11 @@ describe('F-12 AC-041 delete block: a route to the deleted block is cleared, not
     const flow = writeFlow([
       START,
       AGENT,
-      { ...CHECK, true: { to: 'b39ee88d-b7f2-56d3-9ebe-9684be554920' }, false: { to: 'b39ee88d-b7f2-56d3-9ebe-9684be554920', roundLimit: 2 } },
+      {
+        ...CHECK,
+        true: { to: 'b39ee88d-b7f2-56d3-9ebe-9684be554920' },
+        false: { to: 'b39ee88d-b7f2-56d3-9ebe-9684be554920', roundLimit: 2 },
+      },
       FINISH,
       STOPPED,
     ]);
@@ -187,7 +207,10 @@ describe('F-12 AC-043 delete block: the last End cannot be deleted', () => {
     const flow = writeFlow([START, AGENT, CHECK, FINISH]);
     expect(deleteRefusal(flow, '5f555f10-723d-5e0b-94a7-3933be0a0850')).toBe('A flow keeps at least one End block.');
     expect(LAST_END_DELETE_REFUSAL).toBe('A flow keeps at least one End block.');
-    expect(deleteBlock(flow, '5f555f10-723d-5e0b-94a7-3933be0a0850')).toEqual({ ok: false, reason: 'A flow keeps at least one End block.' });
+    expect(deleteBlock(flow, '5f555f10-723d-5e0b-94a7-3933be0a0850')).toEqual({
+      ok: false,
+      reason: 'A flow keeps at least one End block.',
+    });
   });
 
   it('allows deleting an End while another End remains', () => {

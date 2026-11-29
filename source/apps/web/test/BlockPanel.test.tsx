@@ -24,7 +24,12 @@ type ConditionBlock = core.ConditionBlock;
 // The plan flow: start, planner, reviewer, end. The planner has no model; the reviewer is set to sonnet.
 function planPipeline(): Pipeline {
   const blocks: Block[] = [
-    { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0' },
+    {
+      index: 0,
+      id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      kind: 'start',
+      next: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+    },
     {
       index: 1,
       id: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
@@ -106,7 +111,9 @@ function blankPlannerPanel() {
 describe('F-16 AC-030 (UI) a blank Agent name in its panel', () => {
   it('F-16 AC-030 (UI) shows an empty Name field and no id for an Agent with a blank name', () => {
     const { blank, flow, block } = blankPlannerPanel();
-    const { container } = render(<AgentPanel pipelineState={blank} rules={[]} flow={flow} block={block} onChange={vi.fn()} />);
+    const { container } = render(
+      <AgentPanel pipelineState={blank} rules={[]} flow={flow} block={block} onChange={vi.fn()} />,
+    );
     expect(screen.getByLabelText('Name')).toHaveProperty('value', '');
     expect(container.textContent).not.toContain('f09bba4a-ce3a-507e-9c22-6f1aa828c2a0');
   });
@@ -125,7 +132,13 @@ describe('F-16 AC-030 (UI) a blank Agent name in its panel', () => {
 // The parser's reason for an edit of the planner's field, which the panel must show exactly. The edit is
 // expected to be refused.
 function parserReason(pipelineState: Pipeline, change: Parameters<typeof editAgentField>[4]): string {
-  const result = editAgentField(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', change);
+  const result = editAgentField(
+    pipelineState,
+    [],
+    'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+    'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+    change,
+  );
   if (result.ok) throw new Error('the test edit was accepted by the parser');
   return result.reason;
 }
@@ -158,7 +171,9 @@ describe('F-12 AC-022 Agent panel fields', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     const saved = onChange.mock.calls[0]?.[0] as Pipeline;
     expect(agentOf(saved, 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0').description).toBe('Writes the plan.');
-    expect(agentOf(saved, '1954b5cf-b131-5509-9c06-eb5b22e8aaad')).toEqual(agentOf(pipelineState, '1954b5cf-b131-5509-9c06-eb5b22e8aaad'));
+    expect(agentOf(saved, '1954b5cf-b131-5509-9c06-eb5b22e8aaad')).toEqual(
+      agentOf(pipelineState, '1954b5cf-b131-5509-9c06-eb5b22e8aaad'),
+    );
   });
 });
 
@@ -339,7 +354,9 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) Agent name', () => {
     fireEvent.blur(input);
 
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(agentOf(onChange.mock.calls[0]?.[0] as Pipeline, 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0').name).toBe('writer');
+    expect(agentOf(onChange.mock.calls[0]?.[0] as Pipeline, 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0').name).toBe(
+      'writer',
+    );
     expect(screen.queryByText('Another Agent already has this name.')).toBeNull();
     expect(input.getAttribute('aria-describedby')).toBeNull();
   });
@@ -397,9 +414,7 @@ describe('F-12 AC-025 Agent model', () => {
   it('F-12 AC-025 offers only haiku, sonnet, opus and inherit, and the blank option', () => {
     renderPanel(planPipeline());
 
-    const options = Array.from(screen.getByLabelText('Model').querySelectorAll('option')).map(
-      (option) => option.value,
-    );
+    const options = Array.from(screen.getByLabelText('Model').querySelectorAll('option')).map((option) => option.value);
     expect(options).toEqual(['', 'haiku', 'sonnet', 'opus', 'inherit']);
   });
 
@@ -522,7 +537,12 @@ function conditionPipeline(blocks: Block[] = conditionBlocks()): Pipeline {
 
 function conditionBlocks(): Block[] {
   return [
-    { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: 'c045cda9-9761-5373-941f-b21a3f878ede' },
+    {
+      index: 0,
+      id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      kind: 'start',
+      next: 'c045cda9-9761-5373-941f-b21a3f878ede',
+    },
     {
       index: 1,
       id: 'c045cda9-9761-5373-941f-b21a3f878ede',
@@ -629,13 +649,21 @@ describe('F-12 AC-030 Condition description', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     const saved = onChange.mock.calls[0]?.[0] as Pipeline;
     expect(conditionOf(saved, '8f16ac90-f4a1-5d2b-95fa-129518a01467').description).toBe('The tests pass');
-    expect(conditionOf(saved, 'c045cda9-9761-5373-941f-b21a3f878ede')).toEqual(conditionOf(pipelineState, 'c045cda9-9761-5373-941f-b21a3f878ede'));
+    expect(conditionOf(saved, 'c045cda9-9761-5373-941f-b21a3f878ede')).toEqual(
+      conditionOf(pipelineState, 'c045cda9-9761-5373-941f-b21a3f878ede'),
+    );
   });
 
   it('F-12 AC-030 refuses a blank description with the parser reason and keeps the saved value', () => {
     const pipelineState = conditionPipeline();
     const { onChange } = renderCondition(pipelineState, '8f16ac90-f4a1-5d2b-95fa-129518a01467');
-    const result = editConditionDescription(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '8f16ac90-f4a1-5d2b-95fa-129518a01467', '   ');
+    const result = editConditionDescription(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      '   ',
+    );
     if (result.ok) throw new Error('the parser accepted a blank description');
 
     fireEvent.change(screen.getByLabelText('What it checks'), { target: { value: '   ' } });
@@ -716,7 +744,13 @@ describe('F-12 AC-033 and AC-034 round limit', () => {
   it.each(['0', '6', '2.5', ''])('F-12 AC-033 refuses the round limit "%s" and keeps the saved one', (text) => {
     const pipelineState = conditionPipeline();
     const { onChange } = renderCondition(pipelineState, '8f16ac90-f4a1-5d2b-95fa-129518a01467');
-    const result = setConditionRoundLimit(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '8f16ac90-f4a1-5d2b-95fa-129518a01467', text);
+    const result = setConditionRoundLimit(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      text,
+    );
     if (result.ok) throw new Error(`the parser accepted the round limit "${text}"`);
 
     fireEvent.change(screen.getByLabelText('Round limit'), { target: { value: text } });
@@ -728,12 +762,24 @@ describe('F-12 AC-033 and AC-034 round limit', () => {
 
   it('F-12 AC-033 refuses a round limit for a problem in the false route, with the parser reason (F-16 T015)', () => {
     const blocks = conditionBlocks().map((block) =>
-      block.id === '8f16ac90-f4a1-5d2b-95fa-129518a01467' && block.kind === 'condition' ? { ...block, false: { to: 'c045cda9-9761-5373-941f-b21a3f878ede', roundLimit: 3 } } : block,
+      block.id === '8f16ac90-f4a1-5d2b-95fa-129518a01467' && block.kind === 'condition'
+        ? { ...block, false: { to: 'c045cda9-9761-5373-941f-b21a3f878ede', roundLimit: 3 } }
+        : block,
     );
     const pipelineState = conditionPipeline(blocks);
-    const result = setConditionRoundLimit(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '8f16ac90-f4a1-5d2b-95fa-129518a01467', '4');
+    const result = setConditionRoundLimit(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      '4',
+    );
 
-    expect(result).toEqual({ ok: false, field: 'roundLimit', reason: expect.stringContaining('got c045cda9-9761-5373-941f-b21a3f878ede') });
+    expect(result).toEqual({
+      ok: false,
+      field: 'roundLimit',
+      reason: expect.stringContaining('got c045cda9-9761-5373-941f-b21a3f878ede'),
+    });
   });
 
   it('F-12 AC-033 saves an accepted round limit through the parser', () => {
@@ -744,7 +790,10 @@ describe('F-12 AC-033 and AC-034 round limit', () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
     const saved = onChange.mock.calls[0]?.[0] as Pipeline;
-    expect(conditionOf(saved, '8f16ac90-f4a1-5d2b-95fa-129518a01467').false).toEqual({ to: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', roundLimit: 5 });
+    expect(conditionOf(saved, '8f16ac90-f4a1-5d2b-95fa-129518a01467').false).toEqual({
+      to: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+      roundLimit: 5,
+    });
   });
 });
 
@@ -1009,8 +1058,19 @@ describe('F-12 AC-039 Delete block confirmation', () => {
     const pipelineState = flowWith((flow) => ({
       ...flow,
       blocks: [
-        { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: 'e9921352-41c9-5771-a013-0c63c6a49697' },
-        { index: 1, id: 'e9921352-41c9-5771-a013-0c63c6a49697', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+        {
+          index: 0,
+          id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+          kind: 'start',
+          next: 'e9921352-41c9-5771-a013-0c63c6a49697',
+        },
+        {
+          index: 1,
+          id: 'e9921352-41c9-5771-a013-0c63c6a49697',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
         { index: 2, id: 'stopped', kind: 'end', outcome: 'stopped', producedArtifact: 'plan.md' },
       ],
     }));
@@ -1029,7 +1089,11 @@ describe('F-12 AC-039 Delete block confirmation', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
     const blocks = (onChange.mock.calls[0]?.[0] as Pipeline).flows[0]?.blocks ?? [];
-    expect(blocks.map((block) => block.id)).toEqual(['15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', '1954b5cf-b131-5509-9c06-eb5b22e8aaad', 'e9921352-41c9-5771-a013-0c63c6a49697']);
+    expect(blocks.map((block) => block.id)).toEqual([
+      '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      '1954b5cf-b131-5509-9c06-eb5b22e8aaad',
+      'e9921352-41c9-5771-a013-0c63c6a49697',
+    ]);
     expect(blocks[0]).toEqual({ ...pipelineState.flows[0]?.blocks[0], next: '' });
     expect(blocks[1]).toEqual(pipelineState.flows[0]?.blocks[2]);
   });
@@ -1051,7 +1115,12 @@ describe('F-12 AC-039 Delete block confirmation', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
     const blocks = (onChange.mock.calls[0]?.[0] as Pipeline).flows[0]?.blocks ?? [];
-    expect(blocks.map((block) => block.id)).toEqual(['15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', 'c045cda9-9761-5373-941f-b21a3f878ede', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', 'e9921352-41c9-5771-a013-0c63c6a49697']);
+    expect(blocks.map((block) => block.id)).toEqual([
+      '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      'c045cda9-9761-5373-941f-b21a3f878ede',
+      'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+      'e9921352-41c9-5771-a013-0c63c6a49697',
+    ]);
     expect(blocks[2]).toEqual({ ...pipelineState.flows[0]?.blocks[2], next: '' });
   });
 
@@ -1069,7 +1138,12 @@ describe('F-12 AC-039 Delete block confirmation', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
     const blocks = (onChange.mock.calls[0]?.[0] as Pipeline).flows[0]?.blocks ?? [];
-    expect(blocks.map((block) => block.id)).toEqual(['15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', '1954b5cf-b131-5509-9c06-eb5b22e8aaad', 'e9921352-41c9-5771-a013-0c63c6a49697']);
+    expect(blocks.map((block) => block.id)).toEqual([
+      '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+      '1954b5cf-b131-5509-9c06-eb5b22e8aaad',
+      'e9921352-41c9-5771-a013-0c63c6a49697',
+    ]);
   });
 });
 
@@ -1138,7 +1212,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) required Agent text 
 
   it('F-12 (no criterion: Verify device fix 2026-11-24) shows the empty-description error of a Condition on the key press that empties it, and hides it once text is typed', () => {
     const pipelineState = conditionPipeline();
-    const result = editConditionDescription(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '8f16ac90-f4a1-5d2b-95fa-129518a01467', '');
+    const result = editConditionDescription(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      '',
+    );
     if (result.ok) throw new Error('the parser accepted a blank description');
     renderCondition(pipelineState, '8f16ac90-f4a1-5d2b-95fa-129518a01467');
     const input = screen.getByLabelText('What it checks');
@@ -1193,7 +1273,13 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) error inside its fie
     const pipelineState = conditionPipeline();
     renderCondition(pipelineState, '8f16ac90-f4a1-5d2b-95fa-129518a01467');
     const input = screen.getByLabelText('Round limit');
-    const result = setConditionRoundLimit(pipelineState, [], 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '8f16ac90-f4a1-5d2b-95fa-129518a01467', '0');
+    const result = setConditionRoundLimit(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      '0',
+    );
     if (result.ok) throw new Error('the parser accepted the round limit "0"');
 
     fireEvent.change(input, { target: { value: '0' } });

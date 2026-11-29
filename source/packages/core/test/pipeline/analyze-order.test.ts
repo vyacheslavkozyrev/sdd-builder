@@ -18,7 +18,12 @@ function manyProblems(): ProjectConfig {
     approval: false,
     next: '9db17c97-0038-5730-901f-161db419c217',
     blocks: [
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c',
+      },
       {
         index: 1,
         id: '8ab88d48-0e83-5f68-ade2-07a171b5ac0c',
@@ -36,7 +41,13 @@ function manyProblems(): ProjectConfig {
         true: { to: 'a5767084-cb93-5669-9a85-49c86b4893f6' },
         false: { to: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e' },
       },
-      { index: 3, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+      {
+        index: 3,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'out.md',
+      },
     ],
   };
   const verify: Flow = {
@@ -48,7 +59,12 @@ function manyProblems(): ProjectConfig {
     artifacts: [{ label: 'out.md', template: 'The output' }],
     approval: false,
     blocks: [
-      { index: 0, id: 'ea1a6b62-509c-5a55-a4a4-0425dfa533f5', kind: 'start', next: '3391f01d-c30a-5c5f-858b-f203c1b8ecbc' },
+      {
+        index: 0,
+        id: 'ea1a6b62-509c-5a55-a4a4-0425dfa533f5',
+        kind: 'start',
+        next: '3391f01d-c30a-5c5f-858b-f203c1b8ecbc',
+      },
       {
         index: 1,
         id: '3391f01d-c30a-5c5f-858b-f203c1b8ecbc',
@@ -58,7 +74,13 @@ function manyProblems(): ProjectConfig {
         arguments: [],
         next: 'd411ff37-b98f-532e-b9bf-fe7ad813999b',
       },
-      { index: 2, id: 'd411ff37-b98f-532e-b9bf-fe7ad813999b', kind: 'end', outcome: 'done', producedArtifact: 'out.md' },
+      {
+        index: 2,
+        id: 'd411ff37-b98f-532e-b9bf-fe7ad813999b',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'out.md',
+      },
     ],
   };
   const rules = [

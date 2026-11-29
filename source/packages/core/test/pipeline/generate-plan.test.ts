@@ -130,7 +130,13 @@ describe('F-04 AC-007 the order of rules and flows after the first gives the sam
   });
 
   it('lists the planned files sorted by path in code-point order', () => {
-    const plan = planOf(configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES), TEMPLATES);
+    const plan = planOf(
+      configWith(
+        [flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')],
+        RULES,
+      ),
+      TEMPLATES,
+    );
     const paths = pathsOf(plan);
 
     expect(paths).toEqual([...paths].sort(byCodePoint));
@@ -140,7 +146,10 @@ describe('F-04 AC-007 the order of rules and flows after the first gives the sam
 
 describe('F-04 AC-008 planning the same config twice gives equal plans', () => {
   it('gives equal plans for the same config and templates', () => {
-    const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES);
+    const config = configWith(
+      [flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')],
+      RULES,
+    );
     expect(planOf(config, TEMPLATES)).toEqual(planOf(config, TEMPLATES));
   });
 });
@@ -160,7 +169,10 @@ describe('F-04 AC-009 the plan holds no date, time, UUID or random value', () =>
 
   it('holds no date, time or UUID that the config does not name, in any path, layout, description or tag', () => {
     // The flow and rule ids are GUIDs the config names (F-16 AC-028), so they are written as given; any other UUID is generated.
-    const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES);
+    const config = configWith(
+      [flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')],
+      RULES,
+    );
     const configIds = [...config.pipeline.flows.map((flow) => flow.id), ...config.rules.map((rule) => rule.id)];
     const plan = planOf(config, TEMPLATES);
     const patterns = [
@@ -178,7 +190,10 @@ describe('F-04 AC-009 the plan holds no date, time, UUID or random value', () =>
 
 describe('F-04 AC-010 planning does not change the config or the templates', () => {
   it('leaves the config and the templates equal to their values before the call', () => {
-    const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES);
+    const config = configWith(
+      [flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')],
+      RULES,
+    );
     const templates: GenerationTemplates = { ...TEMPLATES, base: [...TEMPLATES.base] };
     const configBefore = structuredClone(config);
     const templatesBefore = structuredClone(templates);
@@ -199,10 +214,17 @@ describe('F-04 AC-011 each planned file has its rendered layout, description and
     };
     const agentBuild = build.blocks.map((block) =>
       block.kind === 'agent'
-        ? { ...block, description: 'Builds the code.', ruleTags: [{ ruleId: 'd2e51faa-9a58-50a4-ab8f-21555fdf0943', index: 1 }] }
+        ? {
+            ...block,
+            description: 'Builds the code.',
+            ruleTags: [{ ruleId: 'd2e51faa-9a58-50a4-ab8f-21555fdf0943', index: 1 }],
+          }
         : block,
     );
-    const plan = planOf(configWith([{ ...build, blocks: agentBuild }, flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES), TEMPLATES);
+    const plan = planOf(
+      configWith([{ ...build, blocks: agentBuild }, flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES),
+      TEMPLATES,
+    );
 
     const command = fileAt(plan, '.claude/commands/build.md');
     expect(command.description).toBe('Builds the project.');
@@ -225,9 +247,17 @@ describe('F-04 AC-011 each planned file has its rendered layout, description and
   });
 
   it('gives every layout with its placeholders rendered', () => {
-    const plan = planOf(configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')], RULES), TEMPLATES);
+    const plan = planOf(
+      configWith(
+        [flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6'), flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a')],
+        RULES,
+      ),
+      TEMPLATES,
+    );
     for (const file of plan.files) expect(file.layout).not.toMatch(/\{\{/);
-    expect(fileAt(plan, '.claude/rules/beta.md').layout).toBe('Rule d2e51faa-9a58-50a4-ab8f-21555fdf0943\n\nSecond rule.');
+    expect(fileAt(plan, '.claude/rules/beta.md').layout).toBe(
+      'Rule d2e51faa-9a58-50a4-ab8f-21555fdf0943\n\nSecond rule.',
+    );
   });
 });
 
@@ -242,7 +272,10 @@ describe('F-16 AC-029 a planned flow or agent names its rules by their file name
     }));
     const plan = planOf(configWith(flows, RULES), TEMPLATES);
     const tagged = plan.files.filter((file) => file.ruleTags.length > 0);
-    const agents = flows.reduce((count, flow) => count + flow.blocks.filter((block) => block.kind === 'agent').length, 0);
+    const agents = flows.reduce(
+      (count, flow) => count + flow.blocks.filter((block) => block.kind === 'agent').length,
+      0,
+    );
 
     expect(tagged).toHaveLength(flows.length + agents);
     for (const file of tagged) expect(file.ruleTags).toEqual([{ ruleFile: 'alpha', index: 0 }]);

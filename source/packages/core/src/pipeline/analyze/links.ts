@@ -36,8 +36,5 @@ function asBlockers(rule: string, problems: readonly Problem[]): PositionedFindi
 
 export function linksRule(config: ProjectConfig): PositionedFinding[] {
   const blockNextProblems = checkBlockLinks(config).filter(({ path }) => BLOCK_NEXT_PATH.test(path));
-  return [
-    ...asBlockers(FLOW_LINK_RULE, checkFlowLinks(config)),
-    ...asBlockers(BLOCK_LINK_RULE, blockNextProblems),
-  ];
+  return [...asBlockers(FLOW_LINK_RULE, checkFlowLinks(config)), ...asBlockers(BLOCK_LINK_RULE, blockNextProblems)];
 }

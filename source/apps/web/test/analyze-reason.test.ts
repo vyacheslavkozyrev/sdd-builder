@@ -157,7 +157,10 @@ describe('F-13 AC-025 Generate is enabled (no reason) only when the analysis is 
 
 describe('F-16 AC-034 Generate is enabled unless there is a blocker, a failed or skipped review, or no current analysis', () => {
   const enabled: Array<{ name: string; state: AnalysisState }> = [
-    { name: 'F-16 AC-034 warnings only enable Generate', state: stateWith(result({ findings: [finding('warning'), finding('warning')] })) },
+    {
+      name: 'F-16 AC-034 warnings only enable Generate',
+      state: stateWith(result({ findings: [finding('warning'), finding('warning')] })),
+    },
     {
       name: 'F-16 AC-034 warnings in the review only enable Generate',
       state: stateWith(result({ reviewFindings: [finding('warning')] })),
@@ -201,7 +204,11 @@ describe('F-16 AC-034 Generate is enabled unless there is a blocker, a failed or
       state: stateWith(result({ status: 'skipped' })),
       reason: ANALYSIS_FAILED,
     },
-    { name: 'F-16 AC-034 a not-run analysis disables Generate with its reason', state: { kind: 'not-run' }, reason: RUN_ANALYZE_FIRST },
+    {
+      name: 'F-16 AC-034 a not-run analysis disables Generate with its reason',
+      state: { kind: 'not-run' },
+      reason: RUN_ANALYZE_FIRST,
+    },
     {
       name: 'F-16 AC-034 an out-of-date analysis disables Generate with its reason',
       state: stateWith(result({}), OTHER_KEY),

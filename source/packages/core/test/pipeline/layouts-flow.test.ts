@@ -56,11 +56,29 @@ function agent(index: number, label: string, next: string, args: readonly Argume
 }
 
 function condition(index: number, label: string, whenTrue: Route, whenFalse: Route): ConditionBlock {
-  return { index, id: idOf(label), kind: 'condition', description: `Is ${label} met?`, true: whenTrue, false: whenFalse };
+  return {
+    index,
+    id: idOf(label),
+    kind: 'condition',
+    description: `Is ${label} met?`,
+    true: whenTrue,
+    false: whenFalse,
+  };
 }
 
-const START: Block = { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' };
-const END: Block = { index: 99, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' };
+const START: Block = {
+  index: 0,
+  id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+  kind: 'start',
+  next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+};
+const END: Block = {
+  index: 99,
+  id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: 'out.md',
+};
 
 // Start → draft → review; the true route of review goes on to publish, its false route returns to draft with a
 // round limit of 2. Publish goes on to the End.
@@ -69,7 +87,12 @@ function loopFlow(): Flow {
     blocks: [
       START,
       agent(1, 'draft', 'review'),
-      condition(2, 'review', { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 }),
+      condition(
+        2,
+        'review',
+        { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' },
+        { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 },
+      ),
       agent(3, 'publish', 'end'),
       END,
     ],
@@ -131,8 +154,19 @@ describe('F-05 layouts: the flow command layout', () => {
   });
 
   it('F-05 AC-008 writes each argument on its own line, with its name and whether it is required', () => {
-    const text = render(flowOf({ arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject'), argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false)] }));
-    expect(section(text, '## Arguments')).toEqual(['- `the subject` (required)', '- `unnamed argument` (optional)', '']);
+    const text = render(
+      flowOf({
+        arguments: [
+          argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject'),
+          argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false),
+        ],
+      }),
+    );
+    expect(section(text, '## Arguments')).toEqual([
+      '- `the subject` (required)',
+      '- `unnamed argument` (optional)',
+      '',
+    ]);
   });
 
   it('F-05 AC-008 writes No arguments under the Arguments heading when the flow has none', () => {
@@ -217,7 +251,12 @@ describe('F-05 layouts: the flow command layout', () => {
       blocks: [
         START,
         agent(1, 'draft', 'review'),
-        condition(2, 'review', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 6 }),
+        condition(
+          2,
+          'review',
+          { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+          { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 6 },
+        ),
         END,
       ],
     });
@@ -226,14 +265,24 @@ describe('F-05 layouts: the flow command layout', () => {
 
   it('F-05 AC-014 names the produced artifact in the End step, and writes no artifact when the End has none', () => {
     expect(section(render(loopFlow()), '## Steps').at(-2)).toBe('5. End the flow, producing the artifact `out.md`.');
-    const plain = flowOf({ blocks: [{ ...START, next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { ...END, producedArtifact: '' }] });
+    const plain = flowOf({
+      blocks: [
+        { ...START, next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+        { ...END, producedArtifact: '' },
+      ],
+    });
     const text = render(plain);
     expect(section(text, '## Steps')).toEqual(['1. Start the flow.', '2. End the flow.', '']);
     expect(text).not.toContain('producing');
   });
 
   it('F-05 AC-015 writes the Start and End steps and no rule for a flow with only those two blocks, and does not fail', () => {
-    const flow = flowOf({ blocks: [{ ...START, next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { ...END, producedArtifact: '' }] });
+    const flow = flowOf({
+      blocks: [
+        { ...START, next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+        { ...END, producedArtifact: '' },
+      ],
+    });
     const text = render(flow);
     expect(text).toContain('## Steps\n1. Start the flow.\n2. End the flow.\n\n## Rules\n\n## Approval');
   });

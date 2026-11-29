@@ -32,9 +32,7 @@ export interface CanvasLayout {
 // pipeline is a programmer error: the connect rules never store one, so it throws.
 export function canvasLayout(pipelineState: Pipeline): CanvasLayout {
   const flowIds = new Set(pipelineState.flows.map((flow) => flow.id));
-  const boxes = pipelineState.flows.map(
-    (flow, position): FlowBox => ({ flowId: flow.id, x: position * flowPitch }),
-  );
+  const boxes = pipelineState.flows.map((flow, position): FlowBox => ({ flowId: flow.id, x: position * flowPitch }));
   const arrows: FlowArrow[] = [];
   for (const flow of pipelineState.flows) {
     if (flow.next === undefined) {

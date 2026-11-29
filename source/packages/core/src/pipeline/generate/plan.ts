@@ -37,8 +37,7 @@ export interface GeneratedPlan {
 }
 
 export type PlanResult =
-  | ({ readonly ok: true } & GeneratedPlan)
-  | { readonly ok: false; readonly problems: readonly Finding[] };
+  ({ readonly ok: true } & GeneratedPlan) | { readonly ok: false; readonly problems: readonly Finding[] };
 
 export function planGeneration(config: ProjectConfig, templates: GenerationTemplates): PlanResult {
   const problems = configProblems(config);
@@ -52,12 +51,7 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
     case 'base':
       return planned(file.path, renderLayout(source.layout, baseValues(config), file.path), '', []);
     case 'pipeline':
-      return planned(
-        file.path,
-        renderLayout(templates.pipeline, pipelineValues(config.pipeline), file.path),
-        '',
-        [],
-      );
+      return planned(file.path, renderLayout(templates.pipeline, pipelineValues(config.pipeline), file.path), '', []);
     case 'flow':
       return planned(
         file.path,

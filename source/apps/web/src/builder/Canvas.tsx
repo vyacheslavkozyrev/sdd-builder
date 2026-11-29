@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Box, useTheme } from '@mui/material';
 import { Handle, MarkerType, PanOnScrollMode, Position, ReactFlow } from '@xyflow/react';
 import type { Connection, Edge, NodeProps, XYPosition } from '@xyflow/react';
@@ -116,9 +116,13 @@ export function Canvas({ pipelineState, blockedFlowIds, selection, onPipelineCha
   const layoutKey = useMemo(() => JSON.stringify(canvasLayout(pipelineState)), [pipelineState]);
   const [dragged, setDragged] = useState<DraggedPlaces>(noDraggedPlaces);
   // A change of layout drops every dragged place, so a return to an earlier layout does not bring them back (AC-005).
-  useEffect(() => {
+  // The last layout is kept in state and the reset happens during render, the pattern React gives for state that
+  // follows a prop, so no effect runs a second render.
+  const [seenLayout, setSeenLayout] = useState(layoutKey);
+  if (seenLayout !== layoutKey) {
+    setSeenLayout(layoutKey);
     setDragged(noDraggedPlaces);
-  }, [layoutKey]);
+  }
   const nodes = useMemo(
     () =>
       drawing.nodes.map((node): FlowBoxNode => {

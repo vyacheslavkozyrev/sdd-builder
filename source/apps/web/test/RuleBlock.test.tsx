@@ -55,13 +55,7 @@ function Controlled({
   };
   return (
     <ThemeProvider theme={theme}>
-      <RuleBlock
-        blockNumber={1}
-        rule={rule}
-        duplicateOf={duplicateOf}
-        onChange={onChange}
-        onRemove={onRemove}
-      />
+      <RuleBlock blockNumber={1} rule={rule} duplicateOf={duplicateOf} onChange={onChange} onRemove={onRemove} />
     </ThemeProvider>
   );
 }
@@ -222,7 +216,10 @@ describe('F-10 AC-018 the file line or message follows the name as typed', () =>
 
 describe('F-10 AC-019 a duplicate id shows the duplicate message', () => {
   it('F-10 AC-019 shows the duplicate message naming the other block when the list flags it', () => {
-    renderBlock({ id: 'f923b827-9d65-5b8c-9489-bb2ce84d707a', name: 'code style', description: '' }, { duplicateOf: 2 });
+    renderBlock(
+      { id: 'f923b827-9d65-5b8c-9489-bb2ce84d707a', name: 'code style', description: '' },
+      { duplicateOf: 2 },
+    );
     expect(screen.getByText(duplicateMessage(2))).toBeTruthy();
     expect(screen.getByText('File: .claude/rules/code-style.md')).toBeTruthy();
   });
@@ -273,7 +270,10 @@ describe('F-10 AC-020 the description is a multi-line field limited to 1,000 cod
 
   it('F-10 AC-020 a blank description is kept as typed and does not block Next', () => {
     const onChange = vi.fn();
-    renderBlock({ id: 'e8abf532-3da9-504d-a5e4-cd57a03293d5', name: 'Code Style', description: 'Old text' }, { onChange });
+    renderBlock(
+      { id: 'e8abf532-3da9-504d-a5e4-cd57a03293d5', name: 'Code Style', description: 'Old text' },
+      { onChange },
+    );
     fireEvent.change(descriptionInput(), { target: { value: '' } });
     expect(onChange).toHaveBeenCalledWith({ description: '' });
     expect(nextStepWith([{ id: '54875099-aa80-5d30-ab8c-22b63f602993', name: 'Code Style', description: '' }])).toBe(3);

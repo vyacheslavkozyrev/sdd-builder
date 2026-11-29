@@ -17,8 +17,7 @@ export const LAST_END_DELETE_REFUSAL = 'A flow keeps at least one End block.';
 // The result of a delete: the flow without the block, or the reason the delete was refused. A
 // refused delete leaves the flow as it was.
 export type DeleteBlockResult =
-  | { readonly ok: true; readonly flow: Flow }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly flow: Flow } | { readonly ok: false; readonly reason: string };
 
 // The number of arrows deleting the block removes: those that start at it and those that end at it
 // (AC-039). An arrow is counted once even when it starts and ends at the block.
@@ -49,9 +48,7 @@ export function deleteBlock(flow: Flow, blockId: string): DeleteBlockResult {
   if (refusal !== null) {
     return { ok: false, reason: refusal };
   }
-  const blocks = flow.blocks
-    .filter((block) => block.id !== blockId)
-    .map((block) => clearRoutesTo(block, blockId));
+  const blocks = flow.blocks.filter((block) => block.id !== blockId).map((block) => clearRoutesTo(block, blockId));
   return { ok: true, flow: { ...flow, blocks } };
 }
 

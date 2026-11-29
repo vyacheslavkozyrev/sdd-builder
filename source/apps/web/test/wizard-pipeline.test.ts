@@ -173,7 +173,9 @@ describe('F-12 AC-051 the default pipeline shows its blocks as the model holds t
   });
 
   it('F-12 AC-051 a linear flow shows its arrows of next, in block order', () => {
-    expect(flowArrows(defaultFlow('f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')).map((arrow) => [arrow.fromId, arrow.toId])).toEqual([
+    expect(
+      flowArrows(defaultFlow('f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')).map((arrow) => [arrow.fromId, arrow.toId]),
+    ).toEqual([
       ['ecc92254-8daa-4879-9bcb-2bb7c96e4289', 'b86f903b-53da-44bf-9ac1-7bdfb71ea194'],
       ['b86f903b-53da-44bf-9ac1-7bdfb71ea194', '32c059f2-a0aa-4690-b6d0-02758bd5fe48'],
     ]);
@@ -191,11 +193,15 @@ describe('F-12 AC-051 the default pipeline shows its blocks as the model holds t
       branchLabel: 'true',
       roundsLabel: null,
     });
-    expect(arrows.some((arrow) => arrow.fromId === 'beb2e8f1-fe82-4047-aa03-81354421880d' && arrow.output === 'false')).toBe(false);
+    expect(
+      arrows.some((arrow) => arrow.fromId === 'beb2e8f1-fe82-4047-aa03-81354421880d' && arrow.output === 'false'),
+    ).toBe(false);
   });
 
   it('F-12 AC-051 the default blocks keep their ids and kinds in order (negative: no block is invented)', () => {
-    const kinds = defaultFlow('8408b4cd-929e-4963-a5f6-bfd38df9ba5b').blocks.map((block) => `${block.id}:${block.kind}`);
+    const kinds = defaultFlow('8408b4cd-929e-4963-a5f6-bfd38df9ba5b').blocks.map(
+      (block) => `${block.id}:${block.kind}`,
+    );
     expect(kinds).toEqual([
       '4bc03b55-3d19-4b03-8234-d2e219150936:start',
       '6bbdd49e-9b07-43dd-b011-7601a39a83b8:agent',

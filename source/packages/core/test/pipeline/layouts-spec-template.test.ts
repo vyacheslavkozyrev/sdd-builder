@@ -11,7 +11,11 @@ const MANIFEST_PATH = 'base/manifest.json';
 
 // The three spec template files of the generated project, with their layouts and the level-2 headings the F-04 reply
 // check requires for each document type (the headings of the F-00-template files, in their order).
-const SPEC_TEMPLATE: readonly { readonly path: string; readonly layout: string; readonly headings: readonly string[] }[] = [
+const SPEC_TEMPLATE: readonly {
+  readonly path: string;
+  readonly layout: string;
+  readonly headings: readonly string[];
+}[] = [
   {
     path: 'spec/specifications/F-00-template/stories.md',
     layout: 'base/spec-template/stories.md',
@@ -128,7 +132,9 @@ describe('F-05 layouts: the spec template files keep the level-2 headings of the
 
   it('F-05 AC-028 has each required heading as a whole line of the layout', () => {
     for (const expected of SPEC_TEMPLATE) {
-      const lines = plannedFile(expected.path).layout.split(/\r?\n/).map((line) => line.trimEnd());
+      const lines = plannedFile(expected.path)
+        .layout.split(/\r?\n/)
+        .map((line) => line.trimEnd());
       for (const heading of expected.headings) {
         expect(lines, `${expected.path} lacks "${heading}"`).toContain(heading);
       }

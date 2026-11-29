@@ -104,8 +104,25 @@ function loopConfig(): ProjectConfig {
     arguments: [],
     next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
   };
-  const end: Block = { index: 4, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' };
-  const blocks: Block[] = [{ index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' }, draft, review, publish, end];
+  const end: Block = {
+    index: 4,
+    id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    kind: 'end',
+    outcome: 'done',
+    producedArtifact: 'out.md',
+  };
+  const blocks: Block[] = [
+    {
+      index: 0,
+      id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      kind: 'start',
+      next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+    },
+    draft,
+    review,
+    publish,
+    end,
+  ];
   const changed: Flow = { ...flow, blocks };
   return { ...base, pipeline: { ...base.pipeline, flows: [changed] } };
 }

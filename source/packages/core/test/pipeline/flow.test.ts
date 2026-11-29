@@ -41,8 +41,19 @@ describe('F-02 AC-020 a flow requires id, name, body, arguments, artifacts, appr
         artifacts: [],
         approval: false,
         blocks: [
-          { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
-          { index: 1, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+          {
+            index: 0,
+            id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+            kind: 'start',
+            next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+          },
+          {
+            index: 1,
+            id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'plan.md',
+          },
         ],
       },
       problems: [],
@@ -96,12 +107,9 @@ describe('F-02 AC-021 a flow may omit description, model, ruleTags and next', ()
 });
 
 describe('F-02 AC-007 AC-008 a flow refuses an unknown or retired key at the path of that key', () => {
-  it.each(['connectedTo', 'checks', 'enabled', 'disabled', 'x'])(
-    'refuses the key %s with its path',
-    (key) => {
-      refusedAt({ ...validFlow, [key]: 'value' }, `${FLOW}.${key}`, `has an unknown key ${key}`);
-    },
-  );
+  it.each(['connectedTo', 'checks', 'enabled', 'disabled', 'x'])('refuses the key %s with its path', (key) => {
+    refusedAt({ ...validFlow, [key]: 'value' }, `${FLOW}.${key}`, `has an unknown key ${key}`);
+  });
 });
 
 describe('F-02 AC-022 approval is a boolean', () => {
@@ -149,16 +157,23 @@ describe('F-02 AC-030 a flow model takes haiku, sonnet, opus or inherit', () => 
 
 describe('F-02 AC-024 AC-071 AC-072 a flow ruleTags list follows the rule-tag rules', () => {
   it('accepts a list of distinct ids', () => {
-    expect(readF({ ...validFlow, ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08'] }).problems).toEqual([]);
+    expect(
+      readF({
+        ...validFlow,
+        ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08'],
+      }).problems,
+    ).toEqual([]);
   });
 
   it('drops a tag that is not an id at the path of the tag, and keeps the flow and the other tags', () => {
-    const { flow, problems } = readF({ ...validFlow, ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', 'Style Rule', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08'] });
+    const { flow, problems } = readF({
+      ...validFlow,
+      ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', 'Style Rule', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08'],
+    });
     expect(problems).toEqual([
       {
         path: `${FLOW}.ruleTags.1`,
-        message:
-          'must be a GUID',
+        message: 'must be a GUID',
       },
     ]);
     expect(flow).toMatchObject({
@@ -170,9 +185,19 @@ describe('F-02 AC-024 AC-071 AC-072 a flow ruleTags list follows the rule-tag ru
   });
 
   it('drops a tag listed twice at the path of the second entry, and keeps the flow', () => {
-    const { flow, problems } = readF({ ...validFlow, ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', '8f99cc27-78ab-5895-8637-5c13d7429593', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08'] });
+    const { flow, problems } = readF({
+      ...validFlow,
+      ruleTags: [
+        '8f99cc27-78ab-5895-8637-5c13d7429593',
+        '8f99cc27-78ab-5895-8637-5c13d7429593',
+        'e345b9a9-48a4-5f13-a7a8-34a0f6722b08',
+      ],
+    });
     expect(problems).toEqual([
-      { path: `${FLOW}.ruleTags.1`, message: 'repeats 8f99cc27-78ab-5895-8637-5c13d7429593; each entry must be listed once' },
+      {
+        path: `${FLOW}.ruleTags.1`,
+        message: 'repeats 8f99cc27-78ab-5895-8637-5c13d7429593; each entry must be listed once',
+      },
     ]);
     expect(flow).toMatchObject({
       ruleTags: [
@@ -184,15 +209,17 @@ describe('F-02 AC-024 AC-071 AC-072 a flow ruleTags list follows the rule-tag ru
 });
 
 describe('F-16 AC-028 a flow id is a lower-case GUID', () => {
-  it.each(['Plan', 'plan_1', '1plan', '', 'A56AAB15-5743-5847-9B77-B39B2124C91B', 'a'.repeat(60)])('refuses the id %j at the path of the id', (id) => {
-    const result = readF({ ...validFlow, id });
-    expect(result.flow).toBeUndefined();
-    expect(result.problems).toContainEqual({
-      path: `${FLOW}.id`,
-      message:
-        'must be a GUID',
-    });
-  });
+  it.each(['Plan', 'plan_1', '1plan', '', 'A56AAB15-5743-5847-9B77-B39B2124C91B', 'a'.repeat(60)])(
+    'refuses the id %j at the path of the id',
+    (id) => {
+      const result = readF({ ...validFlow, id });
+      expect(result.flow).toBeUndefined();
+      expect(result.problems).toContainEqual({
+        path: `${FLOW}.id`,
+        message: 'must be a GUID',
+      });
+    },
+  );
 
   it('accepts a lower-case GUID id', () => {
     expect(readF({ ...validFlow, id: 'a56aab15-5743-5847-9b77-b39b2124c91b' }).problems).toEqual([]);
@@ -219,11 +246,7 @@ describe('F-02 AC-027 a flow name is 1 to 100 code points and not blank', () => 
 
 describe('F-02 AC-021 AC-023 AC-024 a present but invalid optional key makes the flow undefined', () => {
   it.each([
-    [
-      'next',
-      'Build Step',
-      'must be a GUID',
-    ],
+    ['next', 'Build Step', 'must be a GUID'],
     ['ruleTags', 'style', 'must be a list, got text'],
     ['description', null, 'must be text, got null'],
   ])('refuses the optional key %s given as %j, and leaves the flow undefined', (key, value, message) => {

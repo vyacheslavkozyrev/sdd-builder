@@ -47,7 +47,11 @@ export function PrivacyNotice({ ticked, pending, locked, onTickedChange, onAnaly
             sx={styles.checkbox}
           />
         }
-        label={<Typography component="span" sx={styles.checkboxLabel}>{PRIVACY_CHECKBOX_LABEL}</Typography>}
+        label={
+          <Typography component="span" sx={styles.checkboxLabel}>
+            {PRIVACY_CHECKBOX_LABEL}
+          </Typography>
+        }
       />
       <Box sx={styles.analyzeRow}>
         <Button

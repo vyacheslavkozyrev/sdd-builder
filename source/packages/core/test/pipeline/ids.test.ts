@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createProblemCollector } from '../../src/pipeline/check/primitives.js';
 import { checkIdsUnique } from '../../src/pipeline/check/ids.js';
-import { readArguments } from '../../src/pipeline/parse/argument.js';
 import { readPipeline } from '../../src/pipeline/parse/pipeline.js';
 import { readRules } from '../../src/pipeline/parse/rules.js';
 import type { Argument, Block, Flow, ProjectConfig, Rule } from '../../src/pipeline/model.js';
@@ -57,20 +56,30 @@ function config(parts: Parts): Pick<ProjectConfig, 'rules' | 'pipeline'> {
   };
 }
 
-const CLEAN_FLOW = flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('73782ea8-9285-5f90-9ce1-9c0fdded05f7'), end('2526f1f7-c804-552b-85a8-73ee26d7296d')]);
+const CLEAN_FLOW = flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+  start('73782ea8-9285-5f90-9ce1-9c0fdded05f7'),
+  end('2526f1f7-c804-552b-85a8-73ee26d7296d'),
+]);
 
 describe('F-02 AC-018 two argument rows with the same id are refused at the second id', () => {
   it('refuses a repeated argument id across the pipeline and a flow, at the later row', () => {
     const result = checkIdsUnique(
       config({
         pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b')],
-        flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')], [arg('a56aab15-5743-5847-9b77-b39b2124c91b')])],
+        flows: [
+          flow(
+            'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+            [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')],
+            [arg('a56aab15-5743-5847-9b77-b39b2124c91b')],
+          ),
+        ],
       }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.arguments.0.id',
-        message: 'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.0.id',
+        message:
+          'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.0.id',
       },
     ]);
   });
@@ -78,23 +87,44 @@ describe('F-02 AC-018 two argument rows with the same id are refused at the seco
   it('refuses a repeated argument id within an agent, at the second row', () => {
     const result = checkIdsUnique(
       config({
-        flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), agent('fdac7165-b540-5201-bca7-029a056ea40e', 'review', [arg('6633b48d-142d-5c58-ad53-040e786cb000'), arg('6633b48d-142d-5c58-ad53-040e786cb000')]), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])],
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            agent('fdac7165-b540-5201-bca7-029a056ea40e', 'review', [
+              arg('6633b48d-142d-5c58-ad53-040e786cb000'),
+              arg('6633b48d-142d-5c58-ad53-040e786cb000'),
+            ]),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+        ],
       }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.blocks.1.arguments.1.id',
-        message: 'must be unique: the id 6633b48d-142d-5c58-ad53-040e786cb000 is already used at pipeline.flows.0.blocks.1.arguments.0.id',
+        message:
+          'must be unique: the id 6633b48d-142d-5c58-ad53-040e786cb000 is already used at pipeline.flows.0.blocks.1.arguments.0.id',
       },
     ]);
   });
 
   it('refuses an argument id that equals a flow id at the argument, and the flow id too', () => {
-    const result = checkIdsUnique(config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')], [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')])] }));
+    const result = checkIdsUnique(
+      config({
+        flows: [
+          flow(
+            'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+            [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')],
+            [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')],
+          ),
+        ],
+      }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.arguments.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.arguments.0.id',
       },
       {
         path: 'pipeline.flows.0.arguments.0.id',
@@ -104,61 +134,114 @@ describe('F-02 AC-018 two argument rows with the same id are refused at the seco
   });
 
   it('refuses an argument id that equals a block id at the argument, and the later block too', () => {
-    const result = checkIdsUnique(config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('0fd9ca33-4043-5e24-a68e-49123c871d97'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')], [arg('0fd9ca33-4043-5e24-a68e-49123c871d97')])] }));
+    const result = checkIdsUnique(
+      config({
+        flows: [
+          flow(
+            'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+            [start('0fd9ca33-4043-5e24-a68e-49123c871d97'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')],
+            [arg('0fd9ca33-4043-5e24-a68e-49123c871d97')],
+          ),
+        ],
+      }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.arguments.0.id',
-        message: 'must be unique: the id 0fd9ca33-4043-5e24-a68e-49123c871d97 is also used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id 0fd9ca33-4043-5e24-a68e-49123c871d97 is also used at pipeline.flows.0.blocks.0.id',
       },
       {
         path: 'pipeline.flows.0.blocks.0.id',
-        message: 'must be unique: the id 0fd9ca33-4043-5e24-a68e-49123c871d97 is already used at pipeline.flows.0.arguments.0.id',
+        message:
+          'must be unique: the id 0fd9ca33-4043-5e24-a68e-49123c871d97 is already used at pipeline.flows.0.arguments.0.id',
       },
     ]);
   });
 
   it('refuses an argument id that equals a rule id at the argument, when the rule comes first', () => {
-    const result = checkIdsUnique(config({ rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593')], pipelineArgs: [arg('8f99cc27-78ab-5895-8637-5c13d7429593')], flows: [CLEAN_FLOW] }));
+    const result = checkIdsUnique(
+      config({
+        rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593')],
+        pipelineArgs: [arg('8f99cc27-78ab-5895-8637-5c13d7429593')],
+        flows: [CLEAN_FLOW],
+      }),
+    );
     expect(result).toEqual([
-      { path: 'pipeline.arguments.0.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id' },
+      {
+        path: 'pipeline.arguments.0.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id',
+      },
     ]);
   });
 
   it('refuses a repeated argument id among the pipeline arguments, at the second row', () => {
     const result = checkIdsUnique(
-      config({ pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b'), arg('a56aab15-5743-5847-9b77-b39b2124c91b')], flows: [CLEAN_FLOW] }),
+      config({
+        pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b'), arg('a56aab15-5743-5847-9b77-b39b2124c91b')],
+        flows: [CLEAN_FLOW],
+      }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.arguments.1.id',
-        message: 'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.0.id',
+        message:
+          'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.0.id',
       },
     ]);
   });
 
   it('accepts argument ids that are distinct from every other id', () => {
-    expect(checkIdsUnique(config({ pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b')], flows: [CLEAN_FLOW] }))).toEqual([]);
+    expect(
+      checkIdsUnique(config({ pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b')], flows: [CLEAN_FLOW] })),
+    ).toEqual([]);
   });
 });
 
 describe('F-02 AC-026 two flows with the same id are refused at the second flow id', () => {
   it('refuses a repeated flow id at the second flow', () => {
     const result = checkIdsUnique(
-      config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('873e085a-05b2-54fa-9b5c-8eb5270d1a0a'), end('81507eed-dfae-5861-97e9-51a06ad86378')]), flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('57bc00b7-057c-5a30-9b7f-720507f075a7'), end('209887a4-405a-54db-9cb0-96e58323b4e1')])] }),
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('873e085a-05b2-54fa-9b5c-8eb5270d1a0a'),
+            end('81507eed-dfae-5861-97e9-51a06ad86378'),
+          ]),
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('57bc00b7-057c-5a30-9b7f-720507f075a7'),
+            end('209887a4-405a-54db-9cb0-96e58323b4e1'),
+          ]),
+        ],
+      }),
     );
     expect(result).toEqual([
-      { path: 'pipeline.flows.1.id', message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.flows.0.id' },
+      {
+        path: 'pipeline.flows.1.id',
+        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.flows.0.id',
+      },
     ]);
   });
 
   it('refuses a flow id that equals a block id of another flow, at the flow id and at the block', () => {
     const result = checkIdsUnique(
-      config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')]), flow('82c969a4-365a-5525-8168-6ae1093b1867', [start('fc358416-c66a-5fef-9c5e-a282b75cbd92'), end('209887a4-405a-54db-9cb0-96e58323b4e1')])] }),
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+          flow('82c969a4-365a-5525-8168-6ae1093b1867', [
+            start('fc358416-c66a-5fef-9c5e-a282b75cbd92'),
+            end('209887a4-405a-54db-9cb0-96e58323b4e1'),
+          ]),
+        ],
+      }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.1.blocks.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.1.blocks.0.id',
       },
       {
         path: 'pipeline.flows.1.blocks.0.id',
@@ -168,14 +251,21 @@ describe('F-02 AC-026 two flows with the same id are refused at the second flow 
   });
 
   it('refuses a flow id that equals a rule id at the flow id', () => {
-    const result = checkIdsUnique(config({ rules: [rule('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }));
+    const result = checkIdsUnique(
+      config({ rules: [rule('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }),
+    );
     expect(result).toEqual([
-      { path: 'pipeline.flows.0.id', message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at rules.0.id' },
+      {
+        path: 'pipeline.flows.0.id',
+        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at rules.0.id',
+      },
     ]);
   });
 
   it('refuses a flow id that equals an argument id at the flow id and at the argument', () => {
-    const result = checkIdsUnique(config({ pipelineArgs: [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }));
+    const result = checkIdsUnique(
+      config({ pipelineArgs: [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.arguments.0.id',
@@ -183,7 +273,8 @@ describe('F-02 AC-026 two flows with the same id are refused at the second flow 
       },
       {
         path: 'pipeline.flows.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.arguments.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.arguments.0.id',
       },
     ]);
   });
@@ -192,32 +283,64 @@ describe('F-02 AC-026 two flows with the same id are refused at the second flow 
 describe('F-02 AC-043 a block id is unique across flow, block, argument and rule ids', () => {
   it('refuses a block id that repeats a block id in another flow, at the later block', () => {
     const result = checkIdsUnique(
-      config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')]), flow('82c969a4-365a-5525-8168-6ae1093b1867', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('209887a4-405a-54db-9cb0-96e58323b4e1')])] }),
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+          flow('82c969a4-365a-5525-8168-6ae1093b1867', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('209887a4-405a-54db-9cb0-96e58323b4e1'),
+          ]),
+        ],
+      }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.1.blocks.0.id',
-        message: 'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
       },
     ]);
   });
 
   it('refuses a repeated block id within one flow, at the second block', () => {
-    const result = checkIdsUnique(config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('aaa4a9fb-6e34-59bf-ab3d-968d23868808')])] }));
+    const result = checkIdsUnique(
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+          ]),
+        ],
+      }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.blocks.1.id',
-        message: 'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
       },
     ]);
   });
 
   it('refuses a block id that equals its own flow id, at the flow and at the block', () => {
-    const result = checkIdsUnique(config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('fc358416-c66a-5fef-9c5e-a282b75cbd92'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }));
+    const result = checkIdsUnique(
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('fc358416-c66a-5fef-9c5e-a282b75cbd92'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+        ],
+      }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.blocks.0.id',
       },
       {
         path: 'pipeline.flows.0.blocks.0.id',
@@ -227,22 +350,47 @@ describe('F-02 AC-043 a block id is unique across flow, block, argument and rule
   });
 
   it('refuses a block id that equals a rule id, at the later block', () => {
-    const result = checkIdsUnique(config({ rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593')], flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('8f99cc27-78ab-5895-8637-5c13d7429593'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }));
+    const result = checkIdsUnique(
+      config({
+        rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593')],
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('8f99cc27-78ab-5895-8637-5c13d7429593'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+        ],
+      }),
+    );
     expect(result).toEqual([
-      { path: 'pipeline.flows.0.blocks.0.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id' },
+      {
+        path: 'pipeline.flows.0.blocks.0.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id',
+      },
     ]);
   });
 
   it('refuses a block id that equals an argument id at the later block, and the argument too when it comes first', () => {
-    const result = checkIdsUnique(config({ pipelineArgs: [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [flow('67167b70-4fb3-5bc8-9f42-a265527fa4e4', [start('fc358416-c66a-5fef-9c5e-a282b75cbd92'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }));
+    const result = checkIdsUnique(
+      config({
+        pipelineArgs: [arg('fc358416-c66a-5fef-9c5e-a282b75cbd92')],
+        flows: [
+          flow('67167b70-4fb3-5bc8-9f42-a265527fa4e4', [
+            start('fc358416-c66a-5fef-9c5e-a282b75cbd92'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+        ],
+      }),
+    );
     expect(result).toEqual([
       {
         path: 'pipeline.arguments.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is also used at pipeline.flows.0.blocks.0.id',
       },
       {
         path: 'pipeline.flows.0.blocks.0.id',
-        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.arguments.0.id',
+        message:
+          'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.arguments.0.id',
       },
     ]);
   });
@@ -253,8 +401,16 @@ describe('F-02 AC-048 agent names are unique in the pipeline, even across flows'
     const result = checkIdsUnique(
       config({
         flows: [
-          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('873e085a-05b2-54fa-9b5c-8eb5270d1a0a'), agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'), end('81507eed-dfae-5861-97e9-51a06ad86378')]),
-          flow('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', [start('57bc00b7-057c-5a30-9b7f-720507f075a7'), agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'review'), end('209887a4-405a-54db-9cb0-96e58323b4e1')]),
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('873e085a-05b2-54fa-9b5c-8eb5270d1a0a'),
+            agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'),
+            end('81507eed-dfae-5861-97e9-51a06ad86378'),
+          ]),
+          flow('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', [
+            start('57bc00b7-057c-5a30-9b7f-720507f075a7'),
+            agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'review'),
+            end('209887a4-405a-54db-9cb0-96e58323b4e1'),
+          ]),
         ],
       }),
     );
@@ -268,7 +424,16 @@ describe('F-02 AC-048 agent names are unique in the pipeline, even across flows'
 
   it('refuses a repeated agent name within one flow, at the second name', () => {
     const result = checkIdsUnique(
-      config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'), agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'review'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }),
+      config({
+        flows: [
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'),
+            agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'review'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+        ],
+      }),
     );
     expect(result).toEqual([
       {
@@ -281,30 +446,67 @@ describe('F-02 AC-048 agent names are unique in the pipeline, even across flows'
   it('accepts agents with distinct names', () => {
     expect(
       checkIdsUnique(
-        config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'), agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'writer'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }),
+        config({
+          flows: [
+            flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+              start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+              agent('1b115b3d-5f20-5511-ac31-56c01fdc0b43', 'review'),
+              agent('01855405-21ee-5fcb-a8cc-c0e47eb2901d', 'writer'),
+              end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+            ]),
+          ],
+        }),
       ),
     ).toEqual([]);
   });
 
   it('does not count an agent name as a block id', () => {
-    expect(checkIdsUnique(config({ flows: [flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), agent('fdac7165-b540-5201-bca7-029a056ea40e', 's'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')])] }))).toEqual([]);
+    expect(
+      checkIdsUnique(
+        config({
+          flows: [
+            flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+              start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+              agent('fdac7165-b540-5201-bca7-029a056ea40e', 's'),
+              end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+            ]),
+          ],
+        }),
+      ),
+    ).toEqual([]);
   });
 });
 
 describe('F-02 AC-068 a rule id is unique in the whole project', () => {
   it('refuses a repeated rule id at the later rule', () => {
-    const result = checkIdsUnique(config({ rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593'), rule('8f99cc27-78ab-5895-8637-5c13d7429593')], flows: [CLEAN_FLOW] }));
-    expect(result).toEqual([{ path: 'rules.1.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id' }]);
+    const result = checkIdsUnique(
+      config({
+        rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593'), rule('8f99cc27-78ab-5895-8637-5c13d7429593')],
+        flows: [CLEAN_FLOW],
+      }),
+    );
+    expect(result).toEqual([
+      {
+        path: 'rules.1.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id',
+      },
+    ]);
   });
 
   it('refuses a flow id that equals an earlier rule id, at the flow', () => {
-    const result = checkIdsUnique(config({ rules: [rule('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }));
+    const result = checkIdsUnique(
+      config({ rules: [rule('fc358416-c66a-5fef-9c5e-a282b75cbd92')], flows: [CLEAN_FLOW] }),
+    );
     expect(result.map((problem) => problem.path)).toEqual(['pipeline.flows.0.id']);
   });
 
   it('refuses a pipeline argument id that equals a rule id, at the argument, since rules come first', () => {
     const result = checkIdsUnique(
-      config({ pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b')], rules: [rule('a56aab15-5743-5847-9b77-b39b2124c91b')], flows: [CLEAN_FLOW] }),
+      config({
+        pipelineArgs: [arg('a56aab15-5743-5847-9b77-b39b2124c91b')],
+        rules: [rule('a56aab15-5743-5847-9b77-b39b2124c91b')],
+        flows: [CLEAN_FLOW],
+      }),
     );
     expect(result).toEqual([
       {
@@ -315,7 +517,14 @@ describe('F-02 AC-068 a rule id is unique in the whole project', () => {
   });
 
   it('accepts distinct rule ids', () => {
-    expect(checkIdsUnique(config({ rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593'), rule('e345b9a9-48a4-5f13-a7a8-34a0f6722b08')], flows: [CLEAN_FLOW] }))).toEqual([]);
+    expect(
+      checkIdsUnique(
+        config({
+          rules: [rule('8f99cc27-78ab-5895-8637-5c13d7429593'), rule('e345b9a9-48a4-5f13-a7a8-34a0f6722b08')],
+          flows: [CLEAN_FLOW],
+        }),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -354,7 +563,10 @@ describe('F-02 AC-019 AC-018 an id clash after a refused item is reported at the
     );
     expect(problems.list()).toHaveLength(1);
     expect(checkIdsUnique({ rules: rules ?? [], pipeline: config({ flows: [] }).pipeline })).toEqual([
-      { path: 'rules.2.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.1.id' },
+      {
+        path: 'rules.2.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.1.id',
+      },
     ]);
   });
 
@@ -378,7 +590,8 @@ describe('F-02 AC-019 AC-018 an id clash after a refused item is reported at the
     expect(checkIdsUnique({ rules: [], pipeline: pipeline ?? config({ flows: [] }).pipeline })).toEqual([
       {
         path: 'pipeline.arguments.2.id',
-        message: 'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.1.id',
+        message:
+          'must be unique: the id a56aab15-5743-5847-9b77-b39b2124c91b is already used at pipeline.arguments.1.id',
       },
     ]);
   });
@@ -397,7 +610,10 @@ describe('F-02 AC-019 AC-018 an id clash after a refused item is reported at the
     );
     expect(problems.list().every((problem) => problem.path.startsWith('pipeline.flows.0'))).toBe(true);
     expect(checkIdsUnique({ rules: [], pipeline: pipeline ?? config({ flows: [] }).pipeline })).toEqual([
-      { path: 'pipeline.flows.2.id', message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.flows.1.id' },
+      {
+        path: 'pipeline.flows.2.id',
+        message: 'must be unique: the id fc358416-c66a-5fef-9c5e-a282b75cbd92 is already used at pipeline.flows.1.id',
+      },
     ]);
   });
 });
@@ -407,15 +623,22 @@ describe('F-16 AC-028 every id is a GUID, and a GUID id is unique in the pipelin
     const result = checkIdsUnique(
       config({
         flows: [
-          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('c6aa4797-99c3-5de1-a1c5-ff4762474687')]),
-          flow('82c969a4-365a-5525-8168-6ae1093b1867', [start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'), end('9ed0bdfe-f040-5934-9233-bdec297f9995')]),
+          flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+          ]),
+          flow('82c969a4-365a-5525-8168-6ae1093b1867', [
+            start('aaa4a9fb-6e34-59bf-ab3d-968d23868808'),
+            end('9ed0bdfe-f040-5934-9233-bdec297f9995'),
+          ]),
         ],
       }),
     );
     expect(result).toEqual([
       {
         path: 'pipeline.flows.1.blocks.0.id',
-        message: 'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
+        message:
+          'must be unique: the id aaa4a9fb-6e34-59bf-ab3d-968d23868808 is already used at pipeline.flows.0.blocks.0.id',
       },
     ]);
   });

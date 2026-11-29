@@ -1,10 +1,4 @@
-import {
-  childPath,
-  describeValue,
-  readId,
-  readObject,
-  type ProblemCollector,
-} from '../check/primitives.js';
+import { childPath, describeValue, readId, readObject, type ProblemCollector } from '../check/primitives.js';
 import type { Route } from '../model.js';
 
 // A route of a Condition (pipeline-schema.md §2, `route`; AC-058, AC-060). A route is exactly one of
@@ -19,12 +13,7 @@ const ROUND_LIMIT_MAX = 5;
 const SHAPE_MESSAGE = 'must be {to}, {to, roundLimit} or {stop: true}';
 
 function readRoundLimit(value: unknown, path: string, problems: ProblemCollector): number | undefined {
-  if (
-    typeof value === 'number' &&
-    Number.isInteger(value) &&
-    value >= ROUND_LIMIT_MIN &&
-    value <= ROUND_LIMIT_MAX
-  ) {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= ROUND_LIMIT_MIN && value <= ROUND_LIMIT_MAX) {
     return value;
   }
   problems.add(path, `must be a whole number from 1 to 5, got ${describeValue(value)}`);

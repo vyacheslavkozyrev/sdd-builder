@@ -53,7 +53,9 @@ function commit(
   next: () => AgentBlock,
 ): AgentListResult {
   const placePath =
-    rowPosition === undefined ? `${blockPathOf(location)}.${field}` : `${blockPathOf(location)}.${field}.${rowPosition}`;
+    rowPosition === undefined
+      ? `${blockPathOf(location)}.${field}`
+      : `${blockPathOf(location)}.${field}.${rowPosition}`;
   const problem = refusalProblemOf(
     pipelineState,
     rules,
@@ -140,9 +142,7 @@ export function removeAgentArgument(
   const location = agentAt(pipelineState, flowId, blockId);
   const rows = location.agent.arguments;
   checkRow(rows.length, rowPosition, `the Agent "${blockId}" of the flow "${flowId}"`, 'argument');
-  const kept = rows
-    .filter((_item, index) => index !== rowPosition)
-    .map((item, index) => ({ ...item, index }));
+  const kept = rows.filter((_item, index) => index !== rowPosition).map((item, index) => ({ ...item, index }));
   return withAgent(pipelineState, location, { ...location.agent, arguments: kept });
 }
 
@@ -218,12 +218,15 @@ export function addAgentRuleTag(
 }
 
 // Removes the rule tag at `position` of the Agent (AC-027). The tags after it are renumbered.
-export function removeAgentRuleTag(pipelineState: Pipeline, flowId: string, blockId: string, position: number): Pipeline {
+export function removeAgentRuleTag(
+  pipelineState: Pipeline,
+  flowId: string,
+  blockId: string,
+  position: number,
+): Pipeline {
   const location = agentAt(pipelineState, flowId, blockId);
   const tags = location.agent.ruleTags ?? [];
   checkRow(tags.length, position, `the Agent "${blockId}" of the flow "${flowId}"`, 'rule tag');
-  const kept = tags
-    .filter((_tag, index) => index !== position)
-    .map((tag, index) => ({ ...tag, index }));
+  const kept = tags.filter((_tag, index) => index !== position).map((tag, index) => ({ ...tag, index }));
   return withAgent(pipelineState, location, { ...location.agent, ruleTags: kept });
 }

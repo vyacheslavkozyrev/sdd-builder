@@ -34,12 +34,15 @@ describe('F-02 AC-036 an artifact requires label and template', () => {
     });
   });
 
-  it.each(['description', 'name', 'x'])('F-02 AC-007 refuses an artifact with the unknown key %s at the path of that key', (key) => {
-    expect(readA([{ ...validArtifact, [key]: 'text' }])).toEqual({
-      artifacts: [],
-      problems: [{ path: `${FIRST}.${key}`, message: `has an unknown key ${key}` }],
-    });
-  });
+  it.each(['description', 'name', 'x'])(
+    'F-02 AC-007 refuses an artifact with the unknown key %s at the path of that key',
+    (key) => {
+      expect(readA([{ ...validArtifact, [key]: 'text' }])).toEqual({
+        artifacts: [],
+        problems: [{ path: `${FIRST}.${key}`, message: `has an unknown key ${key}` }],
+      });
+    },
+  );
 
   it('refuses an artifact that is not an object, at the artifact path', () => {
     expect(readA(['plan.md'])).toEqual({

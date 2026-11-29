@@ -42,8 +42,21 @@ const planFlow: pipeline.Flow = {
   artifacts: [],
   approval: false,
   blocks: [
-    { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'd055ebb0-457c-5c03-944b-bce077a93d07' },
-    { index: 1, id: 'd055ebb0-457c-5c03-944b-bce077a93d07', kind: 'agent', name: 'Write the plan', description: '', arguments: [], next: '73b60bc1-1571-5bd8-b203-54190f53a123' },
+    {
+      index: 0,
+      id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+      kind: 'start',
+      next: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+    },
+    {
+      index: 1,
+      id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+      kind: 'agent',
+      name: 'Write the plan',
+      description: '',
+      arguments: [],
+      next: '73b60bc1-1571-5bd8-b203-54190f53a123',
+    },
   ],
 };
 const buildFlow: pipeline.Flow = {
@@ -103,7 +116,9 @@ describe('F-11 AC-035 the counter of the error panel', () => {
   });
 
   it('F-11 AC-035 shows only the kind that is present when there are no blockers', () => {
-    renderWithTheme(<ErrorPanel findings={[entry(finding('warning', 'pipeline.description', 'is short'), onNothing)]} />);
+    renderWithTheme(
+      <ErrorPanel findings={[entry(finding('warning', 'pipeline.description', 'is short'), onNothing)]} />,
+    );
     expect(screen.getByRole('button', { name: '1 warning' })).toBeTruthy();
   });
 
@@ -176,7 +191,11 @@ describe('F-11 AC-036 a click opens every item with its kind, its path and its m
     fireEvent.click(counterButton());
     const list = screen.getByRole('region', { name: 'Errors and warnings' });
     const section = within(list).getByRole('region', { name: 'Not on a drawn item' });
-    expect(within(section).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(
+      within(section)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
       'BlockerWrite the planmust point at a block of this flow',
       'Blockerpipelinea name is required',
       'Warningpipelineis short',
@@ -185,7 +204,14 @@ describe('F-11 AC-036 a click opens every item with its kind, its path and its m
 
   it('F-11 AC-036 draws no "Not on a drawn item" section when every finding is drawn on an item', () => {
     renderWithTheme(
-      <ErrorPanel findings={[entry(finding('blocker', 'pipeline.flows.1', '02e82ffe-8c62-50f5-acea-711320561fab is not connected.'), onFlow)]} />,
+      <ErrorPanel
+        findings={[
+          entry(
+            finding('blocker', 'pipeline.flows.1', '02e82ffe-8c62-50f5-acea-711320561fab is not connected.'),
+            onFlow,
+          ),
+        ]}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: '1 error' }));
     expect(screen.queryByRole('region', { name: 'Not on a drawn item' })).toBeNull();
@@ -193,7 +219,9 @@ describe('F-11 AC-036 a click opens every item with its kind, its path and its m
   });
 
   it('F-11 AC-036 draws the kind of each item in the blocker colour from the theme', () => {
-    renderWithTheme(<ErrorPanel findings={[entry(finding('blocker', 'pipeline.name', 'a name is required'), onNothing)]} />);
+    renderWithTheme(
+      <ErrorPanel findings={[entry(finding('blocker', 'pipeline.name', 'a name is required'), onNothing)]} />,
+    );
     fireEvent.click(screen.getByRole('button', { name: '1 error' }));
     const kind = screen.getByText('Blocker');
     expect(getComputedStyle(kind).color).toBe(rgbOf(theme.palette.error.main));
@@ -208,7 +236,12 @@ describe('F-16 AC-022 the error list names flows and blocks, not paths and ids',
       {
         ...planFlow,
         blocks: [
-          { index: 0, id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b', kind: 'start', next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
+          {
+            index: 0,
+            id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
+            kind: 'start',
+            next: '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+          },
           {
             index: 1,
             id: 'b37d90e6-d1ca-536d-9a73-4137aeec6b9b',
@@ -228,7 +261,9 @@ describe('F-16 AC-022 the error list names flows and blocks, not paths and ids',
     renderWithTheme(<ErrorPanel findings={structureMarks(duplicate, []).findings} />);
     fireEvent.click(screen.getByRole('button', { name: /error/ }));
     const list = screen.getByRole('region', { name: 'Errors and warnings' });
-    const texts = within(list).getAllByRole('listitem').map((item) => item.textContent);
+    const texts = within(list)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
     expect(texts).toContain('Blockerbuildmust have one Start block, got none');
     expect(texts).toContain('BlockerWrite the planmust be unique: the id Start is already used at Start');
   });

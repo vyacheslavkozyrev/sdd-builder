@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { pipeline as core } from '@sddbuilder/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addAgentArgument, addAgentRuleTag, addAgentTool } from '../src/builder/blockAgentFields.js';
+import { addAgentRuleTag, addAgentTool } from '../src/builder/blockAgentFields.js';
 import { AgentPanel } from '../src/builder/AgentPanel.js';
 import type { Pipeline, Rule } from '../src/builder/fields.js';
 
@@ -18,7 +18,12 @@ type Block = core.Block;
 type AgentBlock = core.AgentBlock;
 
 const RULES: readonly Rule[] = [
-  { index: 0, id: '0c71d478-327b-5b57-b985-9e4352721ab6', title: 'No secrets', text: 'Never write a secret to a file.' },
+  {
+    index: 0,
+    id: '0c71d478-327b-5b57-b985-9e4352721ab6',
+    title: 'No secrets',
+    text: 'Never write a secret to a file.',
+  },
   { index: 1, id: 'a73b7d64-46a6-567c-b9e5-d381e24f8157', title: 'Plain words', text: 'Use plain words in the text.' },
 ];
 
@@ -26,7 +31,12 @@ const RULES: readonly Rule[] = [
 // starts with a saved value.
 function pipelineWithLists(): Pipeline {
   const blocks: Block[] = [
-    { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0' },
+    {
+      index: 0,
+      id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      kind: 'start',
+      next: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+    },
     {
       index: 1,
       id: 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
@@ -118,7 +128,9 @@ describe('F-12 AC-022 Agent argument rows', () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
     const saved = onChange.mock.calls[0]?.[0] as Pipeline;
-    expect(plannerOf(saved).arguments).toEqual([{ index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: false, hint: 'The feature' }]);
+    expect(plannerOf(saved).arguments).toEqual([
+      { index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: false, hint: 'The feature' },
+    ]);
   });
 
   it('F-12 AC-022 a new argument line saves a valid name on blur, unrequired, with a GUID id and the name as its hint', () => {
@@ -206,7 +218,15 @@ describe('F-12 AC-022 Agent tools', () => {
     const pipelineState = pipelineWithLists();
     const { onChange } = renderPanel(pipelineState);
     const tooLong = 't'.repeat(101);
-    const reason = reasonOf(addAgentTool(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', tooLong));
+    const reason = reasonOf(
+      addAgentTool(
+        pipelineState,
+        RULES,
+        'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+        tooLong,
+      ),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Add tool' }));
     typeAndLeave(screen.getByLabelText('New tool text'), tooLong);
@@ -219,7 +239,15 @@ describe('F-12 AC-022 Agent tools', () => {
   it('F-12 (no criterion: Verify device fix 2026-11-24) a repeated tool shows the reason beneath the list and keeps the saved tools', () => {
     const pipelineState = pipelineWithLists();
     const { onChange } = renderPanel(pipelineState);
-    const reason = reasonOf(addAgentTool(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', 'Read'));
+    const reason = reasonOf(
+      addAgentTool(
+        pipelineState,
+        RULES,
+        'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+        'Read',
+      ),
+    );
     expect(reason).toBe('repeats Read; each tool must be listed once');
 
     fireEvent.click(screen.getByRole('button', { name: 'Add tool' }));
@@ -265,7 +293,10 @@ describe('F-12 AC-027 Agent rule tags', () => {
     renderPanel(pipelineWithLists());
 
     const row = screen.getByRole('group', { name: 'Rule tag 1' });
-    expect(within(row).getByLabelText('Rule tag 1 rule')).toHaveProperty('value', '0c71d478-327b-5b57-b985-9e4352721ab6');
+    expect(within(row).getByLabelText('Rule tag 1 rule')).toHaveProperty(
+      'value',
+      '0c71d478-327b-5b57-b985-9e4352721ab6',
+    );
     expect(within(row).getByRole('button', { name: 'Remove rule tag 1' })).toBeTruthy();
   });
 
@@ -273,7 +304,9 @@ describe('F-12 AC-027 Agent rule tags', () => {
     const { onChange } = renderPanel(pipelineWithLists());
 
     fireEvent.click(screen.getByRole('button', { name: 'Add rule tag' }));
-    fireEvent.change(screen.getByLabelText('New rule tag rule'), { target: { value: 'a73b7d64-46a6-567c-b9e5-d381e24f8157' } });
+    fireEvent.change(screen.getByLabelText('New rule tag rule'), {
+      target: { value: 'a73b7d64-46a6-567c-b9e5-d381e24f8157' },
+    });
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(plannerOf(onChange.mock.calls[0]?.[0] as Pipeline).ruleTags?.map((tag) => tag.ruleId)).toEqual([
@@ -285,10 +318,20 @@ describe('F-12 AC-027 Agent rule tags', () => {
   it('F-12 AC-027 refuses a rule the Agent already has, with the parser reason, and keeps the saved tags', () => {
     const pipelineState = pipelineWithLists();
     const { onChange } = renderPanel(pipelineState);
-    const reason = reasonOf(addAgentRuleTag(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', '0c71d478-327b-5b57-b985-9e4352721ab6'));
+    const reason = reasonOf(
+      addAgentRuleTag(
+        pipelineState,
+        RULES,
+        'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+        '0c71d478-327b-5b57-b985-9e4352721ab6',
+      ),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Add rule tag' }));
-    fireEvent.change(screen.getByLabelText('New rule tag rule'), { target: { value: '0c71d478-327b-5b57-b985-9e4352721ab6' } });
+    fireEvent.change(screen.getByLabelText('New rule tag rule'), {
+      target: { value: '0c71d478-327b-5b57-b985-9e4352721ab6' },
+    });
 
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByText(reason)).toBeTruthy();
@@ -296,7 +339,13 @@ describe('F-12 AC-027 Agent rule tags', () => {
 
   it('F-12 AC-027 an unknown rule is refused by the parser with its reason', () => {
     const pipelineState = pipelineWithLists();
-    const result = addAgentRuleTag(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0', '1fedffc1-5c79-5aab-a165-4df0949d84f5');
+    const result = addAgentRuleTag(
+      pipelineState,
+      RULES,
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0',
+      '1fedffc1-5c79-5aab-a165-4df0949d84f5',
+    );
 
     expect(result.ok).toBe(false);
     expect(reasonOf(result)).toMatch(/1fedffc1-5c79-5aab-a165-4df0949d84f5/);

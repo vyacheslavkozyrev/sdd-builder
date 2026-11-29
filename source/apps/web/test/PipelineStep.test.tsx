@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ComponentProps, ReactElement } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { Edge, ReactFlow as ReactFlowComponent } from '@xyflow/react';
@@ -85,7 +85,9 @@ let lastPipelineChange: ReturnType<typeof vi.fn<(pipeline: Pipeline) => void>>;
 
 function Harness({ initial }: { readonly initial: WizardValues }) {
   const [values, setValues] = useState<WizardValues>(initial);
-  lastValues = values;
+  useEffect(() => {
+    lastValues = values;
+  });
   return (
     <PipelineStep
       values={values}
@@ -139,7 +141,11 @@ describe('F-11 AC-002 the Pipeline tab shows the canvas and the flow tab shows i
     renderStep();
     expect(tabNamed('Pipeline').getAttribute('aria-selected')).toBe('true');
     expect(screen.getByLabelText('Pipeline canvas')).toBeTruthy();
-    expect(screen.getByText('Flows in pipeline order, left to right. Select a flow to edit its artifacts and Human approval.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Flows in pipeline order, left to right. Select a flow to edit its artifacts and Human approval.',
+      ),
+    ).toBeTruthy();
   });
 
   it('F-11 AC-002 a flow tab shows the flow name and its block canvas, with no placeholder', () => {
@@ -166,7 +172,7 @@ describe('F-11 AC-002 the Pipeline tab shows the canvas and the flow tab shows i
 });
 
 describe('F-12 AC-051 the flow tab shows the block canvas in place of the F-11 placeholder', () => {
-  it('F-12 AC-051 UI the default pipeline\'s flow shows its blocks, with the toolbox and the flow panel', () => {
+  it("F-12 AC-051 UI the default pipeline's flow shows its blocks, with the toolbox and the flow panel", () => {
     renderStep();
     fireEvent.click(tabNamed('Specify'));
     expect(screen.getByRole('button', { name: 'Start block' })).toBeTruthy();
@@ -218,9 +224,11 @@ describe('F-12 AC-011 selecting a block or an arrow drives the properties card',
     expect(within(propertiesCard()).getByText('A flow keeps its Start block.')).toBeTruthy();
     expect(within(propertiesCard()).queryByRole('heading', { name: 'Flow: Specify' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Start block' })).toBeTruthy();
-    expect(lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.blocks.map((block) => block.kind)).toEqual([
-      'start',
-    ]);
+    expect(
+      lastValues.pipeline.flows
+        .find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')
+        ?.blocks.map((block) => block.kind),
+    ).toEqual(['start']);
   });
 
   it('F-12 AC-045 a finding on an Agent block is listed in its panel', () => {
@@ -232,7 +240,11 @@ describe('F-12 AC-011 selecting a block or an arrow drives the properties card',
           path: 'pipeline.flows.0.blocks.1.body',
           message: 'pipeline.flows.0.blocks.1.body is thin.',
         },
-        placement: { kind: 'block', flowId: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2', blockId: 'b86f903b-53da-44bf-9ac1-7bdfb71ea194' },
+        placement: {
+          kind: 'block',
+          flowId: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2',
+          blockId: 'b86f903b-53da-44bf-9ac1-7bdfb71ea194',
+        },
         label: { location: 'Specify agent', message: 'The body is thin.' },
       },
     ];
@@ -267,9 +279,11 @@ describe('F-12 AC-021 a confirmed Delete connection on a block arrow removes the
     expect(tabNamed('Specify').getAttribute('aria-selected')).toBe('true');
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: Specify' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Agent block: specify' })).toBeTruthy();
-    expect(lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.blocks.map((block) => block.id)).toContain(
-      'b86f903b-53da-44bf-9ac1-7bdfb71ea194',
-    );
+    expect(
+      lastValues.pipeline.flows
+        .find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')
+        ?.blocks.map((block) => block.id),
+    ).toContain('b86f903b-53da-44bf-9ac1-7bdfb71ea194');
   });
 
   it('F-12 AC-021 negative case: Cancel keeps the arrow and its panel', async () => {
@@ -310,7 +324,7 @@ describe('F-12 AC-044 a block delete keeps the flow tab and clears the selection
   });
 });
 
-describe('F-12 AC-049 the flow tab keeps each flow\'s blocks when the user switches tabs', () => {
+describe("F-12 AC-049 the flow tab keeps each flow's blocks when the user switches tabs", () => {
   it('F-12 AC-049 the blocks of a flow are still there after the Pipeline tab is shown and the flow is reopened', () => {
     renderStep();
     fireEvent.click(tabNamed('Specify'));
@@ -367,7 +381,10 @@ describe('F-12 AC-049 the flow tab keeps each flow\'s blocks when the user switc
     expect(within(propertiesCard()).getByRole('heading', { name: /^Agent/ })).toBeTruthy();
     fireEvent.click(tabNamed('Pipeline'));
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '40174c6b-ffc9-5a01-af92-33a352fc884a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '40174c6b-ffc9-5a01-af92-33a352fc884a' } as Parameters<NodeClick>[1],
+      );
     });
     fireEvent.click(screen.getByRole('button', { name: 'Delete flow' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete flow' }));
@@ -383,7 +400,10 @@ describe('F-11 AC-031 after a confirmed delete the selection is cleared and the 
   it('F-11 AC-031 deleting the selected flow after confirmation moves the open tab to Pipeline and clears the selection', async () => {
     renderStep();
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: 'd3882ef1-5c45-41aa-9277-a98217396d45' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: 'd3882ef1-5c45-41aa-9277-a98217396d45' } as Parameters<NodeClick>[1],
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: Plan' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Delete flow' }));
@@ -399,7 +419,10 @@ describe('F-11 AC-031 after a confirmed delete the selection is cleared and the 
   it('F-11 AC-031 negative case: Cancel keeps the flow and its panel', async () => {
     renderStep();
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: 'd3882ef1-5c45-41aa-9277-a98217396d45' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: 'd3882ef1-5c45-41aa-9277-a98217396d45' } as Parameters<NodeClick>[1],
+      );
     });
     fireEvent.click(screen.getByRole('button', { name: 'Delete flow' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -412,11 +435,14 @@ describe('F-11 AC-031 after a confirmed delete the selection is cleared and the 
   it('F-11 AC-031 a confirmed Delete connection clears the selection and keeps the Pipeline tab open', async () => {
     renderStep();
     act(() => {
-      flowProps().onEdgeClick?.({} as Parameters<EdgeClick>[0], {
-        id: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2->8a976641-9b75-4aa9-a363-fb78b4225c7a',
-        source: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2',
-        target: '8a976641-9b75-4aa9-a363-fb78b4225c7a',
-      } as Edge);
+      flowProps().onEdgeClick?.(
+        {} as Parameters<EdgeClick>[0],
+        {
+          id: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2->8a976641-9b75-4aa9-a363-fb78b4225c7a',
+          source: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2',
+          target: '8a976641-9b75-4aa9-a363-fb78b4225c7a',
+        } as Edge,
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Connection' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Delete connection' }));
@@ -424,7 +450,9 @@ describe('F-11 AC-031 after a confirmed delete the selection is cleared and the 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(within(propertiesCard()).getByRole('heading', { name: 'Pipeline' })).toBeTruthy();
     expect(tabNamed('Pipeline').getAttribute('aria-selected')).toBe('true');
-    expect(lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.next).toBeUndefined();
+    expect(
+      lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.next,
+    ).toBeUndefined();
   });
 });
 
@@ -439,7 +467,10 @@ describe('F-16 AC-016 the subtitle names the command file with the flow file nam
   it('F-16 AC-016 a flow named "Build Code" shows build-code.md as its command file', () => {
     renderStep(withFlowName(valuesWith('Tracker', ''), '8a976641-9b75-4aa9-a363-fb78b4225c7a', 'Build Code'));
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: Build Code' })).toBeTruthy();
     expect(within(propertiesCard()).getByText('Generates .claude/commands/build-code.md')).toBeTruthy();
@@ -457,7 +488,10 @@ describe('F-11 AC-042 the properties card shows the panel of the selection', () 
   it('F-11 AC-042 a selected flow shows "Flow: <name>" and its command file line', () => {
     renderStep();
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: UX' })).toBeTruthy();
     expect(within(propertiesCard()).getByText('Generates .claude/commands/ux.md')).toBeTruthy();
@@ -466,7 +500,14 @@ describe('F-11 AC-042 the properties card shows the panel of the selection', () 
   it('F-11 AC-042 a selected arrow shows the Connection panel', () => {
     renderStep();
     act(() => {
-      flowProps().onEdgeClick?.({} as Parameters<EdgeClick>[0], { id: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2->8a976641-9b75-4aa9-a363-fb78b4225c7a', source: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2', target: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Edge);
+      flowProps().onEdgeClick?.(
+        {} as Parameters<EdgeClick>[0],
+        {
+          id: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2->8a976641-9b75-4aa9-a363-fb78b4225c7a',
+          source: 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2',
+          target: '8a976641-9b75-4aa9-a363-fb78b4225c7a',
+        } as Edge,
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Connection' })).toBeTruthy();
     expect(within(propertiesCard()).getByText('An arrow only points one flow to another.')).toBeTruthy();
@@ -475,7 +516,10 @@ describe('F-11 AC-042 the properties card shows the panel of the selection', () 
   it('F-11 AC-042 a click on the empty canvas returns the selection to the pipeline', () => {
     renderStep();
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     act(() => {
       flowProps().onPaneClick?.({} as Parameters<PaneClick>[0]);
@@ -486,7 +530,10 @@ describe('F-11 AC-042 the properties card shows the panel of the selection', () 
   it('F-11 AC-042 a change made on the canvas clears the selection', () => {
     renderStep(withoutNext(valuesWith('Tracker', ''), 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2'));
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     act(() => {
       flowProps().onConnect?.({
@@ -497,7 +544,9 @@ describe('F-11 AC-042 the properties card shows the panel of the selection', () 
       });
     });
     expect(lastPipelineChange).toHaveBeenCalledTimes(1);
-    expect(lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.next).toBe('8a976641-9b75-4aa9-a363-fb78b4225c7a');
+    expect(lastValues.pipeline.flows.find((flow) => flow.id === 'f2cce1b4-ea0c-4dbe-9151-870598b6a4d2')?.next).toBe(
+      '8a976641-9b75-4aa9-a363-fb78b4225c7a',
+    );
     expect(within(propertiesCard()).getByRole('heading', { name: 'Pipeline' })).toBeTruthy();
   });
 });
@@ -517,7 +566,14 @@ describe('F-11 AC-003 + adds a flow and opens its tab', () => {
     renderStep();
     fireEvent.click(screen.getByRole('button', { name: 'Add flow' }));
     const added = lastValues.pipeline.flows.at(-1);
-    expect(added).toMatchObject({ id: '40174c6b-ffc9-5a01-af92-33a352fc884a', name: 'flow-1', body: '', arguments: [], artifacts: [], blocks: [] });
+    expect(added).toMatchObject({
+      id: '40174c6b-ffc9-5a01-af92-33a352fc884a',
+      name: 'flow-1',
+      body: '',
+      arguments: [],
+      artifacts: [],
+      blocks: [],
+    });
   });
 });
 
@@ -571,8 +627,12 @@ describe('F-11 AC-026 the rule tags offer the rule blocks of the Technical detai
   });
 
   it('F-16 AC-027 a rule offered to the builder carries the GUID id of its rule block', () => {
-    const blocks: readonly RuleValues[] = [{ id: '221ef52b-eec6-57a3-830f-c43f1411ab81', name: 'Code Style', description: 'Use the style guide.' }];
-    expect(builderRules(blocks)).toEqual([{ index: 0, id: '221ef52b-eec6-57a3-830f-c43f1411ab81', title: 'Code Style', text: 'Use the style guide.' }]);
+    const blocks: readonly RuleValues[] = [
+      { id: '221ef52b-eec6-57a3-830f-c43f1411ab81', name: 'Code Style', description: 'Use the style guide.' },
+    ];
+    expect(builderRules(blocks)).toEqual([
+      { index: 0, id: '221ef52b-eec6-57a3-830f-c43f1411ab81', title: 'Code Style', text: 'Use the style guide.' },
+    ]);
   });
 
   it('F-11 AC-026 negative case: no rule blocks give no rules to offer', () => {
@@ -652,7 +712,10 @@ describe('F-11 AC-006 layout point 1: the tab row sits outside the white cards, 
     const styles = getPipelineStepStyles(theme);
     expect(styles.root).not.toHaveProperty('bgcolor');
     expect(styles.root).not.toHaveProperty('boxShadow');
-    expect(styles.propertiesCard).toMatchObject({ bgcolor: theme.palette.background.paper, boxShadow: expect.any(String) });
+    expect(styles.propertiesCard).toMatchObject({
+      bgcolor: theme.palette.background.paper,
+      boxShadow: expect.any(String),
+    });
   });
 });
 
@@ -673,7 +736,9 @@ describe('F-11 AC-006 layout point 1 (screen 01): the title and the hint sit ins
   it('F-11 AC-006 layout point 1 negative case: no Pipeline title sits on the page outside the card', () => {
     renderStep();
     const card = screen.getByLabelText('Canvas card');
-    const outside = screen.getAllByRole('heading', { name: 'Pipeline' }).filter((heading) => !propertiesCard().contains(heading));
+    const outside = screen
+      .getAllByRole('heading', { name: 'Pipeline' })
+      .filter((heading) => !propertiesCard().contains(heading));
     expect(outside).toHaveLength(1);
     expect(card.contains(outside[0] ?? null)).toBe(true);
     expect(card.contains(screen.getByText(HINT))).toBe(true);
@@ -681,7 +746,10 @@ describe('F-11 AC-006 layout point 1 (screen 01): the title and the hint sit ins
 
   it('F-11 AC-006 layout point 1 the canvas card is the white card, and the canvas area draws no second card', () => {
     const styles = getPipelineStepStyles(theme);
-    expect(styles.canvasColumn).toMatchObject({ bgcolor: theme.palette.background.paper, boxShadow: expect.any(String) });
+    expect(styles.canvasColumn).toMatchObject({
+      bgcolor: theme.palette.background.paper,
+      boxShadow: expect.any(String),
+    });
     expect(getCanvasStyles(theme).root).not.toHaveProperty('boxShadow');
     expect(getCanvasStyles(theme).root).not.toHaveProperty('bgcolor');
   });
@@ -788,7 +856,9 @@ describe('F-16 AC-023 a deleted block or flow is not written back by a line stil
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     const blocksBefore = lastValues.pipeline.flows.find((flow) => flow.name === 'Specify')?.blocks.length;
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Delete block' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
@@ -803,7 +873,9 @@ describe('F-16 AC-023 a deleted block or flow is not written back by a line stil
     renderStep();
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Delete flow' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete flow' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -835,25 +907,38 @@ describe('F-16 AC-023 an argument added in the builder survives a selection chan
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
   it('F-16 AC-023 a line typed in the pipeline and not yet left is saved when a flow is selected', () => {
     renderStep();
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     act(() => {
       flowProps().onPaneClick?.({} as Parameters<PaneClick>[0]);
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Pipeline' })).toBeTruthy();
-    expect(within(propertiesCard()).getByLabelText('Argument 2 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 2 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedPipelineArgumentNames()).toEqual(['F-XX', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
@@ -875,13 +960,21 @@ describe('F-16 AC-023 an argument added in the builder survives a selection chan
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
     expect(within(propertiesCard()).getByRole('heading', { name: 'Start' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
@@ -889,29 +982,42 @@ describe('F-16 AC-023 an argument added in the builder survives a selection chan
     renderStep();
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
     fireEvent.click(screen.getByLabelText('Flow canvas').querySelector('svg') as SVGSVGElement);
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: Specify' })).toBeTruthy();
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedFlowArgumentNames('Specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
   it('F-16 AC-023 an argument added to the pipeline survives a selection change and comes back', () => {
     renderStep();
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: '8a976641-9b75-4aa9-a363-fb78b4225c7a' } as Parameters<NodeClick>[1],
+      );
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Flow: UX' })).toBeTruthy();
     act(() => {
       flowProps().onPaneClick?.({} as Parameters<PaneClick>[0]);
     });
     expect(within(propertiesCard()).getByRole('heading', { name: 'Pipeline' })).toBeTruthy();
-    expect(within(propertiesCard()).getByLabelText('Argument 2 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 2 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedPipelineArgumentNames()).toEqual(['F-XX', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
@@ -932,7 +1038,9 @@ describe('F-16 AC-023 an argument added in the builder survives a selection chan
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Remove argument 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
@@ -948,7 +1056,9 @@ describe('F-16 AC-023 an edited saved argument id not yet left survives a select
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.change(within(propertiesCard()).getByLabelText('Argument 1 name'), { target: { value: 'subject' } });
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
@@ -962,7 +1072,9 @@ describe('F-16 AC-023 an edited saved argument id not yet left survives a select
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.change(within(propertiesCard()).getByLabelText('Argument 1 name'), { target: { value: 'subject' } });
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
@@ -971,18 +1083,22 @@ describe('F-16 AC-023 an edited saved argument id not yet left survives a select
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['subject', 'extra']);
   });
 
-
   it('F-16 AC-023 negative case: an edited saved id refused by the parser leaves the saved argument unchanged on selection', () => {
     renderStep();
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.change(within(propertiesCard()).getByLabelText('Argument 1 name'), { target: { value: '!!!' } });
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
@@ -991,7 +1107,9 @@ describe('F-16 AC-023 an edited saved argument id not yet left survives a select
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.blur(within(propertiesCard()).getByLabelText('New argument name'));
     fireEvent.change(within(propertiesCard()).getByLabelText('Argument 1 name'), { target: { value: 'subject' } });
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Delete block' }));
@@ -1012,7 +1130,9 @@ describe('F-16 AC-023 an argument added in a document with new flows survives a 
     renderStep({ ...valuesWith('Tracker', ''), pipeline: two.pipeline });
 
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     act(() => {
       flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: one.flowId } as Parameters<NodeClick>[1]);
     });
@@ -1020,7 +1140,10 @@ describe('F-16 AC-023 an argument added in a document with new flows survives a 
       flowProps().onPaneClick?.({} as Parameters<PaneClick>[0]);
     });
 
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedPipelineArgumentNames()).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 
@@ -1031,11 +1154,16 @@ describe('F-16 AC-023 an argument added in a document with new flows survives a 
     fireEvent.click(tabNamed('Specify'));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
     fireEvent.click(within(propertiesCard()).getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(within(propertiesCard()).getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Start block' }));
     fireEvent.click(screen.getByRole('button', { name: 'Agent block: specify' }));
 
-    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
+    expect(within(propertiesCard()).getByLabelText('Argument 1 name')).toHaveProperty(
+      'value',
+      'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    );
     expect(savedAgentArgumentNames('Specify', 'specify')).toEqual(['f6e48fc8-29f2-5a26-9b01-9d90e8d52038']);
   });
 });

@@ -78,7 +78,11 @@ describe('F-02 AC-066 invalid rules are dropped and the others are kept', () => 
   it('returns the rules that parse, in document order, and reports the invalid ones', () => {
     const problems = createProblemCollector();
     const second = { id: '9c7ec703-c07d-5128-b056-24c54e49081f', title: 'Second', text: 'Keep it plain.' };
-    const rules = readRules([{ id: 'fdac7165-b540-5201-bca7-029a056ea40e' }, validRule, { ...validRule, id: 'B' }, second], 'rules', problems);
+    const rules = readRules(
+      [{ id: 'fdac7165-b540-5201-bca7-029a056ea40e' }, validRule, { ...validRule, id: 'B' }, second],
+      'rules',
+      problems,
+    );
     expect(rules).toEqual([
       { ...validRule, index: 1 },
       { ...second, index: 3 },
@@ -96,17 +100,16 @@ describe('F-02 AC-066 invalid rules are dropped and the others are kept', () => 
 describe('F-02 AC-066 AC-074 AC-076 malformed values are reported at their path and never thrown', () => {
   it.each([
     ['rules is a number', { ...validRoot, rules: 5 }, ['rules']],
-    ['rules holds null, a list, text and a number', { ...validRoot, rules: [null, [], 'x', 7] }, [
-      'rules.0',
-      'rules.1',
-      'rules.2',
-      'rules.3',
-    ]],
-    ['a rule has values of the wrong type', { ...validRoot, rules: [{ id: null, title: {}, text: [] }] }, [
-      'rules.0.id',
-      'rules.0.title',
-      'rules.0.text',
-    ]],
+    [
+      'rules holds null, a list, text and a number',
+      { ...validRoot, rules: [null, [], 'x', 7] },
+      ['rules.0', 'rules.1', 'rules.2', 'rules.3'],
+    ],
+    [
+      'a rule has values of the wrong type',
+      { ...validRoot, rules: [{ id: null, title: {}, text: [] }] },
+      ['rules.0.id', 'rules.0.title', 'rules.0.text'],
+    ],
     ['stack is null', { ...validRoot, stack: null }, ['stack']],
     ['a stack field is a number', { ...validRoot, stack: { language: 7 } }, ['stack.language']],
     ['name is null', { ...validRoot, name: null }, ['name']],

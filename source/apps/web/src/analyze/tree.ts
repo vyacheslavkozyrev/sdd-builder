@@ -29,8 +29,14 @@ export type TreeNode = TreeFile | TreeFolder;
 
 // The path of one rule block's file, as `listFiles` plans it for a configuration with only that block (F-16 AC-029).
 // A single block cannot clash with itself, so the call does not throw.
-function ruleFilePath(config: ProjectConfig, rule: ProjectConfig['rules'][number], templates: GenerationTemplates): string {
-  const planned = pipeline.listFiles({ ...config, rules: [rule] }, templates).find((file) => file.source.kind === 'rule');
+function ruleFilePath(
+  config: ProjectConfig,
+  rule: ProjectConfig['rules'][number],
+  templates: GenerationTemplates,
+): string {
+  const planned = pipeline
+    .listFiles({ ...config, rules: [rule] }, templates)
+    .find((file) => file.source.kind === 'rule');
   return planned?.path ?? '';
 }
 

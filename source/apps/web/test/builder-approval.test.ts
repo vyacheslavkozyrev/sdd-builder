@@ -44,10 +44,20 @@ function pipelineOf(...flows: Flow[]): Pipeline {
 
 // Two connected flows, the first with approval off and every field set.
 function linkedPipeline(): Pipeline {
-  return pipelineOf(fullFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+  return pipelineOf(
+    fullFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+  );
 }
 
-const RULES: readonly Rule[] = [{ index: 0, id: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', title: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', text: 'The style rule.' }];
+const RULES: readonly Rule[] = [
+  {
+    index: 0,
+    id: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc',
+    title: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc',
+    text: 'The style rule.',
+  },
+];
 
 // The flow `id` of a pipeline, read after an edit that must have been accepted.
 function flowOf(pipelineState: Pipeline, id: string): Flow {
@@ -95,13 +105,18 @@ describe('F-11 AC-027 Human approval changes nothing but the approval value of i
   it('keeps every other field of the flow it changes', () => {
     const saved = linkedPipeline();
     const after = accepted(setFlowApproval(saved, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', true));
-    expect(flowOf(after, 'ea3211a4-b64b-5204-9451-6fe12fd7c655')).toEqual({ ...flowOf(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), approval: true });
+    expect(flowOf(after, 'ea3211a4-b64b-5204-9451-6fe12fd7c655')).toEqual({
+      ...flowOf(saved, 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      approval: true,
+    });
   });
 
   it('keeps every other flow of the pipeline as it was', () => {
     const saved = linkedPipeline();
     const after = accepted(setFlowApproval(saved, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', true));
-    expect(flowOf(after, 'a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual(flowOf(saved, 'a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+    expect(flowOf(after, 'a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual(
+      flowOf(saved, 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    );
   });
 
   it('keeps the pipeline-level fields as they were', () => {
@@ -113,7 +128,11 @@ describe('F-11 AC-027 Human approval changes nothing but the approval value of i
   });
 
   it('changes only the approval of the one flow named, among several flows', () => {
-    const saved = pipelineOf(fullFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build', 'ship'), flow('ship'));
+    const saved = pipelineOf(
+      fullFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build', 'ship'),
+      flow('ship'),
+    );
     const after = accepted(setFlowApproval(saved, RULES, 'a0c3aad4-8765-5b23-8df5-7c03d481233c', true));
     expect(after.flows.map((item) => item.approval)).toEqual([false, true, false]);
     expect(after.flows.map((item) => ({ ...item, approval: false }))).toEqual(

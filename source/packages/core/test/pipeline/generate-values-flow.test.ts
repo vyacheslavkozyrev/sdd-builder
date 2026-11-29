@@ -27,11 +27,26 @@ function idOf(label: string): string {
 }
 
 function agent(index: number, label: string, next: string): AgentBlock {
-  return { index, id: idOf(label), kind: 'agent', name: `${label}-agent`, description: `Runs ${label}.`, arguments: [], next: idOf(next) };
+  return {
+    index,
+    id: idOf(label),
+    kind: 'agent',
+    name: `${label}-agent`,
+    description: `Runs ${label}.`,
+    arguments: [],
+    next: idOf(next),
+  };
 }
 
 function condition(index: number, label: string, whenTrue: Route, whenFalse: Route): ConditionBlock {
-  return { index, id: idOf(label), kind: 'condition', description: `Is ${label} met?`, true: whenTrue, false: whenFalse };
+  return {
+    index,
+    id: idOf(label),
+    kind: 'condition',
+    description: `Is ${label} met?`,
+    true: whenTrue,
+    false: whenFalse,
+  };
 }
 
 // A flow of the given blocks, built on the valid fixture so that every other part is well formed.
@@ -42,15 +57,31 @@ function flowWith(blocks: readonly Block[], change: (flow: Flow) => Flow = (flow
   return flow;
 }
 
-const END = { index: 99, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' } as const;
+const END = {
+  index: 99,
+  id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: 'out.md',
+} as const;
 
 // Start → draft → review; review's true route goes on to publish → gate → end, its false route returns to draft
 // (a return with a round limit of 2). The gate's false route stops the flow.
 function fixtureFlow(): Flow {
   return flowWith([
-    { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+    {
+      index: 0,
+      id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      kind: 'start',
+      next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+    },
     agent(1, 'draft', 'review'),
-    condition(2, 'review', { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 }),
+    condition(
+      2,
+      'review',
+      { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' },
+      { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 },
+    ),
     agent(3, 'publish', 'gate'),
     condition(4, 'gate', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
     END,
@@ -97,18 +128,18 @@ describe('F-05 AC-010 the steps follow the route from the Start block to the End
   it('F-05 AC-010 lists the Start first and the End last, one numbered step for each block on the route', () => {
     expect(flowValues(fixtureFlow())['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
-        '3. Check to pass: Is review met?',
-        '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
-        '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
-        '4. Run the agent `.claude/agents/publish-agent.md`: Runs publish.',
-        '5. Check to pass: Is gate met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
-        '6. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
+          '3. Check to pass: Is review met?',
+          '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
+          '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
+          '4. Run the agent `.claude/agents/publish-agent.md`: Runs publish.',
+          '5. Check to pass: Is gate met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
+          '6. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 
@@ -122,72 +153,97 @@ describe('F-05 AC-010 the steps follow the route from the Start block to the End
   it('F-05 AC-010 moves an End reached before other blocks to the last step, and writes each block once', () => {
     // The true route of check goes to end, which is listed first; draft also leads to end, which is listed once.
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      condition(1, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' }),
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      condition(
+        1,
+        'check',
+        { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+        { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      ),
       agent(2, 'draft', 'end'),
       END,
     ]);
     expect(flowValues(flow)['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Check to pass: Is check met?',
-        '   - True: go to the end of the flow',
-        '   - False: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
-        '3. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
-        '4. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Check to pass: Is check met?',
+          '   - True: go to the end of the flow',
+          '   - False: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
+          '3. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
+          '4. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 
   it('F-05 AC-010 numbers the route targets of a Condition with the same step numbers as the steps', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      condition(1, 'check', { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' }, { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }),
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      condition(
+        1,
+        'check',
+        { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+        { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+      ),
       agent(2, 'draft', 'end'),
       END,
     ]);
     const values = flowValues(flow);
     expect(values['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Check to pass: Is check met?',
-        '   - True: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
-        '   - False: go to the end of the flow',
-        '3. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
-        '4. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Check to pass: Is check met?',
+          '   - True: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
+          '   - False: go to the end of the flow',
+          '3. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
+          '4. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
     expect(values['flowConditions']).toBe(
       '\n' +
-      [
-        '1. Is check met?',
-        '   - True: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
-        '   - False: go to the end of the flow',
-      ].join('\n'),
+        [
+          '1. Is check met?',
+          '   - True: go to step 3 (the agent `.claude/agents/draft-agent.md`)',
+          '   - False: go to the end of the flow',
+        ].join('\n'),
     );
   });
 
   it('F-05 AC-010 names a Condition that a route goes to by its step number and its check', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'f970b5b8-121a-53a9-aa9f-265963505100' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'f970b5b8-121a-53a9-aa9f-265963505100',
+      },
       condition(1, 'c1', { to: 'c8671d84-1ff2-5ef5-bd2e-437e928d23cc' }, { stop: true }),
       condition(2, 'c2', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
       END,
     ]);
     expect(flowValues(flow)['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Check to pass: Is c1 met?',
-        '   - True: go to step 3 (the check: Is c2 met?)',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is c1 met? What should happen next?"',
-        '3. Check to pass: Is c2 met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is c2 met? What should happen next?"',
-        '4. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Check to pass: Is c1 met?',
+          '   - True: go to step 3 (the check: Is c2 met?)',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is c1 met? What should happen next?"',
+          '3. Check to pass: Is c2 met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is c2 met? What should happen next?"',
+          '4. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 });
@@ -195,17 +251,22 @@ describe('F-05 AC-010 the steps follow the route from the Start block to the End
 describe('F-05 AC-011 an Agent step names the agent file and gives the agent description', () => {
   it('F-05 AC-011 names the agent file from the agent name, not its block id', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
       { ...agent(1, 'draft', 'end'), name: 'review-agent', description: 'Reviews the draft.' },
       END,
     ]);
     expect(flowValues(flow)['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/review-agent.md`: Reviews the draft.',
-        '3. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/review-agent.md`: Reviews the draft.',
+          '3. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 
@@ -245,24 +306,29 @@ describe('F-04 AC-015 the steps list the blocks of the walk, the Start first and
   it('numbers each step of the walk with its agent file and description, the Start first and the End last', () => {
     expect(flowValues(fixtureFlow())['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
-        '3. Check to pass: Is review met?',
-        '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
-        '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
-        '4. Run the agent `.claude/agents/publish-agent.md`: Runs publish.',
-        '5. Check to pass: Is gate met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
-        '6. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
+          '3. Check to pass: Is review met?',
+          '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
+          '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
+          '4. Run the agent `.claude/agents/publish-agent.md`: Runs publish.',
+          '5. Check to pass: Is gate met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
+          '6. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 
   it('names the arguments of an Agent, with its required and optional marks and hints', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
       {
         ...agent(1, 'draft', 'end'),
         arguments: [
@@ -274,17 +340,27 @@ describe('F-04 AC-015 the steps list the blocks of the walk, the Start first and
     ]);
     expect(flowValues(flow)['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX` (required), `unnamed argument` (optional): Runs draft.',
-        '3. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX` (required), `unnamed argument` (optional): Runs draft.',
+          '3. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
   });
 
   it('gives only the Start and End steps for a flow with no Agent block', () => {
-    const flow = flowWith([{ index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, END]);
-    expect(flowValues(flow)['flowSteps']).toBe('\n1. Start the flow.\n2. End the flow, producing the artifact `out.md`.');
+    const flow = flowWith([
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+      },
+      END,
+    ]);
+    expect(flowValues(flow)['flowSteps']).toBe(
+      '\n1. Start the flow.\n2. End the flow, producing the artifact `out.md`.',
+    );
   });
 
   it('gives the same steps whatever order the blocks are declared in', () => {
@@ -298,23 +374,33 @@ describe('F-04 AC-015 AC-016 the conditions are numbered rules with their routes
   it('numbers each Condition in walk order, with its true and false routes', () => {
     expect(flowValues(fixtureFlow())['flowConditions']).toBe(
       '\n' +
-      [
-        '1. Is review met?',
-        '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
-        '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
-        '2. Is gate met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
-      ].join('\n'),
+        [
+          '1. Is review met?',
+          '   - True: go to step 4 (the agent `.claude/agents/publish-agent.md`)',
+          '   - False: return to step 2 (the agent `.claude/agents/draft-agent.md`), with at most 2 rounds',
+          '2. Is gate met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is gate met? What should happen next?"',
+        ].join('\n'),
     );
   });
 
   it('gives a return the round limit of each value from 1 to 5', () => {
     for (const roundLimit of [1, 5]) {
       const flow = flowWith([
-        { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+        {
+          index: 0,
+          id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+          kind: 'start',
+          next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+        },
         agent(1, 'draft', 'check'),
-        condition(2, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit }),
+        condition(
+          2,
+          'check',
+          { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+          { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit },
+        ),
         END,
       ]);
       expect(flowValues(flow)['flowConditions']).toContain(
@@ -326,9 +412,19 @@ describe('F-04 AC-015 AC-016 the conditions are numbered rules with their routes
   it('refuses a return whose round limit is outside 1 to 5, as a programmer error', () => {
     for (const roundLimit of [0, 6, 2.5]) {
       const flow = flowWith([
-        { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+        {
+          index: 0,
+          id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+          kind: 'start',
+          next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+        },
         agent(1, 'draft', 'check'),
-        condition(2, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit }),
+        condition(
+          2,
+          'check',
+          { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+          { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit },
+        ),
         END,
       ]);
       expect(() => flowValues(flow)).toThrow(GenerationError);
@@ -338,23 +434,36 @@ describe('F-04 AC-015 AC-016 the conditions are numbered rules with their routes
 
   it('gives the stop route a question built from the condition description, on either side', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      { ...condition(1, 'check', { stop: true }, { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }), description: 'Is the build green?' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      {
+        ...condition(1, 'check', { stop: true }, { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }),
+        description: 'Is the build green?',
+      },
       END,
     ]);
     expect(flowValues(flow)['flowConditions']).toBe(
       '\n' +
-      [
-        '1. Is the build green?',
-        '   - True: stop and ask the person what to do: "The check did not pass: Is the build green? What should happen next?"',
-        '   - False: go to the end of the flow',
-      ].join('\n'),
+        [
+          '1. Is the build green?',
+          '   - True: stop and ask the person what to do: "The check did not pass: Is the build green? What should happen next?"',
+          '   - False: go to the end of the flow',
+        ].join('\n'),
     );
   });
 
   it('numbers conditions apart from Agent steps, so a rule after two agents is still rule 1', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'fdac7165-b540-5201-bca7-029a056ea40e' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'fdac7165-b540-5201-bca7-029a056ea40e',
+      },
       agent(1, 'a', 'b'),
       agent(2, 'b', 'check'),
       condition(3, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
@@ -365,14 +474,31 @@ describe('F-04 AC-015 AC-016 the conditions are numbered rules with their routes
   });
 
   it('gives no rules for a flow with no Condition block', () => {
-    const flow = flowWith([{ index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' }, agent(1, 'draft', 'end'), END]);
+    const flow = flowWith([
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
+      agent(1, 'draft', 'end'),
+      END,
+    ]);
     expect(flowValues(flow)['flowConditions']).toBe('');
   });
 
   it('copies a condition description with {{...}} text as written', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      { ...condition(1, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }), description: 'Does {{flowId}} pass?' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      {
+        ...condition(1, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
+        description: 'Does {{flowId}} pass?',
+      },
       END,
     ]);
     expect(flowValues(flow)['flowConditions']).toContain('1. Does {{flowId}} pass?');
@@ -403,7 +529,16 @@ describe('F-04 AC-018 the approval line is present only when the flow approval i
 
 describe('F-04 AC-015 AC-012 an empty list leaves no blank line in a layout', () => {
   it('renders a rules section with no rules as its heading alone', () => {
-    const flow = flowWith([{ index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' }, agent(1, 'draft', 'end'), END]);
+    const flow = flowWith([
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
+      agent(1, 'draft', 'end'),
+      END,
+    ]);
     expect(renderLayout('## Rules{{flowConditions}}\n', flowValues(flow), '.claude/commands/build.md')).toBe(
       '## Rules\n',
     );
@@ -413,39 +548,50 @@ describe('F-04 AC-015 AC-012 an empty list leaves no blank line in a layout', ()
 describe('F-04 AC-040 a line break in a description or a hint does not split a numbered line', () => {
   it('writes an Agent description, a Condition description and an argument hint on one line each', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
       {
         ...agent(1, 'draft', 'check'),
         description: 'Runs\n  the draft.',
         arguments: [{ index: 0, id: 'a56aab15-5743-5847-9b77-b39b2124c91b', required: true, hint: 'F-XX\r\nnow' }],
       },
-      { ...condition(2, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }), description: 'Is it\r\nmet?' },
+      {
+        ...condition(2, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
+        description: 'Is it\r\nmet?',
+      },
       END,
     ]);
     const values = flowValues(flow);
     expect(values['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX now` (required): Runs the draft.',
-        '3. Check to pass: Is it met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is it met? What should happen next?"',
-        '4. End the flow, producing the artifact `out.md`.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX now` (required): Runs the draft.',
+          '3. Check to pass: Is it met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is it met? What should happen next?"',
+          '4. End the flow, producing the artifact `out.md`.',
+        ].join('\n'),
     );
     expect(values['flowConditions']).toBe(
       '\n' +
-      [
-        '1. Is it met?',
-        '   - True: go to the end of the flow',
-        '   - False: stop and ask the person what to do: "The check did not pass: Is it met? What should happen next?"',
-      ].join('\n'),
+        [
+          '1. Is it met?',
+          '   - True: go to the end of the flow',
+          '   - False: stop and ask the person what to do: "The check did not pass: Is it met? What should happen next?"',
+        ].join('\n'),
     );
   });
 
   it('writes a flow argument hint with a line break on one line', () => {
-    const flow = { ...fixtureFlow(), arguments: [{ index: 0, id: '7c92b76d-ad71-5b3d-84d4-0b2e296f755a', required: false, hint: 'a\nb' }] };
+    const flow = {
+      ...fixtureFlow(),
+      arguments: [{ index: 0, id: '7c92b76d-ad71-5b3d-84d4-0b2e296f755a', required: false, hint: 'a\nb' }],
+    };
     expect(flowValues(flow)['flowArguments']).toBe('\n- `a b` (optional)');
   });
 });
@@ -471,9 +617,9 @@ describe('F-05 AC-006 the flow body is a paragraph with its line breaks kept', (
     expect(renderLayout(layout, flowValues({ ...fixtureFlow(), body: ' ' }), '.claude/commands/build.md')).toBe(
       'Intro.\n',
     );
-    expect(
-      renderLayout(layout, flowValues({ ...fixtureFlow(), body: 'Body.' }), '.claude/commands/build.md'),
-    ).toBe('Intro.\n\nBody.\n');
+    expect(renderLayout(layout, flowValues({ ...fixtureFlow(), body: 'Body.' }), '.claude/commands/build.md')).toBe(
+      'Intro.\n\nBody.\n',
+    );
   });
 });
 
@@ -488,12 +634,7 @@ describe('F-05 AC-008 each flow argument is written on its own line, or No argum
       ],
     };
     expect(flowValues(flow)['flowArguments']).toBe(
-      [
-        '',
-        '- `F-XX` (required)',
-        '- `A short note` (optional)',
-        '- `unnamed argument` (optional)',
-      ].join('\n'),
+      ['', '- `F-XX` (required)', '- `A short note` (optional)', '- `unnamed argument` (optional)'].join('\n'),
     );
   });
 
@@ -517,16 +658,16 @@ describe('F-05 AC-009 each artifact of the flow is written with its label and te
     };
     expect(flowValues(flow)['flowArtifacts']).toBe(
       '\n' +
-      [
-        '### plan.md',
-        '',
-        'Task list, in order.',
-        'One task per line.',
-        '',
-        '### notes.md',
-        '',
-        'Open questions.',
-      ].join('\n'),
+        [
+          '### plan.md',
+          '',
+          'Task list, in order.',
+          'One task per line.',
+          '',
+          '### notes.md',
+          '',
+          'Open questions.',
+        ].join('\n'),
     );
   });
 
@@ -569,23 +710,33 @@ describe('F-05 AC-014 the End step names the produced artifact, or writes no art
 
   it('F-05 AC-014 writes the plain End step when the producedArtifact is empty', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
       agent(1, 'draft', 'end'),
       { ...END, producedArtifact: '' },
     ]);
     expect(flowValues(flow)['flowSteps']).toBe(
       '\n' +
-      [
-        '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
-        '3. End the flow.',
-      ].join('\n'),
+        [
+          '1. Start the flow.',
+          '2. Run the agent `.claude/agents/draft-agent.md`: Runs draft.',
+          '3. End the flow.',
+        ].join('\n'),
     );
   });
 
   it('F-05 AC-014 writes the plain End step when the producedArtifact is blank', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+      },
       { ...END, producedArtifact: ' \n ' },
     ]);
     expect(flowValues(flow)['flowSteps']).toBe('\n1. Start the flow.\n2. End the flow.');
@@ -600,7 +751,13 @@ const RULES: readonly Rule[] = [
 
 describe('F-05 AC-007 the flow rule tags are one comma-separated list in their order', () => {
   it('F-05 AC-007 writes the tags of the flow in their order', () => {
-    const flow = { ...fixtureFlow(), ruleTags: [{ ruleId: 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', index: 0 }, { ruleId: '8f99cc27-78ab-5895-8637-5c13d7429593', index: 1 }] };
+    const flow = {
+      ...fixtureFlow(),
+      ruleTags: [
+        { ruleId: 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', index: 0 },
+        { ruleId: '8f99cc27-78ab-5895-8637-5c13d7429593', index: 1 },
+      ],
+    };
     expect(flowValues(flow, RULES)['flowRuleTags']).toBe('style-guide, naming');
   });
 

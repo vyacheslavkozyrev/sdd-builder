@@ -104,7 +104,9 @@ describe('F-16 AC-032 the text none is never a produced artifact choice', () => 
     };
     render(<Harness initial={withNone} blockId={END} onSave={() => undefined} />);
 
-    const values = Array.from(screen.getByLabelText('Produced artifact').querySelectorAll('option')).map((option) => option.value);
+    const values = Array.from(screen.getByLabelText('Produced artifact').querySelectorAll('option')).map(
+      (option) => option.value,
+    );
     expect(values).toEqual(['', 'stories.md']);
   });
 

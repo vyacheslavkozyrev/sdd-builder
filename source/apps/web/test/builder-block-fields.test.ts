@@ -10,7 +10,12 @@ type AgentBlock = model.AgentBlock;
 // linked, so the saved pipeline has no problem. Agent `review` is the first Agent, `write` the second.
 function savedPipeline(): Pipeline {
   const blocks: Block[] = [
-    { index: 0, id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', kind: 'start', next: '3220de8a-cda2-5056-9296-97da044f7176' },
+    {
+      index: 0,
+      id: '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e',
+      kind: 'start',
+      next: '3220de8a-cda2-5056-9296-97da044f7176',
+    },
     {
       index: 1,
       id: '3220de8a-cda2-5056-9296-97da044f7176',
@@ -64,7 +69,10 @@ function agentOf(pipelineState: Pipeline, id: string): AgentBlock {
 
 describe('F-12 AC-022 an Agent field edit is saved through the parser', () => {
   it('stores an accepted description on the Agent', () => {
-    const result = edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'Checks the plan.' });
+    const result = edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', {
+      field: 'description',
+      value: 'Checks the plan.',
+    });
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
     expect(agentOf(result.pipeline, '3220de8a-cda2-5056-9296-97da044f7176').description).toBe('Checks the plan.');
@@ -72,7 +80,10 @@ describe('F-12 AC-022 an Agent field edit is saved through the parser', () => {
 
   it('keeps the saved pipeline when an edit is accepted (the input is never changed)', () => {
     const saved = savedPipeline();
-    const result = edit(saved, '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'Checks the plan.' });
+    const result = edit(saved, '3220de8a-cda2-5056-9296-97da044f7176', {
+      field: 'description',
+      value: 'Checks the plan.',
+    });
     expect(result).toMatchObject({ ok: true });
     expect(agentOf(saved, '3220de8a-cda2-5056-9296-97da044f7176').description).toBe('Reviews the plan.');
   });
@@ -145,10 +156,14 @@ describe('F-12 AC-024 an Agent description is required, not blank and at most 10
   });
 
   it('accepts a description of 1000 characters and refuses 1001', () => {
-    expect(edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'x'.repeat(1000) })).toMatchObject({
+    expect(
+      edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'x'.repeat(1000) }),
+    ).toMatchObject({
       ok: true,
     });
-    expect(edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'x'.repeat(1001) })).toEqual({
+    expect(
+      edit(savedPipeline(), '3220de8a-cda2-5056-9296-97da044f7176', { field: 'description', value: 'x'.repeat(1001) }),
+    ).toEqual({
       ok: false,
       field: 'description',
       reason: 'must be at most 1000 characters',
@@ -168,8 +183,12 @@ describe('F-12 AC-028 an Agent body is required, not blank and at most 1000 code
   });
 
   it('accepts a body of 1000 code points and refuses 1001', () => {
-    expect(edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: 'x'.repeat(1000) })).toMatchObject({ ok: true });
-    expect(edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: 'x'.repeat(1001) })).toEqual({
+    expect(
+      edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: 'x'.repeat(1000) }),
+    ).toMatchObject({ ok: true });
+    expect(
+      edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: 'x'.repeat(1001) }),
+    ).toEqual({
       ok: false,
       field: 'body',
       reason: 'must be at most 1000 characters',
@@ -177,8 +196,12 @@ describe('F-12 AC-028 an Agent body is required, not blank and at most 1000 code
   });
 
   it('counts the body in code points, so 1000 emoji are accepted and 1001 refused', () => {
-    expect(edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: '😀'.repeat(1000) })).toMatchObject({ ok: true });
-    expect(edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: '😀'.repeat(1001) })).toMatchObject({
+    expect(
+      edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: '😀'.repeat(1000) }),
+    ).toMatchObject({ ok: true });
+    expect(
+      edit(savedPipeline(), '39f36fe8-3090-5888-a796-75a0ad01bcfe', { field: 'body', value: '😀'.repeat(1001) }),
+    ).toMatchObject({
       ok: false,
       field: 'body',
     });
@@ -192,9 +215,13 @@ describe('F-12 AC-029 an Agent field edit changes only that Agent', () => {
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
     const before = saved.flows[0]?.blocks.filter((block) => block.id !== '3220de8a-cda2-5056-9296-97da044f7176');
-    const after = result.pipeline.flows[0]?.blocks.filter((block) => block.id !== '3220de8a-cda2-5056-9296-97da044f7176');
+    const after = result.pipeline.flows[0]?.blocks.filter(
+      (block) => block.id !== '3220de8a-cda2-5056-9296-97da044f7176',
+    );
     expect(after).toEqual(before);
-    expect(agentOf(result.pipeline, '3220de8a-cda2-5056-9296-97da044f7176').next).toBe('39f36fe8-3090-5888-a796-75a0ad01bcfe');
+    expect(agentOf(result.pipeline, '3220de8a-cda2-5056-9296-97da044f7176').next).toBe(
+      '39f36fe8-3090-5888-a796-75a0ad01bcfe',
+    );
   });
 });
 
@@ -214,7 +241,9 @@ describe('F-12 programmer errors in an Agent field edit', () => {
   });
 
   it('throws for a block that is not an Agent', () => {
-    expect(() => edit(savedPipeline(), '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', { field: 'description', value: 'x' })).toThrow(
+    expect(() =>
+      edit(savedPipeline(), '15e362eb-af40-5e75-8c68-8ac7e7fc6a9e', { field: 'description', value: 'x' }),
+    ).toThrow(
       'the block "15e362eb-af40-5e75-8c68-8ac7e7fc6a9e" of the flow "ea3211a4-b64b-5204-9451-6fe12fd7c655" is not an Agent',
     );
   });

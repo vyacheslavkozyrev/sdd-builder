@@ -298,10 +298,7 @@ describe('F-09 AC-014 New project clears the name and the idea', () => {
 
 describe('F-09 AC-015 the project step makes no storage or console call on change', () => {
   it('F-09 AC-015 typing a name and an idea calls no localStorage, sessionStorage or console method', () => {
-    const storage = [
-      vi.spyOn(Storage.prototype, 'setItem'),
-      vi.spyOn(Storage.prototype, 'getItem'),
-    ];
+    const storage = [vi.spyOn(Storage.prototype, 'setItem'), vi.spyOn(Storage.prototype, 'getItem')];
     const consoleMethods = [
       vi.spyOn(console, 'log').mockImplementation(() => {}),
       vi.spyOn(console, 'info').mockImplementation(() => {}),
@@ -426,9 +423,19 @@ describe('F-10 AC-019 duplicate ids through the app', () => {
 describe('F-10 AC-021 each wizard step shows its own body through the app', () => {
   it.each([
     { label: 'Project', clicks: 0, shows: 'Project: current step', present: 'id="project-name"' },
-    { label: 'Technical details', clicks: 1, shows: 'Technical details: current step', present: 'id="technical-language"' },
+    {
+      label: 'Technical details',
+      clicks: 1,
+      shows: 'Technical details: current step',
+      present: 'id="technical-language"',
+    },
     { label: 'Workflow', clicks: 2, shows: 'Workflow: current step', present: 'aria-label="Pipeline tabs"' },
-    { label: 'Analyze and generate', clicks: 3, shows: 'Analyze and generate: current step', present: 'Privacy notice' },
+    {
+      label: 'Analyze and generate',
+      clicks: 3,
+      shows: 'Analyze and generate: current step',
+      present: 'Privacy notice',
+    },
   ])('F-10 AC-021 step $label shows its own body', ({ clicks, shows, present }) => {
     const { container } = render(<App />);
     clickNextNTimes(clicks);
@@ -525,10 +532,7 @@ describe('F-10 AC-023 New project clears the step 2 values through the app', () 
 
 describe('F-10 AC-024 the technical details step makes no storage or console call through the app', () => {
   it('F-10 AC-024 changing a stack field, the architecture and a rule block calls no storage or console method', () => {
-    const storage = [
-      vi.spyOn(Storage.prototype, 'setItem'),
-      vi.spyOn(Storage.prototype, 'getItem'),
-    ];
+    const storage = [vi.spyOn(Storage.prototype, 'setItem'), vi.spyOn(Storage.prototype, 'getItem')];
     const consoleMethods = [
       vi.spyOn(console, 'log').mockImplementation(() => {}),
       vi.spyOn(console, 'info').mockImplementation(() => {}),

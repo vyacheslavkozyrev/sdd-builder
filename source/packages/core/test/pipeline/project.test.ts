@@ -19,9 +19,7 @@ describe('F-02 AC-002 schemaVersion must be the number 2', () => {
 
 describe('F-02 AC-003 an input that is not an object is refused at the root', () => {
   it.each([null, [], 'config', 7, undefined])('refuses %j with one problem at the root path', (input) => {
-    expect(problemsOf(input)).toEqual([
-      { path: 'root', message: expect.stringContaining('must be an object') },
-    ]);
+    expect(problemsOf(input)).toEqual([{ path: 'root', message: expect.stringContaining('must be an object') }]);
   });
 });
 
@@ -33,9 +31,7 @@ describe('F-02 AC-004 a missing required top-level key is refused at its path', 
   });
 
   it('refuses a config without pipeline with a problem at pipeline', () => {
-    expect(problemsOf({ schemaVersion: 2, rules: [] })).toEqual([
-      { path: 'pipeline', message: 'is required' },
-    ]);
+    expect(problemsOf({ schemaVersion: 2, rules: [] })).toEqual([{ path: 'pipeline', message: 'is required' }]);
   });
 
   it('reports a missing required key after the problems of the keys that are present', () => {

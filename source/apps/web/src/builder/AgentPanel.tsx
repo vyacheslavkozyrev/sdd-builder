@@ -24,9 +24,7 @@ type TextFieldName = AgentField;
 type FieldName = TextFieldName | 'model';
 
 // The result of one edit as the panel settles it: the new pipeline, or the reason for the field refused.
-type PanelResult =
-  | { readonly ok: true; readonly pipeline: Pipeline }
-  | { readonly ok: false; readonly reason: string };
+type PanelResult = { readonly ok: true; readonly pipeline: Pipeline } | { readonly ok: false; readonly reason: string };
 
 // What the panel holds beyond the saved pipeline: the text as typed for the text fields, and the reason of
 // each refused value. The state belongs to one block; another block starts with none.

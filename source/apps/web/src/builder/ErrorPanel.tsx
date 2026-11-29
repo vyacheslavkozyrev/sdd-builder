@@ -69,7 +69,11 @@ export function ErrorPanel({ findings }: ErrorPanelProps) {
       </Button>
       {open && (
         <Box component="section" id={listId} aria-label="Errors and warnings" sx={styles.list}>
-          {onCanvas.length > 0 && <Box component="ul" sx={styles.items}>{onCanvas.map(row)}</Box>}
+          {onCanvas.length > 0 && (
+            <Box component="ul" sx={styles.items}>
+              {onCanvas.map(row)}
+            </Box>
+          )}
           {unplaced.length > 0 && (
             <Box component="section" aria-labelledby={titleId}>
               <Box component="h2" id={titleId} sx={styles.sectionTitle}>

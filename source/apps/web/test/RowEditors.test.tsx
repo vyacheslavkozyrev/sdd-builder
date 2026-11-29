@@ -8,16 +8,8 @@ import { RuleTagRows } from '../src/builder/RuleTagRows.js';
 import type { ListTarget } from '../src/builder/rowShared.js';
 import { FlowPanel } from '../src/builder/FlowPanel.js';
 import { PipelinePanel } from '../src/builder/PipelinePanel.js';
-import {
-  addFlowArgument,
-  addFlowArtifact,
-  addFlowRuleTag,
-  editFlowArgument,
-  editFlowArtifact,
-  removeFlowArtifact,
-} from '../src/builder/fields.js';
+import { addFlowArtifact, addFlowRuleTag, editFlowArtifact, removeFlowArtifact } from '../src/builder/fields.js';
 import type { ArgumentRow, Pipeline, Rule } from '../src/builder/fields.js';
-import { addPipelineArgument, editPipelineArgument } from '../src/builder/pipelineFields.js';
 
 // The row editors are rendered in the DOM, so this file runs in jsdom (architecture.md §5). Every refusal
 // text is the parser's own message, taken from the same parser call the editor makes, so the test does not
@@ -61,18 +53,18 @@ function pipelineOf(...flows: Flow[]): Pipeline {
 }
 
 function basePipeline(): Pipeline {
-  return pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+  return pipelineOf(
+    flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  );
 }
 
 // A flow `plan` with the given arguments, for the argument and refusal tests.
 function withArguments(...rows: ArgumentRow[]): Pipeline {
-  return pipelineOf({ ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'), arguments: rows.map((row, index) => ({ index, ...row })) });
-}
-
-// The reason the parser gives for an argument edit it refuses. The test fails if the parser accepts it.
-function argumentRefusal(result: ReturnType<typeof addFlowArgument>): string {
-  if (result.ok) throw new Error('the test edit was accepted by the parser');
-  return result.reason;
+  return pipelineOf({
+    ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
+    arguments: rows.map((row, index) => ({ index, ...row })),
+  });
 }
 
 // Types `value` into a one-line field and leaves it (blur), which is how the editor takes an id.
@@ -81,13 +73,19 @@ function commitText(input: HTMLElement, value: string) {
   fireEvent.blur(input);
 }
 
-function renderArguments(pipelineState: Pipeline, target: ListTarget = { kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }) {
+function renderArguments(
+  pipelineState: Pipeline,
+  target: ListTarget = { kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+) {
   const onChange = vi.fn();
   render(<ArgumentRows pipelineState={pipelineState} rules={RULES} target={target} onChange={onChange} />);
   return { onChange };
 }
 
-function renderTags(pipelineState: Pipeline, target: ListTarget = { kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }) {
+function renderTags(
+  pipelineState: Pipeline,
+  target: ListTarget = { kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+) {
   const onChange = vi.fn();
   render(<RuleTagRows pipelineState={pipelineState} rules={RULES} target={target} onChange={onChange} />);
   return { onChange };
@@ -95,7 +93,14 @@ function renderTags(pipelineState: Pipeline, target: ListTarget = { kind: 'flow'
 
 function renderArtifacts(pipelineState: Pipeline) {
   const onChange = vi.fn();
-  render(<ArtifactRows pipelineState={pipelineState} rules={RULES} flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655" onChange={onChange} />);
+  render(
+    <ArtifactRows
+      pipelineState={pipelineState}
+      rules={RULES}
+      flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655"
+      onChange={onChange}
+    />,
+  );
   return { onChange };
 }
 
@@ -120,55 +125,72 @@ describe('F-11 AC-024 flow argument rows', () => {
   });
 
   it('F-11 AC-024 the required checkbox reflects the flag: the feature-id row is checked, an unrequired argument is not', () => {
-    renderArguments(withArguments({ id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: true, hint: '' }, { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' }));
-    expect(within(screen.getByRole('group', { name: 'Argument 1' })).getByRole('checkbox', { name: 'required' })).toHaveProperty(
-      'checked',
-      true,
+    renderArguments(
+      withArguments(
+        { id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: true, hint: '' },
+        { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' },
+      ),
     );
-    expect(within(screen.getByRole('group', { name: 'Argument 2' })).getByRole('checkbox', { name: 'required' })).toHaveProperty(
-      'checked',
-      false,
-    );
+    expect(
+      within(screen.getByRole('group', { name: 'Argument 1' })).getByRole('checkbox', { name: 'required' }),
+    ).toHaveProperty('checked', true);
+    expect(
+      within(screen.getByRole('group', { name: 'Argument 2' })).getByRole('checkbox', { name: 'required' }),
+    ).toHaveProperty('checked', false);
   });
 
   it('F-11 AC-024 ticking the required checkbox of a saved argument saves required true through the parser, keeping its id and hint', () => {
-    const { onChange } = renderArguments(withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The topic' }));
+    const { onChange } = renderArguments(
+      withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The topic' }),
+    );
     fireEvent.click(screen.getByRole('checkbox', { name: 'required' }));
 
-    expect(reported(onChange).flows[0]?.arguments).toEqual([{ index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: true, hint: 'The topic' }]);
+    expect(reported(onChange).flows[0]?.arguments).toEqual([
+      { index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: true, hint: 'The topic' },
+    ]);
   });
 
   it('F-11 AC-024 unticking the required checkbox of the feature-id argument saves required false, keeping its id and hint', () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('checkbox', { name: 'required' }));
 
-    expect(reported(onChange).flows[0]?.arguments).toEqual([{ index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: false, hint: 'The feature' }]);
+    expect(reported(onChange).flows[0]?.arguments).toEqual([
+      { index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: false, hint: 'The feature' },
+    ]);
   });
 
   it('F-11 AC-024 a new argument starts unrequired: its required checkbox is not ticked', () => {
     renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
 
-    expect(within(screen.getByRole('group', { name: 'New argument' })).getByRole('checkbox', { name: 'required' })).toHaveProperty(
-      'checked',
-      false,
-    );
+    expect(
+      within(screen.getByRole('group', { name: 'New argument' })).getByRole('checkbox', { name: 'required' }),
+    ).toHaveProperty('checked', false);
   });
 
   it('F-11 AC-024 a new line whose required box is ticked before its id is accepted is saved required', () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'New argument' })).getByRole('checkbox', { name: 'required' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'New argument' })).getByRole('checkbox', { name: 'required' }),
+    );
     expect(screen.getByLabelText('New argument name')).toHaveProperty('value', '');
     commitText(screen.getByLabelText('New argument name'), 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: true, hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: true,
+      hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    });
   });
 
   it('F-11 AC-024 the press on the required box of the new line keeps the focus in the line, so the line is not saved early', () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(screen.getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(screen.getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     const label = within(screen.getByRole('group', { name: 'New argument' })).getByText('required');
 
     expect(fireEvent.mouseDown(label)).toBe(false);
@@ -180,7 +202,9 @@ describe('F-11 AC-024 flow argument rows', () => {
     const { onChange } = renderArguments(basePipeline(), { kind: 'pipeline' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'required' }));
 
-    expect(reported(onChange).arguments).toEqual([{ index: 0, id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: true, hint: '' }]);
+    expect(reported(onChange).arguments).toEqual([
+      { index: 0, id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: true, hint: '' },
+    ]);
   });
 
   it('F-11 AC-024 + adds one line with a text box and a minus, and no Cancel or Save', () => {
@@ -224,10 +248,15 @@ describe('F-11 AC-024 flow argument rows', () => {
     input.focus();
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    });
   });
 
-  it('F-11 AC-024 Tab from the new line\'s id to its required box keeps the line open until the box is ticked', () => {
+  it("F-11 AC-024 Tab from the new line's id to its required box keeps the line open until the box is ticked", () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
     const input = screen.getByLabelText('New argument name');
@@ -239,13 +268,20 @@ describe('F-11 AC-024 flow argument rows', () => {
     expect(screen.getByLabelText('New argument name')).toHaveProperty('value', 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038');
     fireEvent.click(box);
     fireEvent.blur(box);
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: true, hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: true,
+      hint: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+    });
   });
 
   it('F-11 AC-024 a minus on the new line discards it without saving', () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(screen.getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(screen.getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel new argument' }));
 
     expect(screen.queryByRole('group', { name: 'New argument' })).toBeNull();
@@ -255,7 +291,9 @@ describe('F-11 AC-024 flow argument rows', () => {
   it('F-11 AC-024 the press on the minus of the new line keeps its focus, so a typed id is not saved before the click', () => {
     const { onChange } = renderArguments(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
-    fireEvent.change(screen.getByLabelText('New argument name'), { target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' } });
+    fireEvent.change(screen.getByLabelText('New argument name'), {
+      target: { value: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038' },
+    });
     const minus = screen.getByRole('button', { name: 'Cancel new argument' });
 
     expect(fireEvent.mouseDown(minus)).toBe(false);
@@ -268,7 +306,9 @@ describe('F-11 AC-024 flow argument rows', () => {
     const { onChange } = renderArguments(basePipeline());
     commitText(screen.getByLabelText('Argument 1 name'), 'Feature two');
 
-    expect(reported(onChange).flows[0]?.arguments).toEqual([{ index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: true, hint: 'Feature two' }]);
+    expect(reported(onChange).flows[0]?.arguments).toEqual([
+      { index: 0, id: '82f01964-ec89-5b1a-8ccc-5a29c72f2adf', required: true, hint: 'Feature two' },
+    ]);
   });
 
   it('F-11 AC-024 an unchanged saved name is not sent on blur', () => {
@@ -279,7 +319,10 @@ describe('F-11 AC-024 flow argument rows', () => {
   });
 
   it('F-11 AC-024 a name with no letter or digit typed into a saved row is not saved, and the saved name returns with no error shown', () => {
-    const pipelineState = withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' }, { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' });
+    const pipelineState = withArguments(
+      { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' },
+      { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
+    );
     const { onChange } = renderArguments(pipelineState);
     commitText(screen.getByLabelText('Argument 2 name'), '!!!');
 
@@ -290,27 +333,54 @@ describe('F-11 AC-024 flow argument rows', () => {
 
   it('F-11 AC-024 removes one row on its own and leaves the others', () => {
     const { onChange } = renderArguments(
-      withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' }, { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' }),
+      withArguments(
+        { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' },
+        { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
+      ),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Remove argument 1' }));
 
-    expect(reported(onChange).flows[0]?.arguments).toEqual([{ index: 0, id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' }]);
+    expect(reported(onChange).flows[0]?.arguments).toEqual([
+      { index: 0, id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
+    ]);
   });
 
   it('F-11 AC-024 after a removal the field of each row shows the name that row now has', () => {
-    const pipelineState = withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' }, { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' });
+    const pipelineState = withArguments(
+      { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' },
+      { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
+    );
     const onChange = vi.fn();
-    const view = render(<ArgumentRows pipelineState={pipelineState} rules={RULES} target={{ kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }} onChange={onChange} />);
+    const view = render(
+      <ArgumentRows
+        pipelineState={pipelineState}
+        rules={RULES}
+        target={{ kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }}
+        onChange={onChange}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Remove argument 1' }));
     // The panel draws the pipeline it was handed back, so the list is drawn again from the reported state.
-    view.rerender(<ArgumentRows pipelineState={reported(onChange)} rules={RULES} target={{ kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }} onChange={onChange} />);
+    view.rerender(
+      <ArgumentRows
+        pipelineState={reported(onChange)}
+        rules={RULES}
+        target={{ kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }}
+        onChange={onChange}
+      />,
+    );
 
     expect(screen.getByLabelText('Argument 1 name')).toHaveProperty('value', 'Beta');
     expect(screen.queryByLabelText('Argument 2 name')).toBeNull();
   });
 
   it('F-11 AC-024 a refused edit does not take the focus from the field the user moved to', () => {
-    renderArguments(withArguments({ id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' }, { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' }));
+    renderArguments(
+      withArguments(
+        { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' },
+        { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
+      ),
+    );
     const first = screen.getByLabelText('Argument 1 name');
     const second = screen.getByLabelText('Argument 2 name');
     first.focus();
@@ -333,7 +403,12 @@ describe('F-16 AC-026 a refused new argument line', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
     commitText(screen.getByLabelText('New argument name'), 'F-XX');
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: 'F-XX' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: 'F-XX',
+    });
     expect(screen.queryByRole('group', { name: 'New argument' })).toBeNull();
   });
 
@@ -342,7 +417,12 @@ describe('F-16 AC-026 a refused new argument line', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
     commitText(screen.getByLabelText('New argument name'), '  Route   type! ');
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: '  Route   type! ' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: '  Route   type! ',
+    });
   });
 
   it('F-16 AC-026 a name with a digit at its start is saved: it has a letter or digit', () => {
@@ -350,7 +430,12 @@ describe('F-16 AC-026 a refused new argument line', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
     commitText(screen.getByLabelText('New argument name'), '2nd topic');
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: '2nd topic' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: '2nd topic',
+    });
   });
 
   it('F-16 AC-026 a name with no letter or digit stays on the line with the reason, and nothing is saved', () => {
@@ -369,7 +454,12 @@ describe('F-16 AC-026 a refused new argument line', () => {
     commitText(screen.getByLabelText('New argument name'), '!!!');
     commitText(screen.getByLabelText('New argument name'), 'Topic');
 
-    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: 'Topic' });
+    expect(reported(onChange).flows[0]?.arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: 'Topic',
+    });
     expect(screen.queryByRole('group', { name: 'New argument' })).toBeNull();
   });
 
@@ -408,7 +498,12 @@ describe('F-11 AC-043 pipeline argument rows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add argument' }));
     commitText(screen.getByLabelText('New argument name'), '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06');
 
-    expect(reported(onChange).arguments[1]).toEqual({ index: 1, id: expect.stringMatching(GUID), required: false, hint: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06' });
+    expect(reported(onChange).arguments[1]).toEqual({
+      index: 1,
+      id: expect.stringMatching(GUID),
+      required: false,
+      hint: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06',
+    });
   });
 
   it('F-11 AC-043 a pipeline argument name that another pipeline argument has is saved: names may repeat, the ids stay', () => {
@@ -424,7 +519,12 @@ describe('F-11 AC-043 pipeline argument rows', () => {
 
     expect(reported(onChange).arguments).toEqual([
       { index: 0, id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' },
-      { index: 1, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06' },
+      {
+        index: 1,
+        id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038',
+        required: false,
+        hint: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06',
+      },
     ]);
   });
 
@@ -439,13 +539,18 @@ describe('F-11 AC-043 pipeline argument rows', () => {
     const { onChange } = renderArguments(pipelineState, { kind: 'pipeline' });
     fireEvent.click(screen.getByRole('button', { name: 'Remove argument 2' }));
 
-    expect(reported(onChange).arguments).toEqual([{ index: 0, id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' }]);
+    expect(reported(onChange).arguments).toEqual([
+      { index: 0, id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' },
+    ]);
   });
 });
 
 // The texts and values of a dropdown's options (F-16 AC-030): the value is the rule id, the text is its title.
 function optionsOf(select: HTMLElement): { text: string; value: string }[] {
-  return Array.from((select as HTMLSelectElement).options).map((option) => ({ text: option.text, value: option.value }));
+  return Array.from((select as HTMLSelectElement).options).map((option) => ({
+    text: option.text,
+    value: option.value,
+  }));
 }
 
 describe('F-16 AC-030 rule dropdown options', () => {
@@ -477,7 +582,10 @@ describe('F-16 AC-030 rule dropdown options', () => {
         onChange={onChange}
       />,
     );
-    expect(optionsOf(screen.getByLabelText('Rule tag 1 rule')).map((option) => option.text)).toEqual(['General', 'Rule 2']);
+    expect(optionsOf(screen.getByLabelText('Rule tag 1 rule')).map((option) => option.text)).toEqual([
+      'General',
+      'Rule 2',
+    ]);
     expect(screen.queryByText('2146d294-d7bb-5ff8-af8d-1981e7f569d7')).toBeNull();
   });
 
@@ -497,14 +605,19 @@ describe('F-11 AC-026 rule tag rows', () => {
   it('F-11 AC-026 shows a dropdown that offers only the rules of the Technical details step', () => {
     renderTags(basePipeline());
     const select = screen.getByLabelText('Rule tag 1 rule') as HTMLSelectElement;
-    expect(Array.from(select.options).map((option) => option.value)).toEqual(['1b206118-4f23-5ed9-8340-8256dd24178c', '2146d294-d7bb-5ff8-af8d-1981e7f569d7']);
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      '1b206118-4f23-5ed9-8340-8256dd24178c',
+      '2146d294-d7bb-5ff8-af8d-1981e7f569d7',
+    ]);
     expect(select.value).toBe('1b206118-4f23-5ed9-8340-8256dd24178c');
   });
 
   it('F-11 AC-026 + in the title row adds a row, and choosing a rule stores it', () => {
     const { onChange } = renderTags(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add rule tag' }));
-    fireEvent.change(screen.getByLabelText('New rule tag rule'), { target: { value: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' } });
+    fireEvent.change(screen.getByLabelText('New rule tag rule'), {
+      target: { value: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' },
+    });
 
     expect(reported(onChange).flows[0]?.ruleTags).toEqual([
       { index: 0, ruleId: '1b206118-4f23-5ed9-8340-8256dd24178c' },
@@ -516,9 +629,16 @@ describe('F-11 AC-026 rule tag rows', () => {
     const pipelineState = basePipeline();
     const { onChange } = renderTags(pipelineState);
     fireEvent.click(screen.getByRole('button', { name: 'Add rule tag' }));
-    fireEvent.change(screen.getByLabelText('New rule tag rule'), { target: { value: '1b206118-4f23-5ed9-8340-8256dd24178c' } });
+    fireEvent.change(screen.getByLabelText('New rule tag rule'), {
+      target: { value: '1b206118-4f23-5ed9-8340-8256dd24178c' },
+    });
 
-    const result = addFlowRuleTag(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', '1b206118-4f23-5ed9-8340-8256dd24178c');
+    const result = addFlowRuleTag(
+      pipelineState,
+      RULES,
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '1b206118-4f23-5ed9-8340-8256dd24178c',
+    );
     if (result.ok) throw new Error('the parser accepted a repeated rule tag');
     expect(onChange).not.toHaveBeenCalled();
     expect(within(screen.getByRole('group', { name: 'New rule tag' })).getByText(result.reason)).toBeTruthy();
@@ -526,9 +646,13 @@ describe('F-11 AC-026 rule tag rows', () => {
 
   it('F-11 AC-026 changing a saved tag adds the new rule and then removes the old one', () => {
     const { onChange } = renderTags(basePipeline());
-    fireEvent.change(screen.getByLabelText('Rule tag 1 rule'), { target: { value: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' } });
+    fireEvent.change(screen.getByLabelText('Rule tag 1 rule'), {
+      target: { value: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' },
+    });
 
-    expect(reported(onChange).flows[0]?.ruleTags).toEqual([{ index: 0, ruleId: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' }]);
+    expect(reported(onChange).flows[0]?.ruleTags).toEqual([
+      { index: 0, ruleId: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' },
+    ]);
   });
 
   it('F-11 AC-026 removes one tag row on its own, with its minus', () => {
@@ -542,7 +666,9 @@ describe('F-11 AC-026 rule tag rows', () => {
     const { onChange } = renderTags(pipelineState);
     fireEvent.click(screen.getByRole('button', { name: 'Remove rule tag 1' }));
 
-    expect(reported(onChange).flows[0]?.ruleTags).toEqual([{ index: 0, ruleId: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' }]);
+    expect(reported(onChange).flows[0]?.ruleTags).toEqual([
+      { index: 0, ruleId: '2146d294-d7bb-5ff8-af8d-1981e7f569d7' },
+    ]);
   });
 
   it('F-11 AC-026 a new row cancelled with its minus is not stored', () => {
@@ -561,7 +687,9 @@ describe('F-11 AC-026 rule tag rows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove rule tag 1' }));
 
     expect(reported(onChange).ruleTags).toEqual([]);
-    expect(reported(onChange).flows[0]?.ruleTags).toEqual([{ index: 0, ruleId: '1b206118-4f23-5ed9-8340-8256dd24178c' }]);
+    expect(reported(onChange).flows[0]?.ruleTags).toEqual([
+      { index: 0, ruleId: '1b206118-4f23-5ed9-8340-8256dd24178c' },
+    ]);
   });
 });
 
@@ -661,7 +789,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     fireEvent.change(addGroup().getByLabelText('Template'), { target: { value: 'kept text' } });
     fireEvent.blur(addGroup().getByLabelText('Template'));
 
-    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { label: 'plan.md', template: 'kept text' });
+    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      label: 'plan.md',
+      template: 'kept text',
+    });
     if (result.ok) throw new Error('the parser accepted a repeated label');
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('group', { name: 'New artifact' })).toBeNull();
@@ -676,7 +807,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     fireEvent.change(addGroup().getByLabelText('Template'), { target: { value: longTemplate } });
     fireEvent.blur(addGroup().getByLabelText('Template'));
 
-    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { label: 'notes.md', template: longTemplate });
+    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      label: 'notes.md',
+      template: longTemplate,
+    });
     if (result.ok) throw new Error('the parser accepted a template of 5001 characters');
     expect(onChange).not.toHaveBeenCalled();
     expect(addGroup().getByText(result.reason)).toBeTruthy();
@@ -711,7 +845,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     fireEvent.change(labelField(1), { target: { value: 'design.md' } });
     fireEvent.blur(labelField(1));
 
-    expect(reported(onChange).flows[0]?.artifacts[0]).toEqual({ label: 'design.md', template: 'Task list, in order\nSecond line' });
+    expect(reported(onChange).flows[0]?.artifacts[0]).toEqual({
+      label: 'design.md',
+      template: 'Task list, in order\nSecond line',
+    });
   });
 
   it('F-11 AC-025 Enter in the label field sends a changed label to the parser', () => {
@@ -754,7 +891,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     fireEvent.change(labelField(1), { target: { value: '' } });
     fireEvent.blur(labelField(1));
 
-    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (result.ok) throw new Error('the parser accepted a blank label');
     expect(onChange).not.toHaveBeenCalled();
     expect(artifactGroup(1).getByText(result.reason)).toBeTruthy();
@@ -769,7 +909,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     fireEvent.change(templateField(1), { target: { value: longTemplate } });
     fireEvent.blur(templateField(1));
 
-    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'template', value: longTemplate });
+    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'template',
+      value: longTemplate,
+    });
     if (result.ok) throw new Error('the parser accepted a template of 5001 characters');
     expect(onChange).not.toHaveBeenCalled();
     expect(artifactGroup(1).getByText(result.reason)).toBeTruthy();
@@ -779,7 +922,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
 
   it('F-11 AC-025 a refusal clears when the field is later accepted', () => {
     const { onChange } = renderArtifacts(basePipeline());
-    const refusal = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const refusal = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (refusal.ok) throw new Error('the parser accepted a blank label');
     fireEvent.change(labelField(1), { target: { value: '' } });
     fireEvent.blur(labelField(1));
@@ -792,7 +938,7 @@ describe('F-11 AC-025 outcome artifacts', () => {
     expect(artifactGroup(1).queryByText(refusal.reason)).toBeNull();
   });
 
-  it('F-11 AC-025 removing the first of two artifacts shows the second artifact\'s own label', () => {
+  it("F-11 AC-025 removing the first of two artifacts shows the second artifact's own label", () => {
     const pipelineState = pipelineOf({
       ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
       artifacts: [
@@ -801,17 +947,31 @@ describe('F-11 AC-025 outcome artifacts', () => {
       ],
     });
     const onChange = vi.fn();
-    const view = render(<ArtifactRows pipelineState={pipelineState} rules={RULES} flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655" onChange={onChange} />);
+    const view = render(
+      <ArtifactRows
+        pipelineState={pipelineState}
+        rules={RULES}
+        flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655"
+        onChange={onChange}
+      />,
+    );
     fireEvent.click(artifactGroup(1).getByRole('button', { name: 'Remove artifact 1' }));
     // The panel draws the pipeline it was handed back, so the list is drawn again from the reported state.
-    view.rerender(<ArtifactRows pipelineState={reported(onChange)} rules={RULES} flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655" onChange={onChange} />);
+    view.rerender(
+      <ArtifactRows
+        pipelineState={reported(onChange)}
+        rules={RULES}
+        flowId="ea3211a4-b64b-5204-9451-6fe12fd7c655"
+        onChange={onChange}
+      />,
+    );
 
     expect(labelField(1).value).toBe('notes.md');
     expect(templateField(1).value).toBe('Notes headings');
     expect(screen.queryByDisplayValue('plan.md')).toBeNull();
   });
 
-  it('F-11 AC-025 a refused label edit keeps the focus on the refused row\'s template and does not redraw the other rows', () => {
+  it("F-11 AC-025 a refused label edit keeps the focus on the refused row's template and does not redraw the other rows", () => {
     const pipelineState = pipelineOf({
       ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
       artifacts: [
@@ -825,7 +985,10 @@ describe('F-11 AC-025 outcome artifacts', () => {
     const firstTemplate = templateField(1);
     const otherLabel = labelField(3);
     const otherTemplate = templateField(3);
-    const refusal = editFlowArtifact(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 1, { field: 'label', value: '' });
+    const refusal = editFlowArtifact(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 1, {
+      field: 'label',
+      value: '',
+    });
     if (refusal.ok) throw new Error('the parser accepted a blank label');
 
     // The user types a blank label of row 2 and presses Tab into the template of row 2: the label is checked on the blur.
@@ -862,7 +1025,15 @@ describe('F-11 AC-025 outcome artifacts', () => {
   it('F-11 AC-025 a removal the parser refuses keeps the artifact and shows the reason beneath its row', () => {
     const pipelineState = pipelineOf({
       ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan'),
-      blocks: [{ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' }],
+      blocks: [
+        {
+          index: 0,
+          id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
+      ],
     });
     const { onChange } = renderArtifacts(pipelineState);
     fireEvent.click(artifactGroup(1).getByRole('button', { name: 'Remove artifact 1' }));
@@ -881,14 +1052,28 @@ describe('F-11 AC-025 outcome artifacts', () => {
         { label: 'plan.md', template: '' },
         { label: 'notes.md', template: '' },
       ],
-      blocks: [{ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'notes.md' }],
+      blocks: [
+        {
+          index: 0,
+          id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'notes.md',
+        },
+      ],
     });
     const { onChange } = renderArtifacts(pipelineState);
     fireEvent.click(artifactGroup(2).getByRole('button', { name: 'Remove artifact 2' }));
 
     expect(reported(onChange).flows[0]?.artifacts).toEqual([{ label: 'plan.md', template: '' }]);
     expect(reported(onChange).flows[0]?.blocks).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'plan.md',
+      },
     ]);
   });
 });
@@ -958,7 +1143,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
   }
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) shows the empty-id error on the key press that empties a saved argument id, and hides it once text is typed', () => {
-    const pipelineState = withArguments({ id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' }, { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' });
+    const pipelineState = withArguments(
+      { id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' },
+      { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' },
+    );
     renderArguments(pipelineState);
     const input = screen.getByLabelText('Argument 1 name');
     const reason = 'Needs a letter or digit.';
@@ -991,7 +1179,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) shows the empty-label error on the key press that empties a saved label, and hides it once text is typed', () => {
     renderArtifacts(basePipeline());
-    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (result.ok) throw new Error('the parser accepted a blank label');
 
     fireEvent.change(labelField(1), { target: { value: '' } });
@@ -1006,7 +1197,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
   it('F-11 (no criterion: Verify device fix 2026-11-24) shows the empty-label error on the key press in a new artifact group, and hides it once text is typed', () => {
     renderArtifacts(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add artifact' }));
-    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { label: '', template: '' });
+    const result = addFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      label: '',
+      template: '',
+    });
     if (result.ok) throw new Error('the parser accepted a blank label');
 
     fireEvent.change(addGroup().getByLabelText('Label'), { target: { value: '  ' } });
@@ -1023,7 +1217,7 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
   }
 
   // Leaves argument 1's id empty and blurred, so its error shows and its text stays blank.
-  function blankArgumentOne(pipelineState: Pipeline) {
+  function blankArgumentOne() {
     const reason = 'Needs a letter or digit.';
     const input = screen.getByLabelText('Argument 1 name');
     fireEvent.change(input, { target: { value: '' } });
@@ -1034,29 +1228,42 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
   }
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) a saved row with a blank hint is saved by its required box, since the parser accepts a blank hint', () => {
-    const pipelineState = withArguments({ id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' }, { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' });
+    const pipelineState = withArguments(
+      { id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' },
+      { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' },
+    );
     const { onChange } = renderArguments(pipelineState);
 
-    fireEvent.click(within(screen.getByRole('group', { name: 'Argument 1' })).getByRole('checkbox', { name: 'required' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Argument 1' })).getByRole('checkbox', { name: 'required' }),
+    );
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Needs a letter or digit.')).toBeNull();
   });
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) a blank saved hint keeps its empty field when another row is saved', () => {
-    const pipelineState = withArguments({ id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' }, { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' });
+    const pipelineState = withArguments(
+      { id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' },
+      { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' },
+    );
     const { onChange } = renderArguments(pipelineState);
 
-    fireEvent.click(within(screen.getByRole('group', { name: 'Argument 2' })).getByRole('checkbox', { name: 'required' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Argument 2' })).getByRole('checkbox', { name: 'required' }),
+    );
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText('Argument 1 name')).toHaveProperty('value', '');
   });
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) a blank id above a removed row keeps its text and its error', () => {
-    const pipelineState = withArguments({ id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' }, { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' });
+    const pipelineState = withArguments(
+      { id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: false, hint: '' },
+      { id: 'b133cba5-2ea9-5699-951a-69747b399921', required: false, hint: '' },
+    );
     renderArguments(pipelineState);
-    const reason = blankArgumentOne(pipelineState);
+    const reason = blankArgumentOne();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove argument 2' }));
 
@@ -1064,9 +1271,12 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
     expect(screen.getByLabelText('Argument 1 name')).toHaveProperty('value', '');
   });
 
-  it('F-11 (no criterion: Verify device fix 2026-11-24) a blank saved label is drawn again from the saved label when its row\'s template is saved', () => {
+  it("F-11 (no criterion: Verify device fix 2026-11-24) a blank saved label is drawn again from the saved label when its row's template is saved", () => {
     const { onChange } = renderArtifacts(basePipeline());
-    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (result.ok) throw new Error('the parser accepted a blank label');
     fireEvent.change(labelField(1), { target: { value: '' } });
     fireEvent.keyUp(labelField(1), { key: 'Backspace' });
@@ -1090,7 +1300,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
       ],
     });
     renderArtifacts(pipelineState);
-    const result = editFlowArtifact(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const result = editFlowArtifact(pipelineState, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (result.ok) throw new Error('the parser accepted a blank label');
     fireEvent.change(labelField(1), { target: { value: '' } });
     fireEvent.keyUp(labelField(1), { key: 'Backspace' });
@@ -1107,7 +1320,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) required argument id
 
 describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its field box', () => {
   it('F-11 (no criterion: Verify device fix 2026-11-24) draws a refused argument id inside its argument row, 4 px under the line', () => {
-    const pipelineState = withArguments({ id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' }, { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' });
+    const pipelineState = withArguments(
+      { id: '96d4bd40-f9ee-577c-9d6a-23f3bfc6db06', required: false, hint: '' },
+      { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: '' },
+    );
     renderArguments(pipelineState);
     const input = screen.getByLabelText('Argument 1 name');
     const reason = 'Needs a letter or digit.';
@@ -1125,7 +1341,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     renderArtifacts(basePipeline());
     const group = screen.getByRole('group', { name: 'Artifact 1' });
     const label = within(group).getByLabelText('Label') as HTMLInputElement;
-    const reason = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'label', value: '' });
+    const reason = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'label',
+      value: '',
+    });
     if (reason.ok) throw new Error('the parser accepted a blank label');
 
     fireEvent.change(label, { target: { value: '' } });
@@ -1141,7 +1360,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     const group = within(screen.getByRole('group', { name: 'Artifact 1' }));
     const template = group.getByLabelText('Template') as HTMLTextAreaElement;
     const longTemplate = 'x'.repeat(5001);
-    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, { field: 'template', value: longTemplate });
+    const result = editFlowArtifact(basePipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 0, {
+      field: 'template',
+      value: longTemplate,
+    });
     if (result.ok) throw new Error('the parser accepted a template of 5001 characters');
 
     fireEvent.change(template, { target: { value: longTemplate } });

@@ -27,7 +27,8 @@ function settingsWith(apiKey: string | undefined): Settings {
 // answers with a fixed reply, or throws an error that carries the sentinel when asked to.
 function fakeFactory(answer: { throwsSentinel?: boolean } = {}) {
   const keys: string[] = [];
-  const calls: { body: Anthropic.MessageCreateParamsNonStreaming; options: Anthropic.RequestOptions | undefined }[] = [];
+  const calls: { body: Anthropic.MessageCreateParamsNonStreaming; options: Anthropic.RequestOptions | undefined }[] =
+    [];
   const factory = (apiKey: string): MessagesClient => {
     keys.push(apiKey);
     return {

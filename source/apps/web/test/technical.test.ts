@@ -163,9 +163,7 @@ describe('F-10 AC-017 id longer than 60 characters', () => {
   });
 
   it('F-10 AC-017 shows the length message for a 61-character id', () => {
-    expect(ruleIdProblemMessage(ruleIdProblem('a'.repeat(61)))).toBe(
-      'The id is longer than 60 characters.',
-    );
+    expect(ruleIdProblemMessage(ruleIdProblem('a'.repeat(61)))).toBe('The id is longer than 60 characters.');
   });
 
   it('F-10 AC-017 has no message for a valid id', () => {
@@ -181,13 +179,34 @@ describe('F-10 AC-017 id longer than 60 characters', () => {
 describe('F-10 AC-019 duplicate ids among valid ids', () => {
   const cases: ReadonlyArray<readonly [ReadonlyArray<string>, ReadonlyArray<number | undefined>]> = [
     [[], []],
-    [['Code Style', 'Rule'], [undefined, undefined]],
-    [['Code Style', 'code style'], [2, 1]],
-    [['Code Style', 'Code-Style'], [2, 1]],
-    [['2 tests', 'Code Style', 'code style'], [undefined, 3, 2]],
-    [['Code Style', 'code style', 'CODE STYLE'], [2, 1, 1]],
-    [['!!!', '!!!'], [undefined, undefined]],
-    [['!!!', '!!!', 'Testing'], [undefined, undefined, undefined]],
+    [
+      ['Code Style', 'Rule'],
+      [undefined, undefined],
+    ],
+    [
+      ['Code Style', 'code style'],
+      [2, 1],
+    ],
+    [
+      ['Code Style', 'Code-Style'],
+      [2, 1],
+    ],
+    [
+      ['2 tests', 'Code Style', 'code style'],
+      [undefined, 3, 2],
+    ],
+    [
+      ['Code Style', 'code style', 'CODE STYLE'],
+      [2, 1, 1],
+    ],
+    [
+      ['!!!', '!!!'],
+      [undefined, undefined],
+    ],
+    [
+      ['!!!', '!!!', 'Testing'],
+      [undefined, undefined, undefined],
+    ],
   ];
   it.each(cases)('F-10 AC-019 gives %j the numbers %j', (names, numbers) => {
     expect(duplicateRuleNumbers(names)).toEqual(numbers);

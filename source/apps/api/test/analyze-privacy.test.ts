@@ -89,14 +89,15 @@ describe('F-06 the analysis keeps no brief content in logs', () => {
     for (const line of lines) expect(line).not.toContain(SENTINEL);
   });
 
-  it.each(failurePaths)('F-06 AC-025 the sentinel idea appears in no log line on the failure path: $label', async ({
-    model,
-  }) => {
-    const { lines } = await analyzeLogged(configFixture(SENTINEL), model);
+  it.each(failurePaths)(
+    'F-06 AC-025 the sentinel idea appears in no log line on the failure path: $label',
+    async ({ model }) => {
+      const { lines } = await analyzeLogged(configFixture(SENTINEL), model);
 
-    expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(line).not.toContain(SENTINEL);
-  });
+      expect(lines.length).toBeGreaterThan(0);
+      for (const line of lines) expect(line).not.toContain(SENTINEL);
+    },
+  );
 
   it('F-06 AC-025 the log lines carry the event and the status only', async () => {
     const { lines } = await analyzeLogged(configFixture(SENTINEL), fakeModel({ text: '[]' }));
@@ -299,18 +300,18 @@ describe('F-14 the route keeps no brief content in logs', () => {
     for (const line of run.lines) expect(line).not.toContain(SENTINEL);
   });
 
-  it.each(routeCases)('F-14 AC-026 each log line of a request carries the event, route and status only, on $label', async ({
-    request,
-    lines,
-  }) => {
-    const run = await runRoute(request);
+  it.each(routeCases)(
+    'F-14 AC-026 each log line of a request carries the event, route and status only, on $label',
+    async ({ request, lines }) => {
+      const run = await runRoute(request);
 
-    expect(run.lines).toEqual(lines);
-    for (const line of run.lines) {
-      expect(line).toMatch(LOG_LINE);
-      expect(fieldNames(line)).toEqual(['route', 'event', 'status']);
-    }
-  });
+      expect(run.lines).toEqual(lines);
+      for (const line of run.lines) {
+        expect(line).toMatch(LOG_LINE);
+        expect(fieldNames(line)).toEqual(['route', 'event', 'status']);
+      }
+    },
+  );
 });
 
 describe('F-14 the route answers each request from its own brief only', () => {

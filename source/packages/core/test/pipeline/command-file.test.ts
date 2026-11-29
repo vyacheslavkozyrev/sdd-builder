@@ -126,9 +126,9 @@ describe('F-16 AC-014 a flow name with no letter or digit is a blocker', () => {
   });
 
   it('F-16 AC-014 has no finding for a name with a letter or digit', () => {
-    expect(blockersOf(analyzeStructure(withFlow((flow) => ({ ...flow, name: 'Café 2' }))), 'command-file-name')).toEqual(
-      [],
-    );
+    expect(
+      blockersOf(analyzeStructure(withFlow((flow) => ({ ...flow, name: 'Café 2' }))), 'command-file-name'),
+    ).toEqual([]);
   });
 });
 
@@ -191,10 +191,7 @@ describe('F-16 AC-016 the file list and the process command list name each comma
     for (const path of commandPaths(config)) {
       expect(listed).toContain(`\`${path}\``);
     }
-    expect(commandPaths(config)).toEqual([
-      '.claude/commands/review-code.md',
-      '.claude/commands/specify.md',
-    ]);
+    expect(commandPaths(config)).toEqual(['.claude/commands/review-code.md', '.claude/commands/specify.md']);
   });
 });
 
@@ -202,7 +199,12 @@ describe('F-16 AC-016 the file list and the process command list name each comma
 function withRuleTitles(...titles: string[]): ProjectConfig {
   const rules = titles.map((title, index) => ({
     index,
-    id: ['8f99cc27-78ab-5895-8637-5c13d7429593', 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', 'fdac7165-b540-5201-bca7-029a056ea40e'][index] ?? '',
+    id:
+      [
+        '8f99cc27-78ab-5895-8637-5c13d7429593',
+        'e345b9a9-48a4-5f13-a7a8-34a0f6722b08',
+        'fdac7165-b540-5201-bca7-029a056ea40e',
+      ][index] ?? '',
     title,
     text: 'The text of the rule.',
   }));
@@ -261,7 +263,9 @@ describe('F-16 AC-029 two rule blocks with the same file name are a blocker', ()
   });
 
   it('F-16 AC-029 gives the clash for each later rule with the same file name', () => {
-    const paths = analyzeStructure(withRuleTitles('Style', 'style', 'STYLE')).filter((f) => f.rule === 'rule-file-clash').map((f) => f.path);
+    const paths = analyzeStructure(withRuleTitles('Style', 'style', 'STYLE'))
+      .filter((f) => f.rule === 'rule-file-clash')
+      .map((f) => f.path);
     expect(paths).toEqual(['rules.1.title', 'rules.2.title']);
   });
 });

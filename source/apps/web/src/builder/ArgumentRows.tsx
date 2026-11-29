@@ -35,7 +35,12 @@ function argumentsOf(pipelineState: Pipeline, target: ListTarget): readonly Argu
   }
 }
 
-function addArgumentTo(pipelineState: Pipeline, rules: readonly Rule[], target: ListTarget, row: ArgumentRow): RowResult {
+function addArgumentTo(
+  pipelineState: Pipeline,
+  rules: readonly Rule[],
+  target: ListTarget,
+  row: ArgumentRow,
+): RowResult {
   switch (target.kind) {
     case 'pipeline':
       return addPipelineArgument(pipelineState, rules, row);
@@ -105,7 +110,8 @@ function holderExists(pipelineState: Pipeline, target: ListTarget): boolean {
     case 'agent':
       return pipelineState.flows.some(
         (flow) =>
-          flow.id === target.flowId && flow.blocks.some((block) => block.id === target.blockId && block.kind === 'agent'),
+          flow.id === target.flowId &&
+          flow.blocks.some((block) => block.id === target.blockId && block.kind === 'agent'),
       );
   }
 }
@@ -196,13 +202,21 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
   // pipeline is the step's current one: when the holder was deleted, the line or name goes with it and nothing is written.
   useEffect(
     () => () => {
-      const { pipelineState: rendered, rules: ruleList, target: holder, onChange: change, adding: line, current: step } =
-        latest.current;
+      const {
+        pipelineState: rendered,
+        rules: ruleList,
+        target: holder,
+        onChange: change,
+        adding: line,
+        current: step,
+      } = latest.current;
       const state = step?.current ?? rendered;
       if (!holderExists(state, holder)) return;
-      const savedName = edited.current === undefined ? undefined : withEditedName(state, ruleList, holder, edited.current);
+      const savedName =
+        edited.current === undefined ? undefined : withEditedName(state, ruleList, holder, edited.current);
       const base = savedName ?? state;
-      const next = line === undefined ? savedName : (withNewLine(base, ruleList, holder, line.text, line.required) ?? savedName);
+      const next =
+        line === undefined ? savedName : (withNewLine(base, ruleList, holder, line.text, line.required) ?? savedName);
       if (next !== undefined) change(next);
     },
     [],
@@ -237,7 +251,8 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
   // no error. An empty name keeps its text beneath the reason. A refused flag keeps the row and shows its reason.
   // Only the refused row is drawn again, so the field the user moved to keeps its focus.
   function saveRow(position: number, row: ArgumentRow, byText: boolean) {
-    const result = (byText ? nameRefusal(row.hint) : undefined) ?? editArgumentAt(pipelineState, rules, target, position, row);
+    const result =
+      (byText ? nameRefusal(row.hint) : undefined) ?? editArgumentAt(pipelineState, rules, target, position, row);
     if (result.ok) {
       onChange(result.pipeline);
       setRefused((current) => settledRefusal(current, position));
@@ -343,7 +358,11 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
                     sx={styles.requiredCheckbox}
                   />
                 }
-                label={<Box component="span" sx={styles.requiredText}>required</Box>}
+                label={
+                  <Box component="span" sx={styles.requiredText}>
+                    required
+                  </Box>
+                }
               />
               <Button
                 variant="outlined"
@@ -410,7 +429,11 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
                   sx={styles.requiredCheckbox}
                 />
               }
-              label={<Box component="span" sx={styles.requiredText}>required</Box>}
+              label={
+                <Box component="span" sx={styles.requiredText}>
+                  required
+                </Box>
+              }
             />
             <Button
               variant="outlined"

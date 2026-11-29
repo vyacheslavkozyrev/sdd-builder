@@ -13,10 +13,7 @@ export type Tab = { readonly kind: 'pipeline' } | { readonly kind: 'flow'; reado
 
 // The tab row in order: Pipeline first, then one tab per flow in pipeline order (AC-001).
 export function tabOrder(pipelineState: Pipeline): readonly Tab[] {
-  return [
-    { kind: 'pipeline' },
-    ...pipelineState.flows.map((flow): Tab => ({ kind: 'flow', id: flow.id })),
-  ];
+  return [{ kind: 'pipeline' }, ...pipelineState.flows.map((flow): Tab => ({ kind: 'flow', id: flow.id }))];
 }
 
 // A new id: a lower-case GUID (F-16 AC-027). `crypto.randomUUID()` is used when the browser has it; otherwise a version 4

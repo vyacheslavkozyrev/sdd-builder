@@ -6,7 +6,8 @@ import { defaultPipelineValue } from './wizardValues.js';
 
 // The path of every `index` key in a JSON value, at any level; an empty list when there is none.
 function indexKeysIn(value: unknown, path = '$'): string[] {
-  if (Array.isArray(value)) return value.flatMap((item: unknown, position) => indexKeysIn(item, `${path}[${position}]`));
+  if (Array.isArray(value))
+    return value.flatMap((item: unknown, position) => indexKeysIn(item, `${path}[${position}]`));
   if (typeof value !== 'object' || value === null) return [];
   return Object.entries(value).flatMap(([key, item]) => [
     ...(key === 'index' ? [`${path}.index`] : []),
@@ -130,7 +131,13 @@ describe('F-16 AC-011 analyze request body has no index key', () => {
       name: 'Shop',
       idea: 'A shop for books.\n\nSecond line.',
       architecture: 'Layers: web, api, core.',
-      stack: { language: 'TypeScript', framework: 'React', platform: 'Web', buildTool: 'Vite', testFramework: 'Vitest' },
+      stack: {
+        language: 'TypeScript',
+        framework: 'React',
+        platform: 'Web',
+        buildTool: 'Vite',
+        testFramework: 'Vitest',
+      },
       rules: [
         { id: '513d26bf-922f-546e-9d7f-5db6d267092c', title: 'Code Style', text: 'Use two spaces.' },
         { id: '3a22e42a-b139-5990-b883-10aa38b155e1', title: 'Error handling!', text: 'Throw for bugs.' },

@@ -32,7 +32,9 @@ function renderNotice(ticked: boolean, handlers: Handlers = {}) {
 }
 
 function checkbox(): HTMLInputElement {
-  return screen.getByRole('checkbox', { name: 'I have read the notice. Send the brief for review.' }) as HTMLInputElement;
+  return screen.getByRole('checkbox', {
+    name: 'I have read the notice. Send the brief for review.',
+  }) as HTMLInputElement;
 }
 
 function analyzeButton(): HTMLButtonElement {
@@ -103,9 +105,7 @@ describe('F-13 AC-003 an unticked box sends nothing', () => {
 describe('F-13 AC-004 the notice states the provider and that nothing is stored', () => {
   it('says the brief and the pipeline go to the model provider, and that the server does not store or log the brief', () => {
     renderNotice(false);
-    expect(
-      screen.getByText('Analyze sends the brief and the pipeline to the model provider for review.'),
-    ).toBeTruthy();
+    expect(screen.getByText('Analyze sends the brief and the pipeline to the model provider for review.')).toBeTruthy();
     expect(screen.getByText('The server does not store or log the brief.')).toBeTruthy();
   });
 });

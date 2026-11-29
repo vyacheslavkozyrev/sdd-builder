@@ -165,7 +165,9 @@ export function RuleTagRows({ target, pipelineState, rules, onChange }: TargetLi
                 −
               </Button>
             </Box>
-            {shownRefusal ? <Refusal id={`${idBase}-rule-tag-${position + 1}-refusal`} reason={refusal.reason} /> : null}
+            {shownRefusal ? (
+              <Refusal id={`${idBase}-rule-tag-${position + 1}-refusal`} reason={refusal.reason} />
+            ) : null}
           </Box>
         );
       })}
@@ -201,7 +203,9 @@ export function RuleTagRows({ target, pipelineState, rules, onChange }: TargetLi
               −
             </Button>
           </Box>
-          {refusal !== undefined && refusal.row === 'new' ? <Refusal id={`${idBase}-rule-tag-new-refusal`} reason={refusal.reason} /> : null}
+          {refusal !== undefined && refusal.row === 'new' ? (
+            <Refusal id={`${idBase}-rule-tag-new-refusal`} reason={refusal.reason} />
+          ) : null}
         </Box>
       ) : null}
     </Box>

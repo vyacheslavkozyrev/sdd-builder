@@ -10,7 +10,13 @@
 import { pipeline } from '@sddbuilder/core';
 import type { ModelReply } from '../anthropic/messages.js';
 import { parseReply } from './parse-reply.js';
-import { generationRequest, retryRequest, type GeneratedPlan, type GenerationRequest, type ReplyFinding } from './prompt.js';
+import {
+  generationRequest,
+  retryRequest,
+  type GeneratedPlan,
+  type GenerationRequest,
+  type ReplyFinding,
+} from './prompt.js';
 import type { GenerationTemplates } from './load-templates.js';
 import { buildZip } from './zip.js';
 
@@ -38,10 +44,7 @@ type Attempt =
   | { readonly kind: 'bad'; readonly findings: readonly ReplyFinding[] }
   | { readonly kind: 'provider-error' };
 
-export async function generateProject(
-  config: pipeline.ProjectConfig,
-  deps: GenerationDeps,
-): Promise<GenerationResult> {
+export async function generateProject(config: pipeline.ProjectConfig, deps: GenerationDeps): Promise<GenerationResult> {
   const planned = pipeline.planGeneration(config, deps.templates);
   if (!planned.ok) return { kind: 'refused', problems: planned.problems.map(problemText) };
   const model = deps.model;

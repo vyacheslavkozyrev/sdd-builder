@@ -46,7 +46,10 @@ describe('F-05 layouts: the pipeline command layout', () => {
     const text = render(
       pipelineWith({
         name: 'SDD process',
-        arguments: [argument(0, 'a56aab15-5743-5847-9b77-b39b2124c91b', true, 'F-XX'), argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false)],
+        arguments: [
+          argument(0, 'a56aab15-5743-5847-9b77-b39b2124c91b', true, 'F-XX'),
+          argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false),
+        ],
       }),
     );
     expect(text.startsWith(`---\n${DESCRIPTION_LINE}\n---\n\n# SDD process\n`)).toBe(true);
@@ -84,7 +87,12 @@ describe('F-05 layouts: the pipeline command layout', () => {
       approval: true,
       next: '27dba559-bf5f-5712-9ba3-76efb3122ede',
     });
-    const ux = flow({ index: 1, id: '27dba559-bf5f-5712-9ba3-76efb3122ede', description: 'Draws the screens.', next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' });
+    const ux = flow({
+      index: 1,
+      id: '27dba559-bf5f-5712-9ba3-76efb3122ede',
+      description: 'Draws the screens.',
+      next: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+    });
     const plan = flow({ index: 2, id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92' });
     const text = render(pipelineWith({ flows: [specify, ux, plan] }));
     expect(numberedSteps(text)).toEqual([
@@ -103,8 +111,18 @@ describe('F-05 layouts: the pipeline command layout', () => {
 
   it('F-05 AC-002 lists the flows in the order of the next links when the array lists them out of that order', () => {
     const build = flow({ index: 0, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' });
-    const specify = flow({ index: 1, id: '52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', description: 'Drafts the stories.', next: '27dba559-bf5f-5712-9ba3-76efb3122ede' });
-    const ux = flow({ index: 2, id: '27dba559-bf5f-5712-9ba3-76efb3122ede', description: 'Draws the screens.', next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' });
+    const specify = flow({
+      index: 1,
+      id: '52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a',
+      description: 'Drafts the stories.',
+      next: '27dba559-bf5f-5712-9ba3-76efb3122ede',
+    });
+    const ux = flow({
+      index: 2,
+      id: '27dba559-bf5f-5712-9ba3-76efb3122ede',
+      description: 'Draws the screens.',
+      next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    });
     const text = render(pipelineWith({ flows: [build, specify, ux] }));
     expect(numberedSteps(text)).toEqual([
       '1. Run `/52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a`: Drafts the stories.',
@@ -115,14 +133,34 @@ describe('F-05 layouts: the pipeline command layout', () => {
 
   it('F-05 AC-003 gives the end-of-process stop to the last flow of the next links, not the last flow of the array', () => {
     const build = flow({ index: 0, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6', approval: true });
-    const plan = flow({ index: 1, id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92', approval: true, next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' });
+    const plan = flow({
+      index: 1,
+      id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+      approval: true,
+      next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    });
     const text = render(pipelineWith({ flows: [build, plan] }));
-    expect(numberedSteps(text)).toEqual(['1. Run `/fc358416-c66a-5fef-9c5e-a282b75cbd92`.', `2. ${STOP}`, '3. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.', `4. ${STOP_LAST}`]);
+    expect(numberedSteps(text)).toEqual([
+      '1. Run `/fc358416-c66a-5fef-9c5e-a282b75cbd92`.',
+      `2. ${STOP}`,
+      '3. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
+      `4. ${STOP_LAST}`,
+    ]);
   });
 
   it('F-05 AC-003 numbers the stop step of each approved flow after that flow, and writes no stop step for the others', () => {
-    const first = flow({ index: 0, id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92', approval: true, next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' });
-    const second = flow({ index: 1, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6', approval: false, next: 'b856df1d-a407-5fdf-9694-e743d3a9770a' });
+    const first = flow({
+      index: 0,
+      id: 'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+      approval: true,
+      next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    });
+    const second = flow({
+      index: 1,
+      id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+      approval: false,
+      next: 'b856df1d-a407-5fdf-9694-e743d3a9770a',
+    });
     const third = flow({ index: 2, id: 'b856df1d-a407-5fdf-9694-e743d3a9770a', approval: true });
     const text = render(pipelineWith({ flows: [first, second, third] }));
     expect(numberedSteps(text)).toEqual([
@@ -200,7 +238,11 @@ describe('F-05 layouts: the pipeline command layout', () => {
 
   it('F-05 AC-005 writes the description in the frontmatter as a quoted YAML string, and plain under Purpose', () => {
     const text = render(pipelineWith({ description: 'Builds "the" C:\\path: one\nflow.' }));
-    expect(text.split('\n').slice(0, 3)).toEqual(['---', 'description: "Builds \\"the\\" C:\\\\path: one flow."', '---']);
+    expect(text.split('\n').slice(0, 3)).toEqual([
+      '---',
+      'description: "Builds \\"the\\" C:\\\\path: one flow."',
+      '---',
+    ]);
     expect(text).toContain('## Purpose\n\nBuilds "the" C:\\path: one flow.\n\n## Arguments');
   });
 });

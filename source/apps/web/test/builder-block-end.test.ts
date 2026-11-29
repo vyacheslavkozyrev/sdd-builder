@@ -16,7 +16,9 @@ type Flow = core.Flow;
 type Artifact = core.Artifact;
 type Block = core.Block;
 
-const RULES: readonly Rule[] = [{ index: 0, id: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', title: 'Style', text: 'Write plainly.' }];
+const RULES: readonly Rule[] = [
+  { index: 0, id: '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', title: 'Style', text: 'Write plainly.' },
+];
 
 // A flow with the required fields only: its artifacts and blocks are given.
 function flow(id: string, artifacts: Artifact[], blocks: Block[] = [], next?: string): Flow {
@@ -54,7 +56,16 @@ function specifyPipeline(endBlocks: Block[]): Pipeline {
         { label: 'stories.md', template: 'the stories' },
         { label: 'design.md', template: 'the design' },
       ],
-      [{ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'stories.md' }, ...endBlocks],
+      [
+        {
+          index: 0,
+          id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'stories.md',
+        },
+        ...endBlocks,
+      ],
       'a0c3aad4-8765-5b23-8df5-7c03d481233c',
     ),
     flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', [{ label: 'build.md', template: 'the build' }]),
@@ -76,24 +87,50 @@ describe('F-12 AC-035 End outcome: done or stopped, a new End starts done', () =
   it('F-12 AC-035 a new End block starts with the outcome done and no produced artifact', () => {
     const plan = flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', [{ label: 'plan.md', template: 'the plan' }]);
     const added = addBlock(plan, 'end');
-    expect(added.flow.blocks).toEqual([{ index: 0, id: added.blockId, kind: 'end', outcome: 'done', producedArtifact: '' }]);
+    expect(added.flow.blocks).toEqual([
+      { index: 0, id: added.blockId, kind: 'end', outcome: 'done', producedArtifact: '' },
+    ]);
   });
 
   it('F-12 AC-035 sets the outcome to stopped and keeps the other blocks and flows', () => {
     const saved = specifyPipeline([]);
-    const result = editEndOutcome(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'stopped');
+    const result = editEndOutcome(
+      saved,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'stopped',
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'stopped', producedArtifact: 'stories.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'stopped',
+        producedArtifact: 'stories.md',
+      },
     ]);
     expect(result.pipeline.flows[1]).toEqual(saved.flows[1]);
-    expect(blocksOf(saved, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[0]).toEqual({ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'stories.md' });
+    expect(blocksOf(saved, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[0]).toEqual({
+      index: 0,
+      id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      kind: 'end',
+      outcome: 'done',
+      producedArtifact: 'stories.md',
+    });
   });
 
   it('F-12 AC-035 refuses an outcome that is neither done nor stopped, and keeps the saved End', () => {
     const saved = specifyPipeline([]);
-    const result = editEndOutcome(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'maybe' as EndOutcome);
+    const result = editEndOutcome(
+      saved,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'maybe' as EndOutcome,
+    );
     expect(result).toEqual({ ok: false, field: 'outcome', reason: 'must be done or stopped, got text' });
     expect(blocksOf(saved, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[0]).toEqual({
       index: 0,
@@ -106,7 +143,11 @@ describe('F-12 AC-035 End outcome: done or stopped, a new End starts done', () =
 
   it('F-12 AC-035 an edit on a block that is not an End is a programmer error', () => {
     const saved = pipelineOf(
-      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', [{ label: 'plan.md', template: 'the plan' }], [{ index: 0, id: 'start', kind: 'start', next: '' }]),
+      flow(
+        'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        [{ label: 'plan.md', template: 'the plan' }],
+        [{ index: 0, id: 'start', kind: 'start', next: '' }],
+      ),
     );
     expect(() => editEndOutcome(saved, RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'start', 'done')).toThrow(
       'F-12: the block "start" of the flow "ea3211a4-b64b-5204-9451-6fe12fd7c655" is not an End',
@@ -134,7 +175,13 @@ describe('F-12 AC-036 End produced artifact: one of the flow outcome artifacts, 
 
   it('F-12 AC-036 sets the produced artifact to another outcome artifact of the flow', () => {
     const saved = specifyPipeline([]);
-    const result = editEndArtifact(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'design.md');
+    const result = editEndArtifact(
+      saved,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'design.md',
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[0]).toEqual({
@@ -148,7 +195,13 @@ describe('F-12 AC-036 End produced artifact: one of the flow outcome artifacts, 
 
   it('F-12 AC-036 refuses a produced artifact that is not an outcome artifact of the flow, and keeps the saved one', () => {
     const saved = specifyPipeline([]);
-    const result = editEndArtifact(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'build.md');
+    const result = editEndArtifact(
+      saved,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'build.md',
+    );
     expect(result).toEqual({
       ok: false,
       field: 'producedArtifact',
@@ -164,7 +217,13 @@ describe('F-12 AC-036 End produced artifact: one of the flow outcome artifacts, 
   });
 
   it('F-16 AC-024 accepts a blank produced artifact (None): the End produces no artifact', () => {
-    const result = editEndArtifact(specifyPipeline([]), RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', '');
+    const result = editEndArtifact(
+      specifyPipeline([]),
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      '',
+    );
     if (!result.ok) throw new Error(`the parser refused None: ${result.reason}`);
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[0]).toEqual({
       index: 0,
@@ -176,8 +235,18 @@ describe('F-12 AC-036 End produced artifact: one of the flow outcome artifacts, 
   });
 
   it('F-16 AC-024 refuses a label that is not an artifact of the flow, with the parser reason', () => {
-    const result = editEndArtifact(specifyPipeline([]), RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'report.md');
-    expect(result).toEqual({ ok: false, field: 'producedArtifact', reason: 'must name an artifact of this flow, got report.md' });
+    const result = editEndArtifact(
+      specifyPipeline([]),
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'report.md',
+    );
+    expect(result).toEqual({
+      ok: false,
+      field: 'producedArtifact',
+      reason: 'must name an artifact of this flow, got report.md',
+    });
   });
 
   it('F-16 AC-032 offers no none choice, even when the flow has an artifact labelled none', () => {
@@ -196,10 +265,24 @@ describe('F-12 AC-036 End produced artifact: one of the flow outcome artifacts, 
           { label: 'none', template: 'the none file' },
           { label: 'stories.md', template: 'the stories' },
         ],
-        [{ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'stories.md' }],
+        [
+          {
+            index: 0,
+            id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'stories.md',
+          },
+        ],
       ),
     );
-    const result = editEndArtifact(pipelineState, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'none');
+    const result = editEndArtifact(
+      pipelineState,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'none',
+    );
     expect(result).toEqual({
       ok: false,
       field: 'producedArtifact',
@@ -215,17 +298,32 @@ describe('F-12 AC-037 an outcome artifact named by an End moves or renames with 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'design.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'design.md',
+      },
     ]);
   });
 
   it('F-12 AC-037 renaming the artifact an End names renames the End reference to it', () => {
     const saved = specifyPipeline([]);
-    const result = editFlowArtifact(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', 0, { field: 'label', value: 'brief.md' });
+    const result = editFlowArtifact(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', 0, {
+      field: 'label',
+      value: 'brief.md',
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'brief.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'brief.md',
+      },
     ]);
   });
 
@@ -234,7 +332,15 @@ describe('F-12 AC-037 an outcome artifact named by an End moves or renames with 
       flow(
         'ea3211a4-b64b-5204-9451-6fe12fd7c655',
         [{ label: 'plan.md', template: 'the plan' }],
-        [{ index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' }],
+        [
+          {
+            index: 0,
+            id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'plan.md',
+          },
+        ],
         'a0c3aad4-8765-5b23-8df5-7c03d481233c',
       ),
       flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', []),
@@ -248,26 +354,48 @@ describe('F-12 AC-037 an outcome artifact named by an End moves or renames with 
     });
     expect(saved).toEqual(before);
     expect(saved.flows[0]?.blocks).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'plan.md',
+      },
     ]);
   });
 });
 
 describe('F-12 AC-038 a flow may hold more than one End, each with its own outcome and artifact', () => {
   it('F-12 AC-038 accepts a second End with its own outcome and produced artifact', () => {
-    const saved = specifyPipeline([{ index: 1, id: 'halt', kind: 'end', outcome: 'stopped', producedArtifact: 'design.md' }]);
+    const saved = specifyPipeline([
+      { index: 1, id: 'halt', kind: 'end', outcome: 'stopped', producedArtifact: 'design.md' },
+    ]);
     const result = editEndOutcome(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', 'halt', 'done');
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')).toEqual([
-      { index: 0, id: '5f555f10-723d-5e0b-94a7-3933be0a0850', kind: 'end', outcome: 'done', producedArtifact: 'stories.md' },
+      {
+        index: 0,
+        id: '5f555f10-723d-5e0b-94a7-3933be0a0850',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'stories.md',
+      },
       { index: 1, id: 'halt', kind: 'end', outcome: 'done', producedArtifact: 'design.md' },
     ]);
   });
 
   it('F-12 AC-038 an edit to one End leaves the other End as it was', () => {
-    const saved = specifyPipeline([{ index: 1, id: 'halt', kind: 'end', outcome: 'stopped', producedArtifact: 'design.md' }]);
-    const result = editEndArtifact(saved, RULES, '2d8eebb4-9a34-5eae-ae8d-88813520de08', '5f555f10-723d-5e0b-94a7-3933be0a0850', 'design.md');
+    const saved = specifyPipeline([
+      { index: 1, id: 'halt', kind: 'end', outcome: 'stopped', producedArtifact: 'design.md' },
+    ]);
+    const result = editEndArtifact(
+      saved,
+      RULES,
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '5f555f10-723d-5e0b-94a7-3933be0a0850',
+      'design.md',
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(blocksOf(result.pipeline, '2d8eebb4-9a34-5eae-ae8d-88813520de08')[1]).toEqual({

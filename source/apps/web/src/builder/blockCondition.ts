@@ -166,7 +166,11 @@ export function setConditionRoundLimit(
 }
 
 // The pipeline with the Condition at `location` replaced by `condition`; every other block and flow is kept.
-function withBlock(pipelineState: Pipeline, location: ConditionLocation, condition: ConditionBlock): ConditionFieldResult {
+function withBlock(
+  pipelineState: Pipeline,
+  location: ConditionLocation,
+  condition: ConditionBlock,
+): ConditionFieldResult {
   const flows = pipelineState.flows.map((item, position) =>
     position === location.flowPosition
       ? { ...item, blocks: item.blocks.map((other, index) => (index === location.blockPosition ? condition : other)) }

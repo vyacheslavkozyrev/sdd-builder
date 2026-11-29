@@ -51,10 +51,7 @@ describe('F-13 AC-021 the preview lists the files of the project', () => {
     const checkLevel = (nodes: readonly TreeNode[]): void => {
       const folders = nodes.filter((node) => node.kind === 'folder').map((node) => node.name);
       const files = nodes.filter((node) => node.kind === 'file').map((node) => node.name);
-      expect(nodes.map((node) => node.kind)).toEqual([
-        ...folders.map(() => 'folder'),
-        ...files.map(() => 'file'),
-      ]);
+      expect(nodes.map((node) => node.kind)).toEqual([...folders.map(() => 'folder'), ...files.map(() => 'file')]);
       expect(folders).toEqual([...folders].sort());
       expect(files).toEqual([...files].sort());
       for (const node of nodes) {
@@ -113,11 +110,22 @@ describe('F-13 AC-024 the list follows the rule blocks of the configuration', ()
     const templates = loadGenerationTemplates();
     const before = leaves(projectTree(configWith(TWO_RULES), templates)).map((leaf) => leaf.path);
     const added = leaves(
-      projectTree(configWith([...TWO_RULES, { id: 'dedaaeac-9f4a-5f81-927b-43d8fe7e58c7', name: 'Testing', description: 'Test first.' }]), templates),
+      projectTree(
+        configWith([
+          ...TWO_RULES,
+          { id: 'dedaaeac-9f4a-5f81-927b-43d8fe7e58c7', name: 'Testing', description: 'Test first.' },
+        ]),
+        templates,
+      ),
     ).map((leaf) => leaf.path);
-    const removed = leaves(projectTree(configWith([{ id: '513d26bf-922f-546e-9d7f-5db6d267092c', name: 'Code Style', description: 'Use two spaces.' }]), templates)).map(
-      (leaf) => leaf.path,
-    );
+    const removed = leaves(
+      projectTree(
+        configWith([
+          { id: '513d26bf-922f-546e-9d7f-5db6d267092c', name: 'Code Style', description: 'Use two spaces.' },
+        ]),
+        templates,
+      ),
+    ).map((leaf) => leaf.path);
     expect(added).toContain('.claude/rules/testing.md');
     expect(added.length).toBe(before.length + 1);
     expect(removed).not.toContain('.claude/rules/error-handling.md');
@@ -142,7 +150,10 @@ describe('F-13 AC-024 the list follows the rule blocks of the configuration', ()
 
   it('gives no file to rule blocks that share an id, and does not fail while the user types a duplicate', () => {
     const templates = loadGenerationTemplates();
-    const duplicated = [...TWO_RULES, { id: '6c41b1eb-0f6d-5444-99a9-74c60d9317d0', name: 'code style', description: 'Same id as the first.' }];
+    const duplicated = [
+      ...TWO_RULES,
+      { id: '6c41b1eb-0f6d-5444-99a9-74c60d9317d0', name: 'code style', description: 'Same id as the first.' },
+    ];
     const paths = leaves(projectTree(configWith(duplicated), templates)).map((leaf) => leaf.path);
     expect(paths.filter((path) => path.startsWith('.claude/rules/'))).toEqual(['.claude/rules/error-handling.md']);
   });
@@ -160,7 +171,10 @@ describe('F-13 AC-024 the list follows the rule blocks of the configuration', ()
   it('keeps the list the same when the refused rule blocks are the only change', () => {
     const templates = loadGenerationTemplates();
     expect(projectTree(configWith(TWO_RULES), templates)).toEqual(
-      projectTree(configWith([...TWO_RULES, { id: '841957a6-3c9a-5ba8-987e-13da0b61b1d2', name: '!!!', description: 'x' }]), templates),
+      projectTree(
+        configWith([...TWO_RULES, { id: '841957a6-3c9a-5ba8-987e-13da0b61b1d2', name: '!!!', description: 'x' }]),
+        templates,
+      ),
     );
   });
 });

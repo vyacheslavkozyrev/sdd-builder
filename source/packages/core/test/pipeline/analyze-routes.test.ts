@@ -61,7 +61,13 @@ function pipelineOf(...flows: Flow[]): ProjectConfig {
 // The build flow: start, agent a, condition check (index 2), agent b, end. Its routes are the ones given.
 function linked(routes: Routes): ProjectConfig {
   return pipelineOf(
-    flowOf(0, 'build', [start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'), agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'), condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes), agent('2cb36792-5a03-58cf-a718-bba6be0b9122', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'), end('128fea8a-2e63-5352-bd64-02ceddc0d0cb')]),
+    flowOf(0, 'build', [
+      start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'),
+      agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'),
+      condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes),
+      agent('2cb36792-5a03-58cf-a718-bba6be0b9122', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+      end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+    ]),
   );
 }
 
@@ -70,7 +76,10 @@ function afterCondition(routes: Routes): ProjectConfig {
   return pipelineOf(
     flowOf(0, 'build', [
       start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', '5c0f2c3f-cca2-5a06-a76c-9f46c2f59923'),
-      condition('5c0f2c3f-cca2-5a06-a76c-9f46c2f59923', { true: { to: '6235136f-9021-5aaf-9958-4bc813c4d9b1' }, false: STOP }),
+      condition('5c0f2c3f-cca2-5a06-a76c-9f46c2f59923', {
+        true: { to: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
+        false: STOP,
+      }),
       condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes),
       end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
     ]),
@@ -80,7 +89,12 @@ function afterCondition(routes: Routes): ProjectConfig {
 // The condition `6235136f-9021-5aaf-9958-4bc813c4d9b1` at index 2 of pipeline.flows.0, with an earlier end `f425ace6-acef-578b-9f1b-799f436aaed0` at index 1.
 function afterEnd(routes: Routes): ProjectConfig {
   return pipelineOf(
-    flowOf(0, 'build', [start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', '6235136f-9021-5aaf-9958-4bc813c4d9b1'), end('f425ace6-acef-578b-9f1b-799f436aaed0'), condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes), end('128fea8a-2e63-5352-bd64-02ceddc0d0cb')]),
+    flowOf(0, 'build', [
+      start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', '6235136f-9021-5aaf-9958-4bc813c4d9b1'),
+      end('f425ace6-acef-578b-9f1b-799f436aaed0'),
+      condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes),
+      end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+    ]),
   );
 }
 
@@ -90,7 +104,10 @@ function endReachedFirst(routes: Routes): ProjectConfig {
   return pipelineOf(
     flowOf(0, 'build', [
       start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', '5c0f2c3f-cca2-5a06-a76c-9f46c2f59923'),
-      condition('5c0f2c3f-cca2-5a06-a76c-9f46c2f59923', { true: { to: 'f425ace6-acef-578b-9f1b-799f436aaed0' }, false: { to: '6235136f-9021-5aaf-9958-4bc813c4d9b1' } }),
+      condition('5c0f2c3f-cca2-5a06-a76c-9f46c2f59923', {
+        true: { to: 'f425ace6-acef-578b-9f1b-799f436aaed0' },
+        false: { to: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
+      }),
       end('f425ace6-acef-578b-9f1b-799f436aaed0'),
       condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', routes),
       end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
@@ -129,10 +146,16 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
       flowOf(0, 'build', [
         start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'),
         agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'),
-        condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', { true: { to: 'def27884-40ef-5051-92b3-a6cfebcbd2c6' }, false: STOP }),
+        condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', {
+          true: { to: 'def27884-40ef-5051-92b3-a6cfebcbd2c6' },
+          false: STOP,
+        }),
         end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
       ]),
-      flowOf(1, 'review', [start('ee8941a1-1a19-501e-93a2-0ee51a418e30', 'def27884-40ef-5051-92b3-a6cfebcbd2c6'), end('def27884-40ef-5051-92b3-a6cfebcbd2c6')]),
+      flowOf(1, 'review', [
+        start('ee8941a1-1a19-501e-93a2-0ee51a418e30', 'def27884-40ef-5051-92b3-a6cfebcbd2c6'),
+        end('def27884-40ef-5051-92b3-a6cfebcbd2c6'),
+      ]),
     ),
     [{ path: TRUE_TO, message: OTHER_FLOW('def27884-40ef-5051-92b3-a6cfebcbd2c6') }],
   ],
@@ -142,10 +165,16 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
       flowOf(0, 'build', [
         start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'),
         agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'),
-        condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', { true: STOP, false: { to: 'def27884-40ef-5051-92b3-a6cfebcbd2c6' } }),
+        condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', {
+          true: STOP,
+          false: { to: 'def27884-40ef-5051-92b3-a6cfebcbd2c6' },
+        }),
         end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
       ]),
-      flowOf(1, 'review', [start('ee8941a1-1a19-501e-93a2-0ee51a418e30', 'def27884-40ef-5051-92b3-a6cfebcbd2c6'), end('def27884-40ef-5051-92b3-a6cfebcbd2c6')]),
+      flowOf(1, 'review', [
+        start('ee8941a1-1a19-501e-93a2-0ee51a418e30', 'def27884-40ef-5051-92b3-a6cfebcbd2c6'),
+        end('def27884-40ef-5051-92b3-a6cfebcbd2c6'),
+      ]),
     ),
     [{ path: FALSE_TO, message: OTHER_FLOW('def27884-40ef-5051-92b3-a6cfebcbd2c6') }],
   ],
@@ -156,7 +185,10 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
   ],
   [
     'F-03 AC-016 a false route to an id that is no block gives a blocker at the to path',
-    linked({ true: { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, false: { to: 'a5767084-cb93-5669-9a85-49c86b4893f6', roundLimit: 1 } }),
+    linked({
+      true: { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+      false: { to: 'a5767084-cb93-5669-9a85-49c86b4893f6', roundLimit: 1 },
+    }),
     [{ path: FALSE_TO, message: NO_BLOCK('a5767084-cb93-5669-9a85-49c86b4893f6') }],
   ],
   [
@@ -216,7 +248,10 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
   ],
   [
     'F-03 AC-019 a false return to an earlier agent without a roundLimit gives a blocker at the to path',
-    linked({ true: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' }, false: { to: 'fdac7165-b540-5201-bca7-029a056ea40e' } }),
+    linked({
+      true: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' },
+      false: { to: 'fdac7165-b540-5201-bca7-029a056ea40e' },
+    }),
     [{ path: FALSE_TO, message: EARLIER_AGENT_NEEDS_LIMIT('fdac7165-b540-5201-bca7-029a056ea40e') }],
   ],
   [
@@ -226,17 +261,19 @@ const routeCases: Array<[string, ProjectConfig, Expected[]]> = [
   ],
   [
     'F-03 AC-020 a route to a later block of the same flow has no finding',
-    linked({ true: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' }, false: { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' } }),
+    linked({
+      true: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' },
+      false: { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+    }),
     [],
   ],
-  [
-    'F-03 AC-020 a stop route has no finding on either output',
-    linked({ true: STOP, false: STOP }),
-    [],
-  ],
+  ['F-03 AC-020 a stop route has no finding on either output', linked({ true: STOP, false: STOP }), []],
   [
     'F-03 AC-020 a return with a roundLimit and a later route together have no finding',
-    linked({ true: { to: 'fdac7165-b540-5201-bca7-029a056ea40e', roundLimit: 1 }, false: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' } }),
+    linked({
+      true: { to: 'fdac7165-b540-5201-bca7-029a056ea40e', roundLimit: 1 },
+      false: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' },
+    }),
     [],
   ],
 ];
@@ -249,7 +286,14 @@ describe('F-03 AC-016, AC-017, AC-018, AC-019, AC-020 route targets of a conditi
 
 describe('F-03 AC-013 a retry route to an earlier agent with a roundLimit is not a loop', () => {
   it('F-03 AC-013 a condition that retries an earlier agent gives no finding of the analysis', () => {
-    expect(analyzeStructure(linked({ true: { to: 'fdac7165-b540-5201-bca7-029a056ea40e', roundLimit: 2 }, false: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' } }))).toEqual([]);
+    expect(
+      analyzeStructure(
+        linked({
+          true: { to: 'fdac7165-b540-5201-bca7-029a056ea40e', roundLimit: 2 },
+          false: { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' },
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it('F-03 AC-013 the retry route gives no route or link finding', () => {
@@ -295,7 +339,13 @@ describe('F-03 AC-035 a partial model is analysed without a throw', () => {
   // A start with no next and a condition with no routes: the model that the parser would have refused.
   function partial(): ProjectConfig {
     return pipelineOf(
-      flowOf(0, 'build', [start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', undefined), agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'), condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', {}), agent('2cb36792-5a03-58cf-a718-bba6be0b9122', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'), end('128fea8a-2e63-5352-bd64-02ceddc0d0cb')]),
+      flowOf(0, 'build', [
+        start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', undefined),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', '6235136f-9021-5aaf-9958-4bc813c4d9b1'),
+        condition('6235136f-9021-5aaf-9958-4bc813c4d9b1', {}),
+        agent('2cb36792-5a03-58cf-a718-bba6be0b9122', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+        end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+      ]),
     );
   }
 
@@ -322,7 +372,13 @@ describe('F-03 AC-035 a partial model is analysed without a throw', () => {
   // flowOf leaves out `next` and `description` and gives `arguments` as an empty list: a single flow with none of
   // the optional keys is valid, so the gaps of AC-035 are not reported for them.
   it('F-03 AC-035 a flow with no next, no description and no arguments is analysed without a throw and gives no finding', () => {
-    const config = pipelineOf(flowOf(0, 'build', [start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'), agent('fdac7165-b540-5201-bca7-029a056ea40e', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'), end('128fea8a-2e63-5352-bd64-02ceddc0d0cb')]));
+    const config = pipelineOf(
+      flowOf(0, 'build', [
+        start('f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'fdac7165-b540-5201-bca7-029a056ea40e'),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', '128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+        end('128fea8a-2e63-5352-bd64-02ceddc0d0cb'),
+      ]),
+    );
     expect(config.pipeline.flows[0]).not.toHaveProperty('next');
     expect(config.pipeline.flows[0]).not.toHaveProperty('description');
     expect(() => analyzeStructure(config)).not.toThrow();

@@ -153,7 +153,15 @@ describe('F-02 AC-080 the build flow has one check after its last work agent, be
   it('keeps the build blocks in the order implement, review, test, condition, commit, end', () => {
     const build = flowById(readDefault().pipeline, FLOW.build);
     const order = build.blocks.map((block) => (block.kind === 'agent' ? `agent ${block.name}` : block.kind));
-    expect(order).toEqual(['start', 'agent implement', 'agent review', 'agent test', 'condition', 'agent commit', 'end']);
+    expect(order).toEqual([
+      'start',
+      'agent implement',
+      'agent review',
+      'agent test',
+      'condition',
+      'agent commit',
+      'end',
+    ]);
   });
 
   it('has the required description, a true route to the commit agent and a false route that stops the flow', () => {

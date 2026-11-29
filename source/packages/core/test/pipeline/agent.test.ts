@@ -81,9 +81,12 @@ describe('F-02 AC-047 an agent requires id, kind, name, description, arguments a
     });
   });
 
-  it.each([[null], [[]], ['agent'], [3], [undefined]])('refuses the value %j, which is not an object, at the block path', (value) => {
-    refusedAt(value, AGENT);
-  });
+  it.each([[null], [[]], ['agent'], [3], [undefined]])(
+    'refuses the value %j, which is not an object, at the block path',
+    (value) => {
+      refusedAt(value, AGENT);
+    },
+  );
 });
 
 describe('F-02 AC-048 an agent name follows the id rule', () => {
@@ -101,9 +104,12 @@ describe('F-02 AC-049 an agent description is non-blank text of at most 1,000 co
     expect(acceptedWith({ description: 'x'.repeat(1000) }).description).toHaveLength(1000);
   });
 
-  it.each([[''], ['   '], ['x'.repeat(1001)]])('refuses the description %j at the path of description', (description) => {
-    refusedAt({ ...validAgent, description }, `${AGENT}.description`);
-  });
+  it.each([[''], ['   '], ['x'.repeat(1001)]])(
+    'refuses the description %j at the path of description',
+    (description) => {
+      refusedAt({ ...validAgent, description }, `${AGENT}.description`);
+    },
+  );
 
   it('counts the description in code points, so 1,000 emoji are accepted and 1,001 refused', () => {
     expect(acceptedWith({ description: '😀'.repeat(1000) }).description).toHaveLength(2000);
@@ -213,7 +219,9 @@ describe('F-02 AC-055 agent arguments are argument rows and an empty list is acc
 
 describe('F-02 AC-071 a rule tag of an agent is an id', () => {
   it('accepts a rule tag that is an id', () => {
-    expect(acceptedWith({ ruleTags: ['f4bc2dd7-ba0e-5593-8110-7dd675907836'] }).ruleTags).toEqual([{ ruleId: 'f4bc2dd7-ba0e-5593-8110-7dd675907836', index: 0 }]);
+    expect(acceptedWith({ ruleTags: ['f4bc2dd7-ba0e-5593-8110-7dd675907836'] }).ruleTags).toEqual([
+      { ruleId: 'f4bc2dd7-ba0e-5593-8110-7dd675907836', index: 0 },
+    ]);
   });
 
   it('refuses "Style Rule" at the path of the tag', () => {
@@ -223,9 +231,19 @@ describe('F-02 AC-071 a rule tag of an agent is an id', () => {
 
 describe('F-02 AC-072 a rule tag listed twice is refused on the agent', () => {
   it('refuses a repeated tag at the path of the second entry', () => {
-    expect(readA({ ...validAgent, ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', '8f99cc27-78ab-5895-8637-5c13d7429593'] })).toEqual({
+    expect(
+      readA({
+        ...validAgent,
+        ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', '8f99cc27-78ab-5895-8637-5c13d7429593'],
+      }),
+    ).toEqual({
       block: { ...validAgent, index: 1, ruleTags: [{ ruleId: '8f99cc27-78ab-5895-8637-5c13d7429593', index: 0 }] },
-      problems: [{ path: `${AGENT}.ruleTags.1`, message: expect.stringContaining('repeats 8f99cc27-78ab-5895-8637-5c13d7429593') }],
+      problems: [
+        {
+          path: `${AGENT}.ruleTags.1`,
+          message: expect.stringContaining('repeats 8f99cc27-78ab-5895-8637-5c13d7429593'),
+        },
+      ],
     });
   });
 });

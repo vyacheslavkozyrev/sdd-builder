@@ -27,11 +27,26 @@ function idOf(label: string): string {
 }
 
 function agent(index: number, label: string, next: string): AgentBlock {
-  return { index, id: idOf(label), kind: 'agent', name: `${label}-agent`, description: `Runs ${label}.`, arguments: [], next: idOf(next) };
+  return {
+    index,
+    id: idOf(label),
+    kind: 'agent',
+    name: `${label}-agent`,
+    description: `Runs ${label}.`,
+    arguments: [],
+    next: idOf(next),
+  };
 }
 
 function condition(index: number, label: string, whenTrue: Route, whenFalse: Route): ConditionBlock {
-  return { index, id: idOf(label), kind: 'condition', description: `Is ${label} met?`, true: whenTrue, false: whenFalse };
+  return {
+    index,
+    id: idOf(label),
+    kind: 'condition',
+    description: `Is ${label} met?`,
+    true: whenTrue,
+    false: whenFalse,
+  };
 }
 
 // A flow of the given blocks, built on the valid fixture so that every other part is well formed.
@@ -42,15 +57,31 @@ function flowWith(blocks: readonly Block[]): Flow {
   return flow;
 }
 
-const END = { index: 99, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'out.md' } as const;
+const END = {
+  index: 99,
+  id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: 'out.md',
+} as const;
 
 // Start → draft → review; review's true route goes on to publish → gate → end, its false route returns to draft
 // (a return with a round limit). The gate's false route stops the flow.
 function fixtureFlow(): Flow {
   return flowWith([
-    { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+    {
+      index: 0,
+      id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      kind: 'start',
+      next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+    },
     agent(1, 'draft', 'review'),
-    condition(2, 'review', { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' }, { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 }),
+    condition(
+      2,
+      'review',
+      { to: '9ed0bdfe-f040-5934-9233-bdec297f9995' },
+      { to: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', roundLimit: 2 },
+    ),
     agent(3, 'publish', 'gate'),
     condition(4, 'gate', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { stop: true }),
     END,
@@ -63,7 +94,14 @@ function idsOf(blocks: readonly Block[]): string[] {
 
 describe('F-04 AC-015 the walk lists a flow in run order, once per block', () => {
   it('follows the next links and the true route, and stops at a {stop} route', () => {
-    expect(idsOf(walkFlow(fixtureFlow()))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', '82c969a4-365a-5525-8168-6ae1093b1867', '9ed0bdfe-f040-5934-9233-bdec297f9995', '1f171f7c-f206-51eb-9702-05258a7247cd', '128fea8a-2e63-5352-bd64-02ceddc0d0cb']);
+    expect(idsOf(walkFlow(fixtureFlow()))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      '82c969a4-365a-5525-8168-6ae1093b1867',
+      '9ed0bdfe-f040-5934-9233-bdec297f9995',
+      '1f171f7c-f206-51eb-9702-05258a7247cd',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    ]);
   });
 
   it('lists a return target once, although a route returns to it', () => {
@@ -74,49 +112,106 @@ describe('F-04 AC-015 the walk lists a flow in run order, once per block', () =>
   it('follows the true route of a condition before its false route, depth first', () => {
     // choose: true → a → x → end; false → b → end. The true branch is listed whole before b.
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'af78f2d7-cf1e-53ad-8067-e68a863db98c' },
-      condition(1, 'choose', { to: 'fdac7165-b540-5201-bca7-029a056ea40e' }, { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' }),
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'af78f2d7-cf1e-53ad-8067-e68a863db98c',
+      },
+      condition(
+        1,
+        'choose',
+        { to: 'fdac7165-b540-5201-bca7-029a056ea40e' },
+        { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' },
+      ),
       agent(2, 'a', 'x'),
       agent(3, 'x', 'end'),
       agent(4, 'b', 'end'),
       END,
     ]);
-    expect(idsOf(walkFlow(flow))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'af78f2d7-cf1e-53ad-8067-e68a863db98c', 'fdac7165-b540-5201-bca7-029a056ea40e', '6633b48d-142d-5c58-ad53-040e786cb000', '128fea8a-2e63-5352-bd64-02ceddc0d0cb', '2cb36792-5a03-58cf-a718-bba6be0b9122']);
+    expect(idsOf(walkFlow(flow))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      'af78f2d7-cf1e-53ad-8067-e68a863db98c',
+      'fdac7165-b540-5201-bca7-029a056ea40e',
+      '6633b48d-142d-5c58-ad53-040e786cb000',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+      '2cb36792-5a03-58cf-a718-bba6be0b9122',
+    ]);
   });
 
   it('lists a block reached by both routes of a condition once, at its first visit', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'af78f2d7-cf1e-53ad-8067-e68a863db98c' },
-      condition(1, 'choose', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }),
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'af78f2d7-cf1e-53ad-8067-e68a863db98c',
+      },
+      condition(
+        1,
+        'choose',
+        { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+        { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+      ),
       END,
     ]);
-    expect(idsOf(walkFlow(flow))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'af78f2d7-cf1e-53ad-8067-e68a863db98c', '128fea8a-2e63-5352-bd64-02ceddc0d0cb']);
+    expect(idsOf(walkFlow(flow))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      'af78f2d7-cf1e-53ad-8067-e68a863db98c',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    ]);
   });
 
   it('does not list a block that no route reaches', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: 'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      },
       agent(1, 'draft', 'end'),
       agent(2, 'orphan', 'end'),
       END,
     ]);
-    expect(idsOf(walkFlow(flow))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', '128fea8a-2e63-5352-bd64-02ceddc0d0cb']);
+    expect(idsOf(walkFlow(flow))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    ]);
   });
 
   it('a {stop} route on the true side ends only its branch; the false branch is still listed', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
       condition(1, 'check', { stop: true }, { to: '2cb36792-5a03-58cf-a718-bba6be0b9122' }),
       agent(2, 'b', 'end'),
       END,
     ]);
-    expect(idsOf(walkFlow(flow))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', '6235136f-9021-5aaf-9958-4bc813c4d9b1', '2cb36792-5a03-58cf-a718-bba6be0b9122', '128fea8a-2e63-5352-bd64-02ceddc0d0cb']);
+    expect(idsOf(walkFlow(flow))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      '2cb36792-5a03-58cf-a718-bba6be0b9122',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    ]);
   });
 
   it('gives the same order whatever order the blocks are declared in', () => {
     const flow = fixtureFlow();
     const reversed = { ...flow, blocks: [...flow.blocks].reverse() };
-    expect(idsOf(walkFlow(flow))).toEqual(['f05559a1-554d-5c78-a9a6-bb9ce0bfc551', 'ec22bab1-2420-5e5e-93ac-e548cae9ed63', '82c969a4-365a-5525-8168-6ae1093b1867', '9ed0bdfe-f040-5934-9233-bdec297f9995', '1f171f7c-f206-51eb-9702-05258a7247cd', '128fea8a-2e63-5352-bd64-02ceddc0d0cb']);
+    expect(idsOf(walkFlow(flow))).toEqual([
+      'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+      'ec22bab1-2420-5e5e-93ac-e548cae9ed63',
+      '82c969a4-365a-5525-8168-6ae1093b1867',
+      '9ed0bdfe-f040-5934-9233-bdec297f9995',
+      '1f171f7c-f206-51eb-9702-05258a7247cd',
+      '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+    ]);
     expect(idsOf(walkFlow(reversed))).toEqual(idsOf(walkFlow(flow)));
   });
 });
@@ -129,17 +224,39 @@ describe('F-04 AC-015 the walk refuses a flow it cannot follow (programmer error
   });
 
   it('throws a GenerationError naming the missing block when a next link leads to no block', () => {
-    const flow = flowWith([{ index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e' }, END]);
+    const flow = flowWith([
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '71b2ecbc-b1ec-5b8f-b792-a30a35989a2e',
+      },
+      END,
+    ]);
     expect(() => walkFlow(flow)).toThrow(GenerationError);
-    expect(() => walkFlow(flow)).toThrow('routes to 71b2ecbc-b1ec-5b8f-b792-a30a35989a2e, which is no block of the flow');
+    expect(() => walkFlow(flow)).toThrow(
+      'routes to 71b2ecbc-b1ec-5b8f-b792-a30a35989a2e, which is no block of the flow',
+    );
   });
 
   it('throws a GenerationError naming the missing block when a route leads to no block', () => {
     const flow = flowWith([
-      { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6235136f-9021-5aaf-9958-4bc813c4d9b1' },
-      condition(1, 'check', { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' }, { to: '5cf605ef-fd74-52e2-bfdc-767d5e93190c' }),
+      {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6235136f-9021-5aaf-9958-4bc813c4d9b1',
+      },
+      condition(
+        1,
+        'check',
+        { to: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
+        { to: '5cf605ef-fd74-52e2-bfdc-767d5e93190c' },
+      ),
       END,
     ]);
-    expect(() => walkFlow(flow)).toThrow('routes to 5cf605ef-fd74-52e2-bfdc-767d5e93190c, which is no block of the flow');
+    expect(() => walkFlow(flow)).toThrow(
+      'routes to 5cf605ef-fd74-52e2-bfdc-767d5e93190c, which is no block of the flow',
+    );
   });
 });

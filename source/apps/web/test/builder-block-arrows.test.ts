@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { pipeline as model } from '@sddbuilder/core';
-import {
-  arrowPanel,
-  blockName,
-  flowArrows,
-  hasInput,
-  outputsOf,
-  type BlockArrow,
-} from '../src/builder/blockArrows.js';
+import { arrowPanel, blockName, flowArrows, hasInput, outputsOf, type BlockArrow } from '../src/builder/blockArrows.js';
 
 type Flow = model.Flow;
 type Block = model.Block;
@@ -34,12 +27,7 @@ function agent(id: string, next: string, name = id, description = ''): Block {
   return { index: 0, id, kind: 'agent', name, description, arguments: [], next };
 }
 
-function condition(
-  id: string,
-  trueRoute: model.Route,
-  falseRoute: model.Route,
-  description = 'Check.',
-): Block {
+function condition(id: string, trueRoute: model.Route, falseRoute: model.Route, description = 'Check.'): Block {
   return { index: 0, id, kind: 'condition', description, true: trueRoute, false: falseRoute };
 }
 
@@ -58,7 +46,11 @@ function loopFlow(falseRoute: model.Route = { to: '3c045e8c-3b6a-5804-b19c-75424
   ]);
 }
 
-function arrowFrom(arrows: readonly BlockArrow[], fromId: string, output: BlockArrow['output']): BlockArrow | undefined {
+function arrowFrom(
+  arrows: readonly BlockArrow[],
+  fromId: string,
+  output: BlockArrow['output'],
+): BlockArrow | undefined {
   return arrows.find((arrow) => arrow.fromId === fromId && arrow.output === output);
 }
 
@@ -97,7 +89,9 @@ describe('F-12 AC-008 forward arrows', () => {
       branchLabel: null,
       roundsLabel: null,
     });
-    expect(arrowFrom(arrows, '3c045e8c-3b6a-5804-b19c-75424d4e43aa', 'next')?.toId).toBe('c2b443aa-3d75-5a54-8874-426073a3fc41');
+    expect(arrowFrom(arrows, '3c045e8c-3b6a-5804-b19c-75424d4e43aa', 'next')?.toId).toBe(
+      'c2b443aa-3d75-5a54-8874-426073a3fc41',
+    );
   });
 
   it('F-12 AC-008 labels the true output of a Condition "true" and its false output "false"', () => {
@@ -130,7 +124,11 @@ describe('F-12 AC-008 return arrows', () => {
   });
 
   it('F-12 AC-008 keeps a return with an unset round limit with no limit label', () => {
-    const falseArrow = arrowFrom(flowArrows(loopFlow({ to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' })), 'c2b443aa-3d75-5a54-8874-426073a3fc41', 'false');
+    const falseArrow = arrowFrom(
+      flowArrows(loopFlow({ to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' })),
+      'c2b443aa-3d75-5a54-8874-426073a3fc41',
+      'false',
+    );
     expect(falseArrow?.isReturn).toBe(true);
     expect(falseArrow?.roundLimit).toBeNull();
     expect(falseArrow?.roundsLabel).toBeNull();
@@ -138,14 +136,26 @@ describe('F-12 AC-008 return arrows', () => {
 
   it('F-12 AC-008 writes the limit as "up to N rounds" for each limit from 1 to 5', () => {
     for (const limit of [1, 2, 3, 4, 5]) {
-      const falseArrow = arrowFrom(flowArrows(loopFlow({ to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', roundLimit: limit })), 'c2b443aa-3d75-5a54-8874-426073a3fc41', 'false');
+      const falseArrow = arrowFrom(
+        flowArrows(loopFlow({ to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', roundLimit: limit })),
+        'c2b443aa-3d75-5a54-8874-426073a3fc41',
+        'false',
+      );
       expect(falseArrow?.roundsLabel).toBe(`up to ${limit} rounds`);
     }
   });
 
   it('F-12 AC-008 an arrow into an End runs forward when the End comes after its source in the arrow order', () => {
-    const flow = flowWith([start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'), condition('41c27e6a-36d4-5f15-bbb3-31419251d0ef', { to: '' }, { to: 'dc76d30c-c949-5210-9231-2848444c3d42' }), end('dc76d30c-c949-5210-9231-2848444c3d42')]);
-    expect(arrowFrom(flowArrows(flow), '41c27e6a-36d4-5f15-bbb3-31419251d0ef', 'false')).toMatchObject({ toId: 'dc76d30c-c949-5210-9231-2848444c3d42', isReturn: false, roundLimit: null });
+    const flow = flowWith([
+      start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'),
+      condition('41c27e6a-36d4-5f15-bbb3-31419251d0ef', { to: '' }, { to: 'dc76d30c-c949-5210-9231-2848444c3d42' }),
+      end('dc76d30c-c949-5210-9231-2848444c3d42'),
+    ]);
+    expect(arrowFrom(flowArrows(flow), '41c27e6a-36d4-5f15-bbb3-31419251d0ef', 'false')).toMatchObject({
+      toId: 'dc76d30c-c949-5210-9231-2848444c3d42',
+      isReturn: false,
+      roundLimit: null,
+    });
   });
 
   it('F-12 AC-008 an arrow into an End is a return when the End comes before its source in the arrow order', () => {
@@ -153,17 +163,29 @@ describe('F-12 AC-008 return arrows', () => {
     // which is earlier, so c2's false route is a return.
     const flow = flowWith([
       start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'),
-      condition('41c27e6a-36d4-5f15-bbb3-31419251d0ef', { to: 'dc76d30c-c949-5210-9231-2848444c3d42' }, { to: '68c39d16-f241-5c87-ba5b-396054d60783' }),
+      condition(
+        '41c27e6a-36d4-5f15-bbb3-31419251d0ef',
+        { to: 'dc76d30c-c949-5210-9231-2848444c3d42' },
+        { to: '68c39d16-f241-5c87-ba5b-396054d60783' },
+      ),
       condition('68c39d16-f241-5c87-ba5b-396054d60783', { to: '' }, { to: 'dc76d30c-c949-5210-9231-2848444c3d42' }),
       end('dc76d30c-c949-5210-9231-2848444c3d42'),
     ]);
-    expect(arrowFrom(flowArrows(flow), '68c39d16-f241-5c87-ba5b-396054d60783', 'false')).toMatchObject({ toId: 'dc76d30c-c949-5210-9231-2848444c3d42', isReturn: true, roundLimit: null });
+    expect(arrowFrom(flowArrows(flow), '68c39d16-f241-5c87-ba5b-396054d60783', 'false')).toMatchObject({
+      toId: 'dc76d30c-c949-5210-9231-2848444c3d42',
+      isReturn: true,
+      roundLimit: null,
+    });
   });
 
   it('F-12 AC-008 treats a link to the source block itself as a return', () => {
     const flow = flowWith([
       start('b37d90e6-d1ca-536d-9a73-4137aeec6b9b', '3c045e8c-3b6a-5804-b19c-75424d4e43aa'),
-      condition('3c045e8c-3b6a-5804-b19c-75424d4e43aa', { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' }, { to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' }),
+      condition(
+        '3c045e8c-3b6a-5804-b19c-75424d4e43aa',
+        { to: 'c2b443aa-3d75-5a54-8874-426073a3fc41' },
+        { to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa' },
+      ),
       end('c2b443aa-3d75-5a54-8874-426073a3fc41'),
     ]);
     expect(arrowFrom(flowArrows(flow), '3c045e8c-3b6a-5804-b19c-75424d4e43aa', 'false')?.isReturn).toBe(true);
@@ -182,7 +204,10 @@ describe('F-12 AC-020 outputs with no arrow', () => {
   });
 
   it('F-12 AC-020 skips an arrow to a block that is not in the flow', () => {
-    const flow = flowWith([start('b37d90e6-d1ca-536d-9a73-4137aeec6b9b', 'e7e460f1-2436-540b-a6bb-31ed944a43fe'), end('3c045e8c-3b6a-5804-b19c-75424d4e43aa')]);
+    const flow = flowWith([
+      start('b37d90e6-d1ca-536d-9a73-4137aeec6b9b', 'e7e460f1-2436-540b-a6bb-31ed944a43fe'),
+      end('3c045e8c-3b6a-5804-b19c-75424d4e43aa'),
+    ]);
     expect(flowArrows(flow)).toEqual([]);
   });
 
@@ -200,7 +225,11 @@ describe('F-12 AC-011 arrow panel data', () => {
     const flow = flowWith([
       start('b37d90e6-d1ca-536d-9a73-4137aeec6b9b', '3c045e8c-3b6a-5804-b19c-75424d4e43aa'),
       agent('3c045e8c-3b6a-5804-b19c-75424d4e43aa', 'c2b443aa-3d75-5a54-8874-426073a3fc41', 'planner'),
-      condition('c2b443aa-3d75-5a54-8874-426073a3fc41', { to: 'bf4df531-9a24-5612-8519-d9ed8b883586' }, { to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', roundLimit: 2 }),
+      condition(
+        'c2b443aa-3d75-5a54-8874-426073a3fc41',
+        { to: 'bf4df531-9a24-5612-8519-d9ed8b883586' },
+        { to: '3c045e8c-3b6a-5804-b19c-75424d4e43aa', roundLimit: 2 },
+      ),
       end('bf4df531-9a24-5612-8519-d9ed8b883586'),
     ]);
     const arrow = arrowFrom(flowArrows(flow), fromId, output);
@@ -216,7 +245,9 @@ describe('F-12 AC-011 arrow panel data', () => {
   });
 
   it('F-12 AC-011 names a Condition without a description plainly', () => {
-    expect(blockName(condition('c2b443aa-3d75-5a54-8874-426073a3fc41', { to: '' }, { stop: true }, ''))).toBe('Condition');
+    expect(blockName(condition('c2b443aa-3d75-5a54-8874-426073a3fc41', { to: '' }, { stop: true }, ''))).toBe(
+      'Condition',
+    );
   });
 
   it('F-12 AC-011 throws when the arrow names a block the flow does not have', () => {
@@ -226,7 +257,9 @@ describe('F-12 AC-011 arrow panel data', () => {
     if (arrow === undefined) {
       return;
     }
-    expect(() => arrowPanel(flowWith([end('bf4df531-9a24-5612-8519-d9ed8b883586')]), arrow)).toThrow(/names a block the flow does not have/);
+    expect(() => arrowPanel(flowWith([end('bf4df531-9a24-5612-8519-d9ed8b883586')]), arrow)).toThrow(
+      /names a block the flow does not have/,
+    );
   });
 });
 

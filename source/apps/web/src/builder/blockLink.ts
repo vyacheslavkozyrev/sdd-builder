@@ -11,9 +11,7 @@ export type Block = model.Block;
 
 // The result of a link: the flow with the new arrow, or the reason the link was refused. A refused
 // link leaves the flow as it was.
-export type LinkResult =
-  | { readonly ok: true; readonly flow: Flow }
-  | { readonly ok: false; readonly reason: string };
+export type LinkResult = { readonly ok: true; readonly flow: Flow } | { readonly ok: false; readonly reason: string };
 
 // Links an output of a block to a block of the same flow (AC-012). A return to an earlier block
 // is set with no round limit (AC-017): the block's panel shows it as incomplete until a limit is

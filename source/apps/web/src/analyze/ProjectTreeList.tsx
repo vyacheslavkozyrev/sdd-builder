@@ -46,7 +46,11 @@ export function ProjectTreeList({ nodes }: ProjectTreeListProps) {
       {treeRows(nodes).map((row) => (
         <Box component="li" key={row.path} sx={styles.row(row.depth, row.folder)}>
           <Box component="span">{row.name}</Box>
-          {row.rule ? <Box component="span" sx={styles.tag}>rule</Box> : null}
+          {row.rule ? (
+            <Box component="span" sx={styles.tag}>
+              rule
+            </Box>
+          ) : null}
         </Box>
       ))}
     </Box>

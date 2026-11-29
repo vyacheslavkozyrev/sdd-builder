@@ -148,11 +148,16 @@ describe('F-05 layouts: the agent file layout', () => {
   });
 
   it('F-05 AC-022 writes the rule tags of the block as one comma-separated list under Rule tags, in their order', () => {
-    expect(section(render(agentOf({ ruleTags: ruleTags('8f99cc27-78ab-5895-8637-5c13d7429593', 'fc7318c7-863c-5a34-9269-e28c8dd30284') })), '## Rule tags')).toEqual([
-      '',
-      'style-guide, naming',
-      '',
-    ]);
+    expect(
+      section(
+        render(
+          agentOf({
+            ruleTags: ruleTags('8f99cc27-78ab-5895-8637-5c13d7429593', 'fc7318c7-863c-5a34-9269-e28c8dd30284'),
+          }),
+        ),
+        '## Rule tags',
+      ),
+    ).toEqual(['', 'style-guide, naming', '']);
   });
 
   it('F-05 AC-022 writes none under Rule tags when the block has no rule tags', () => {

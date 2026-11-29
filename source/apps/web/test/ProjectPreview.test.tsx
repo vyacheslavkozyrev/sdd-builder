@@ -2,7 +2,12 @@
 import { ThemeProvider } from '@mui/material/styles';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { analysisError, analysisResult, type AnalysisResult, type AnalysisState } from '../src/analyze/analysisState.js';
+import {
+  analysisError,
+  analysisResult,
+  type AnalysisResult,
+  type AnalysisState,
+} from '../src/analyze/analysisState.js';
 import { ProjectPreview } from '../src/analyze/ProjectPreview.js';
 import { countFiles, fileCountText } from '../src/analyze/ProjectTreeList.js';
 import { getProjectPreviewStyles } from '../src/analyze/projectPreviewStyles.js';
@@ -97,7 +102,11 @@ describe('F-13 AC-025 Generate and download stays disabled with its reason', () 
   const cases: ReadonlyArray<[string, AnalysisState, string]> = [
     ['not run', { kind: 'not-run' }, 'Run Analyze first'],
     ['out of date', analysisResult('older-configuration', review('ok')), 'Run Analyze first'],
-    ['a blocker', analysisResult(KEY, review('ok', [{ severity: 'blocker', subject: 'Idea', message: 'Empty.' }])), 'Fix the blocker to generate'],
+    [
+      'a blocker',
+      analysisResult(KEY, review('ok', [{ severity: 'blocker', subject: 'Idea', message: 'Empty.' }])),
+      'Fix the blocker to generate',
+    ],
     ['a failed review', analysisResult(KEY, review('failed')), 'Analysis failed. Analyze again to generate.'],
     ['an error', analysisError(KEY, 429, {}), 'Run Analyze first'],
   ];

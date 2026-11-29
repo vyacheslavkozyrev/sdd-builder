@@ -42,7 +42,10 @@ function pipelineOf(...flows: Flow[]): Pipeline {
 
 // Two flows: plan (selected in most tests) and build, so a name can clash with another flow.
 function twoFlows(): Pipeline {
-  return pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+  return pipelineOf(
+    flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  );
 }
 
 function renderPanel(pipelineState: Pipeline, flowId = 'ea3211a4-b64b-5204-9451-6fe12fd7c655') {
@@ -134,7 +137,10 @@ describe('F-11 AC-020 name', () => {
 
   it('F-11 AC-020 refuses a name that another flow has with no error shown, and keeps the saved name', () => {
     const pipelineState = twoFlows();
-    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'name', value: 'Build' });
+    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'name',
+      value: 'Build',
+    });
     const { onChange } = renderPanel(pipelineState);
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Build' } });
@@ -158,7 +164,10 @@ describe('F-11 AC-021 description', () => {
   it('F-11 AC-021 refuses a description longer than 1000 characters and keeps the saved one', () => {
     const pipelineState = twoFlows();
     const longText = 'd'.repeat(1001);
-    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'description', value: longText });
+    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'description',
+      value: longText,
+    });
     const { onChange } = renderPanel(pipelineState);
 
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: longText } });
@@ -195,7 +204,10 @@ describe('F-11 AC-022 body', () => {
   it('F-11 AC-022 refuses a body of 1001 characters with the parser reason under the field, and keeps the saved body and its counter', () => {
     const pipelineState = twoFlows();
     const longBody = 'b'.repeat(1001);
-    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'body', value: longBody });
+    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'body',
+      value: longBody,
+    });
     const { onChange } = renderPanel(pipelineState);
 
     fireEvent.change(screen.getByLabelText('Body · required'), { target: { value: longBody } });
@@ -236,7 +248,13 @@ describe('F-11 AC-023 model', () => {
   });
 
   it('F-11 AC-023 unsets the model when the blank option is picked', () => {
-    const pipelineState = pipelineOf({ ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), model: 'opus' }, flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+    const pipelineState = pipelineOf(
+      {
+        ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+        model: 'opus',
+      },
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+    );
     const { onChange } = renderPanel(pipelineState);
 
     fireEvent.change(screen.getByLabelText('Model'), { target: { value: '' } });
@@ -259,7 +277,13 @@ describe('F-11 AC-027 Human approval', () => {
   });
 
   it('F-11 AC-027 unticking the checkbox clears the approval value', () => {
-    const pipelineState = pipelineOf({ ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), approval: true }, flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+    const pipelineState = pipelineOf(
+      {
+        ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+        approval: true,
+      },
+      flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+    );
     const { onChange } = renderPanel(pipelineState);
 
     expect(screen.getByLabelText('Human approval')).toHaveProperty('checked', true);
@@ -359,20 +383,27 @@ describe('F-11 AC-029 delete flow asks first', () => {
 // The flow with one argument, one artifact and one rule tag, for the typing tests: a keystroke must leave
 // each list as it was, so the lists are read before and after each edit.
 function flowWithRows(): Pipeline {
-  return pipelineOf({
-    ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
-    arguments: [{ index: 0, id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: true, hint: 'The first input.' }],
-    artifacts: [{ label: 'plan.md', template: '# Plan' }],
-    ruleTags: [{ index: 0, ruleId: '5d1d8905-7a0e-5281-b85f-92d26b3a346b' }],
-  }, flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+  return pipelineOf(
+    {
+      ...flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      arguments: [{ index: 0, id: 'aab39af1-f7ee-5872-8009-be002cd04380', required: true, hint: 'The first input.' }],
+      artifacts: [{ label: 'plan.md', template: '# Plan' }],
+      ruleTags: [{ index: 0, ruleId: '5d1d8905-7a0e-5281-b85f-92d26b3a346b' }],
+    },
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  );
 }
 
 function listsOf() {
   return {
     argumentTitles: screen.queryAllByText('Arguments').length,
-    arguments: screen.queryAllByRole('group', { name: /^Argument \d+$/ }).map((item) => item.getAttribute('aria-label')),
+    arguments: screen
+      .queryAllByRole('group', { name: /^Argument \d+$/ })
+      .map((item) => item.getAttribute('aria-label')),
     artifactTitles: screen.queryAllByText('Outcome artifacts').length,
-    artifacts: screen.queryAllByRole('group', { name: /^Artifact \d+$/ }).map((item) => item.getAttribute('aria-label')),
+    artifacts: screen
+      .queryAllByRole('group', { name: /^Artifact \d+$/ })
+      .map((item) => item.getAttribute('aria-label')),
     ruleTagTitles: screen.queryAllByText('Rule tags').length,
     ruleTags: screen.queryAllByRole('group', { name: /^Rule tag \d+$/ }).map((item) => item.getAttribute('aria-label')),
   };
@@ -551,7 +582,10 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
 
   it('F-11 (no criterion: Verify device fix 2026-11-24) keeps the optional description error outside the control boxes', () => {
     const pipelineState = twoFlows();
-    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'description', value: 'x'.repeat(1001) });
+    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'description',
+      value: 'x'.repeat(1001),
+    });
     renderPanel(pipelineState);
     const input = screen.getByLabelText('Description');
 
@@ -582,8 +616,16 @@ function wiredFlow(id: string, name: string, next?: string): Flow {
 }
 
 function wiredPipeline(name = 'Demo'): Pipeline {
-  const flows = [wiredFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), wiredFlow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build')];
-  return { name, description: 'A demo pipeline.', arguments: [], flows: flows.map((item, index) => ({ ...item, index })) };
+  const flows = [
+    wiredFlow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    wiredFlow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  ];
+  return {
+    name,
+    description: 'A demo pipeline.',
+    arguments: [],
+    flows: flows.map((item, index) => ({ ...item, index })),
+  };
 }
 
 // The pipeline after Add flow (AC-003): a third flow with a blank body, linked to no other flow.
@@ -604,7 +646,9 @@ describe('F-16 AC-020 typing into the flow body', () => {
     typeBody('Do the Plan work, carefully.');
 
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0]?.[0]).toMatchObject({ flows: [{ body: 'Do the Plan work, carefully.' }, expect.anything()] });
+    expect(onChange.mock.calls[0]?.[0]).toMatchObject({
+      flows: [{ body: 'Do the Plan work, carefully.' }, expect.anything()],
+    });
     expect(screen.getByLabelText('Body · required')).toHaveProperty('value', 'Do the Plan work, carefully.');
   });
 
@@ -661,7 +705,10 @@ describe('F-16 AC-020 typing into the flow body', () => {
   it('F-16 AC-020 refuses a body over the limit, shows the parser reason under the Body field, and returns the field to the saved body', () => {
     const pipelineState = wiredPipeline();
     const tooLong = '😀'.repeat(1001);
-    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', { field: 'body', value: tooLong });
+    const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
+      field: 'body',
+      value: tooLong,
+    });
     const { onChange } = renderPanel(pipelineState);
     const body = screen.getByLabelText('Body · required');
 

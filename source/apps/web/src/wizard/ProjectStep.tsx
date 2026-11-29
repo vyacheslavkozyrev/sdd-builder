@@ -15,8 +15,7 @@ export const IDEA_HELP_LINES = [
   'Nothing is stored between visits. Reloading clears the wizard.',
   'Up to 5,000 characters. Text past the limit is cut.',
 ] as const;
-export const NAME_LIMIT_NOTE =
-  '100 characters: the limit is reached. Text past the limit is cut, also when pasted.';
+export const NAME_LIMIT_NOTE = '100 characters: the limit is reached. Text past the limit is cut, also when pasted.';
 export const IDEA_LIMIT_NOTE = 'The idea is at the limit of 5,000 characters. Text past it is cut, also when pasted.';
 
 const NAME_PLACEHOLDER = 'Name your project';

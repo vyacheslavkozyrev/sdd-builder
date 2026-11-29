@@ -46,14 +46,20 @@ describe('F-05 layouts: the rule file layout', () => {
 
   it('F-05 AC-024 keeps the line breaks of the text as given, with blank lines and list lines', () => {
     const text = 'First line.\nSecond line.\n\n- item one\n- item two';
-    const files = planGeneration(configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', text)]), TEMPLATES);
+    const files = planGeneration(
+      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', text)]),
+      TEMPLATES,
+    );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
     expect(file?.layout).toBe(`# Style\n\n${text}\n`);
   });
 
   it('F-05 AC-024 writes the heading alone, with no blank line after it, when the rule has no text', () => {
-    const files = planGeneration(configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '')]), TEMPLATES);
+    const files = planGeneration(
+      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '')]),
+      TEMPLATES,
+    );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
     expect(file?.layout).toBe('# Style\n');
@@ -70,7 +76,10 @@ describe('F-05 layouts: the rule file layout', () => {
   });
 
   it('F-05 AC-024 writes the heading alone when the text holds only blank lines', () => {
-    const files = planGeneration(configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '\n \n\t\n')]), TEMPLATES);
+    const files = planGeneration(
+      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '\n \n\t\n')]),
+      TEMPLATES,
+    );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
     expect(file?.layout).toBe('# Style\n');

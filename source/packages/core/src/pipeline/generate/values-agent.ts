@@ -17,8 +17,7 @@ export function agentValues(agent: AgentBlock, rules: readonly Rule[] = []): Rec
     agentDescription: quotedText(inlineText(agent.description)),
     agentPurpose: inlineText(agent.description),
     agentModel: agent.model === undefined ? '' : `\nmodel: ${agent.model}`,
-    agentTools:
-      agent.tools === undefined || agent.tools.length === 0 ? '' : `\ntools: ${yamlToolsText(agent.tools)}`,
+    agentTools: agent.tools === undefined || agent.tools.length === 0 ? '' : `\ntools: ${yamlToolsText(agent.tools)}`,
     agentBody: instructionsText(agent.body ?? ''),
     agentArguments: argumentsText(agent.arguments),
     agentRuleTags: ruleTagsText(agent.ruleTags, rules),

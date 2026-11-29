@@ -136,11 +136,7 @@ export function ConditionPanel({
               value={shownDescription}
               onChange={(event) => {
                 const value = event.target.value;
-                settle(
-                  'description',
-                  editConditionDescription(pipelineState, rules, flow.id, block.id, value),
-                  value,
-                );
+                settle('description', editConditionDescription(pipelineState, rules, flow.id, block.id, value), value);
               }}
               sx={styles.field}
               slotProps={{
@@ -189,11 +185,7 @@ export function ConditionPanel({
                   value={shownRoundLimit}
                   onChange={(event) => {
                     const value = event.target.value;
-                    settle(
-                      'roundLimit',
-                      setConditionRoundLimit(pipelineState, rules, flow.id, block.id, value),
-                      value,
-                    );
+                    settle('roundLimit', setConditionRoundLimit(pipelineState, rules, flow.id, block.id, value), value);
                   }}
                   sx={styles.roundField}
                   slotProps={{ htmlInput: { 'aria-describedby': describedBy('roundLimit') } }}

@@ -45,7 +45,11 @@ export function commandFileRule(config: ProjectConfig): PositionedFinding[] {
     }
     if (codePoints(fileName) > FILE_NAME_MAX) {
       findings.push(
-        blocker(LENGTH_RULE, flow, `flow ${flow.id} gives a command file name longer than ${FILE_NAME_MAX} characters: shorten its name`),
+        blocker(
+          LENGTH_RULE,
+          flow,
+          `flow ${flow.id} gives a command file name longer than ${FILE_NAME_MAX} characters: shorten its name`,
+        ),
       );
       continue;
     }
@@ -60,7 +64,11 @@ export function commandFileRule(config: ProjectConfig): PositionedFinding[] {
       owners.set(fileName, flow);
     } else {
       findings.push(
-        blocker(CLASH_RULE, flow, `flow ${flow.id} gives the command file ${fileName}.md, the same as flow ${owner.id}`),
+        blocker(
+          CLASH_RULE,
+          flow,
+          `flow ${flow.id} gives the command file ${fileName}.md, the same as flow ${owner.id}`,
+        ),
       );
     }
   }

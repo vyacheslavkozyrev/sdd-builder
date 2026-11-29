@@ -43,7 +43,7 @@ spec/specifications/  one folder per feature; F-00-template is the starting poin
 cd source
 npm install
 npm run typecheck
-source/scripts/task-check.sh      # type check + tests of the whole workspace
+source/scripts/task-check.sh      # type check, lint, format check and tests of the whole workspace
 ```
 
 ## Commands and agents

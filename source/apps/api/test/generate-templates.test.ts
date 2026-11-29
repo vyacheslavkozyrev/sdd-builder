@@ -28,7 +28,9 @@ function fixtureRoot(files: Record<string, string>): string {
 }
 
 // A complete fixture: a manifest with one base layout and the four Claude Code layouts.
-function completeFixture(manifest: string = JSON.stringify([{ path: 'CLAUDE.md', layout: 'base/CLAUDE.md' }])): Record<string, string> {
+function completeFixture(
+  manifest: string = JSON.stringify([{ path: 'CLAUDE.md', layout: 'base/CLAUDE.md' }]),
+): Record<string, string> {
   return {
     'base/manifest.json': manifest,
     'base/CLAUDE.md': 'base text',
@@ -131,7 +133,9 @@ describe('F-15 AC-002 a manifest that is not a list of { path, layout } throws',
   ])('refuses a manifest that is %s', (_label, manifest) => {
     const root = fixtureRoot(completeFixture(manifest));
 
-    expect(() => loadTemplates(root)).toThrowError(`Invalid template manifest ${join(root, 'base/manifest.json')}: expected a list`);
+    expect(() => loadTemplates(root)).toThrowError(
+      `Invalid template manifest ${join(root, 'base/manifest.json')}: expected a list`,
+    );
   });
 
   it('gives an empty base list for an empty manifest', () => {

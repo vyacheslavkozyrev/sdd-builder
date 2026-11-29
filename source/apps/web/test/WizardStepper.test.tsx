@@ -70,7 +70,10 @@ describe('F-08 AC-003 the stepper is not clickable', () => {
   });
 
   it('F-08 AC-003 negative case: the source uses no StepButton and no click handler', () => {
-    const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/wizard/WizardStepper.tsx'), 'utf8');
+    const source = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../src/wizard/WizardStepper.tsx'),
+      'utf8',
+    );
     expect(source).not.toMatch(/StepButton/);
     expect(source).not.toMatch(/onClick/);
   });

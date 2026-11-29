@@ -26,13 +26,10 @@ describe('F-09 AC-003 name limit', () => {
     [100, 100],
     [101, 100],
   ];
-  it.each(nameCases)(
-    'F-09 AC-003 cuts a %i-character name to %i code points',
-    (length, kept) => {
-      const name = 'a'.repeat(length);
-      expect(codePointCount(limitToCodePoints(name, NAME_LIMIT))).toBe(kept);
-    },
-  );
+  it.each(nameCases)('F-09 AC-003 cuts a %i-character name to %i code points', (length, kept) => {
+    const name = 'a'.repeat(length);
+    expect(codePointCount(limitToCodePoints(name, NAME_LIMIT))).toBe(kept);
+  });
 
   it('F-09 AC-003 keeps the characters up to 100 for a paste that crosses the limit', () => {
     const typed = 'n'.repeat(95);

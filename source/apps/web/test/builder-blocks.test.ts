@@ -53,7 +53,7 @@ describe('F-12 AC-002 adding a block', () => {
     },
   );
 
-  it('F-12 (no criterion: Verify device fix 2026-11-24) puts a non-End block before the flow\'s Ends and an End at the end', () => {
+  it("F-12 (no criterion: Verify device fix 2026-11-24) puts a non-End block before the flow's Ends and an End at the end", () => {
     const withEnd = flowWith(PLAN, [startBlock(START, 0), endBlock(END, 1)]);
     const condition = addBlock(withEnd, 'condition');
     expect(condition.flow.blocks.map((block) => block.kind)).toEqual(['start', 'condition', 'end']);
@@ -107,7 +107,7 @@ describe('F-12 AC-002 adding a block', () => {
     });
   });
 
-  it('F-12 AC-002 adds an Agent before the flow\'s End, and the blocks take their positions as index', () => {
+  it("F-12 AC-002 adds an Agent before the flow's End, and the blocks take their positions as index", () => {
     const before = flowWith(PLAN, [startBlock(START, 0), endBlock(END, 4)]);
     const result = addBlock(before, 'agent');
     expect(result.flow.blocks.map((block) => block.id)).toEqual([START, result.blockId, END]);

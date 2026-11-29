@@ -70,28 +70,23 @@ const refusals: { label: string; body: string; error: string; problems: string[]
     label: 'a flat schemaVersion 1 body',
     body: '{"schemaVersion":1,"name":"Project","idea":"A small web app"}',
     error: 'The project config is not valid',
-    problems: [
-      'schemaVersion: must be the number 2, got a number',
-      'rules: is required',
-      'pipeline: is required',
-    ],
+    problems: ['schemaVersion: must be the number 2, got a number', 'rules: is required', 'pipeline: is required'],
   },
 ];
 
 describe('F-14 analyze body', () => {
-  it.each(refusals)('F-14 AC-005 AC-006 AC-007 AC-008 refuses $label with 400 and no model call', async ({
-    body,
-    error,
-    problems,
-  }) => {
-    const { response, text, calls } = await post(body);
-    const reply: unknown = JSON.parse(text);
+  it.each(refusals)(
+    'F-14 AC-005 AC-006 AC-007 AC-008 refuses $label with 400 and no model call',
+    async ({ body, error, problems }) => {
+      const { response, text, calls } = await post(body);
+      const reply: unknown = JSON.parse(text);
 
-    expect(response.status).toBe(400);
-    expect(response.headers.get('Content-Type')).toContain('application/json');
-    expect(reply).toEqual(problems === null ? { error } : { error, problems });
-    expect(calls.analyze).toBe(0);
-  });
+      expect(response.status).toBe(400);
+      expect(response.headers.get('Content-Type')).toContain('application/json');
+      expect(reply).toEqual(problems === null ? { error } : { error, problems });
+      expect(calls.analyze).toBe(0);
+    },
+  );
 
   it('F-14 AC-006 does not refuse a config the parser accepts', async () => {
     const { response } = await post(JSON.stringify(validConfig()));

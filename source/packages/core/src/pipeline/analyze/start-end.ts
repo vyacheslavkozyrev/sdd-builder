@@ -1,5 +1,5 @@
 import { blockPath, flowPath, FLOWS_PATH } from '../check/paths.js';
-import type { Block, Flow, ProjectConfig } from '../model.js';
+import type { Flow, ProjectConfig } from '../model.js';
 import type { PositionedFinding, Position } from './finding.js';
 
 // Each flow has one Start block and at least one End block (F-03 AC-001 to AC-006). A second Start is refused at

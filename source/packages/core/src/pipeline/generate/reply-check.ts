@@ -42,9 +42,7 @@ export function checkReply(plan: GeneratedPlan, reply: ReadonlyMap<string, unkno
       findings.push({ path, message: 'is not in the plan' });
     }
   }
-  return findings.sort(
-    (a, b) => compareCodePoints(a.path, b.path) || compareCodePoints(a.message, b.message),
-  );
+  return findings.sort((a, b) => compareCodePoints(a.path, b.path) || compareCodePoints(a.message, b.message));
 }
 
 // The findings of one planned file's value: a value that is not a string, an empty text, or else a placeholder left in

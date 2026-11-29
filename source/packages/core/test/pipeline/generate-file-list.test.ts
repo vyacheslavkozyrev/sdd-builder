@@ -63,7 +63,10 @@ function configWith(flows: readonly Flow[], rules: ProjectConfig['rules']): Proj
 
 describe('F-04 listFiles', () => {
   it('F-04 AC-001 plans the base files, pipeline.md, the flow command, the agent file and the rule file', () => {
-    const config = { ...validConfig(), rules: [{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it plain.' }] };
+    const config = {
+      ...validConfig(),
+      rules: [{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it plain.' }],
+    };
     expect(pathsOf(config)).toEqual([
       '.claude/agents/build-agent.md',
       '.claude/commands/build.md',
@@ -76,7 +79,11 @@ describe('F-04 listFiles', () => {
 
   it('F-04 AC-002 plans one command file per flow named by its flow name, plus pipeline.md', () => {
     const config = configWith(
-      [flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify'), flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'plan-agent', 'Plan'), flowNamed('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 2, 'build-agent', 'Build')],
+      [
+        flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify'),
+        flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'plan-agent', 'Plan'),
+        flowNamed('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 2, 'build-agent', 'Build'),
+      ],
       [],
     );
     const commands = pathsOf(config).filter((path) => path.startsWith('.claude/commands/'));
@@ -96,7 +103,10 @@ describe('F-04 listFiles', () => {
 
   it('F-04 AC-003 plans one agent file per Agent block, named by its name, from every flow', () => {
     const config = configWith(
-      [flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify'), flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'plan-agent', 'Plan')],
+      [
+        flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify'),
+        flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'plan-agent', 'Plan'),
+      ],
       [],
     );
     expect(pathsOf(config).filter((path) => path.startsWith('.claude/agents/'))).toEqual([
@@ -121,9 +131,10 @@ describe('F-04 listFiles', () => {
   });
 
   it('F-04 AC-006 plans only file-safe paths', () => {
-    const config = configWith([flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify')], [
-      { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Plain.' },
-    ]);
+    const config = configWith(
+      [flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify')],
+      [{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Plain.' }],
+    );
     for (const path of pathsOf(config)) {
       expect(isSafePath(path), path).toBe(true);
     }
@@ -144,8 +155,14 @@ describe('F-04 listFiles', () => {
 
   it('F-04 AC-007 sorts the planned files by path in code-point order', () => {
     const config = configWith(
-      [flowNamed('6c7fc739-8d69-5c14-8941-0f59299f8853', 0, 'Zed', 'Zed'), flowNamed('e93a0c3f-4b53-5b4b-b2a8-02bc3303e29a', 1, 'alpha-agent', 'Alpha')],
-      [{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Zeta', text: 'z' }, { index: 1, id: 'fdac7165-b540-5201-bca7-029a056ea40e', title: 'alpha', text: 'a' }],
+      [
+        flowNamed('6c7fc739-8d69-5c14-8941-0f59299f8853', 0, 'Zed', 'Zed'),
+        flowNamed('e93a0c3f-4b53-5b4b-b2a8-02bc3303e29a', 1, 'alpha-agent', 'Alpha'),
+      ],
+      [
+        { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Zeta', text: 'z' },
+        { index: 1, id: 'fdac7165-b540-5201-bca7-029a056ea40e', title: 'alpha', text: 'a' },
+      ],
     );
     const paths = pathsOf(config);
     expect(paths).toEqual([...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
@@ -153,10 +170,13 @@ describe('F-04 listFiles', () => {
   });
 
   it('F-04 AC-007 orders a character beyond the BMP after a BMP letter, as code-point order does', () => {
-    const config = configWith([], [
-      { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: '\u{10400}', text: 'a' },
-      { index: 1, id: 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', title: '\u{FF21}', text: 'b' },
-    ]);
+    const config = configWith(
+      [],
+      [
+        { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: '\u{10400}', text: 'a' },
+        { index: 1, id: 'e345b9a9-48a4-5f13-a7a8-34a0f6722b08', title: '\u{FF21}', text: 'b' },
+      ],
+    );
     const rulePaths = pathsOf(config).filter((path) => path.startsWith('.claude/rules/'));
     expect(rulePaths).toEqual(['.claude/rules/\u{FF41}.md', '.claude/rules/\u{10428}.md']);
   });
@@ -182,7 +202,10 @@ describe('F-04 listFiles', () => {
 
   it('F-04 AC-024 throws a GenerationError when two Agent blocks share one name', () => {
     const config = configWith(
-      [flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'shared-agent', 'Specify'), flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'shared-agent', 'Plan')],
+      [
+        flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'shared-agent', 'Specify'),
+        flowNamed('fc358416-c66a-5fef-9c5e-a282b75cbd92', 1, 'shared-agent', 'Plan'),
+      ],
       [],
     );
     expect(() => listFiles(config, TEMPLATES)).toThrow('.claude/agents/shared-agent.md');
@@ -224,9 +247,10 @@ describe('F-16 AC-029 a rule file takes its name from the rule title, with the r
   });
 
   it('F-16 AC-029 plans the rule file under the title name, and no path holds the rule id', () => {
-    const config = configWith([flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify')], [
-      { index: 0, id: RULE_ID, title: 'Review code', text: 'Check the code.' },
-    ]);
+    const config = configWith(
+      [flowNamed('52ed1bec-f0b1-54bc-8e7b-21076ea2ac3a', 0, 'spec-agent', 'Specify')],
+      [{ index: 0, id: RULE_ID, title: 'Review code', text: 'Check the code.' }],
+    );
     const paths = pathsOf(config);
     expect(paths).toContain('.claude/rules/review-code.md');
     expect(paths.some((path) => path.includes(RULE_ID))).toBe(false);

@@ -10,7 +10,6 @@ import type { FetchFn, RequestFailure } from '../src/analyze/request.js';
 import { postFile } from '../src/analyze/request.js';
 import { loadGenerationTemplates } from '../src/analyze/templates.js';
 import { theme } from '../src/theme.js';
-import type { WizardValues } from '../src/wizard/state.js';
 import { valuesWith } from './wizardValues.js';
 
 afterEach(() => {
@@ -93,7 +92,9 @@ function tickAndAnalyze(): void {
 }
 
 function generateButton(): HTMLButtonElement {
-  return screen.getByRole('button', { name: /Generate and download|Writing the files with the model…/ }) as HTMLButtonElement;
+  return screen.getByRole('button', {
+    name: /Generate and download|Writing the files with the model…/,
+  }) as HTMLButtonElement;
 }
 
 // Runs Analyze and waits for the green result, so Generate is enabled.
@@ -215,7 +216,9 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     tickAndAnalyze();
     await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
-    expect(await screen.findByText('Analysis could not run (200): the service returned an error. Try again later.')).toBeTruthy();
+    expect(
+      await screen.findByText('Analysis could not run (200): the service returned an error. Try again later.'),
+    ).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
   });
 });
@@ -224,9 +227,7 @@ describe('F-13 AC-029 a 422 lists every problem and keeps the entered values', (
   it('lists one line per problem and leaves the wizard values as they were', async () => {
     const recording = recorder();
     const problems = ['The idea is too long.', 'Add a rule block.'];
-    const { fetchFn } = fakeFetch((url) =>
-      url === '/analyze' ? json(GREEN_REPLY) : json({ problems }, 422),
-    );
+    const { fetchFn } = fakeFetch((url) => (url === '/analyze' ? json(GREEN_REPLY) : json({ problems }, 422)));
     const before = JSON.stringify(VALUES);
     renderStep(fetchFn, recording.save);
     tickAndAnalyze();
@@ -301,7 +302,11 @@ describe('F-13 AC-028 postFile reads a zip as bytes and a failure as JSON', () =
 
   it('gives the http error with its status and parsed body', async () => {
     const { fetchFn } = fakeFetch(() => json({ problems: ['x'] }, 422));
-    expect(await postFile('/generate', {}, fetchFn)).toEqual({ kind: 'http-error', status: 422, body: { problems: ['x'] } });
+    expect(await postFile('/generate', {}, fetchFn)).toEqual({
+      kind: 'http-error',
+      status: 422,
+      body: { problems: ['x'] },
+    });
   });
 
   it('gives a network error when the request rejects', async () => {
@@ -316,7 +321,9 @@ describe('F-13 AC-028 postFile reads a zip as bytes and a failure as JSON', () =
 
   it('recognises the zip media type with a parameter and any letter case', async () => {
     const fetchFn: FetchFn = () =>
-      Promise.resolve(new Response(ZIP_BYTES, { status: 200, headers: { 'Content-Type': 'Application/Zip; charset=binary' } }));
+      Promise.resolve(
+        new Response(ZIP_BYTES, { status: 200, headers: { 'Content-Type': 'Application/Zip; charset=binary' } }),
+      );
     const outcome = await postFile('/generate', {}, fetchFn);
     expect(outcome.kind).toBe('file');
   });

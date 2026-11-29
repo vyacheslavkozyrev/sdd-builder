@@ -7,7 +7,12 @@ import { validConfig } from './analyze-fixture.js';
 const RULE = { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it short.' };
 
 // The valid config with its brief set by `brief`. The pipeline is the fixture's, so only the brief varies.
-function withBrief(brief: { name?: string; idea?: string; stack?: Stack; rules?: ProjectConfig['rules'] }): ProjectConfig {
+function withBrief(brief: {
+  name?: string;
+  idea?: string;
+  stack?: Stack;
+  rules?: ProjectConfig['rules'];
+}): ProjectConfig {
   return { ...validConfig(), ...brief };
 }
 
@@ -94,7 +99,9 @@ describe('F-06 AC-002 a blank or absent optional stack field is a warning at sta
   });
 
   it('a stack with no optional field at all gives four warnings in the stack order', () => {
-    expect(findingsOf(withBrief({ name: 'Demo', idea: 'Idea', stack: { language: 'TypeScript' }, rules: [RULE] }))).toEqual([
+    expect(
+      findingsOf(withBrief({ name: 'Demo', idea: 'Idea', stack: { language: 'TypeScript' }, rules: [RULE] })),
+    ).toEqual([
       { severity: 'warning', path: 'stack.framework' },
       { severity: 'warning', path: 'stack.platform' },
       { severity: 'warning', path: 'stack.buildTool' },

@@ -52,7 +52,10 @@ export function flowOf(pipelineState: Pipeline, flowId: string): Flow {
 
 // The count of the last refusal at `position`, or 0 when the last refusal is for another row. A refusal that keeps a
 // row's text keeps the count, so the row is not drawn again; a refusal that reverts the row counts up.
-export function attemptOf(current: { readonly position: number; readonly attempt: number } | undefined, position: number): number {
+export function attemptOf(
+  current: { readonly position: number; readonly attempt: number } | undefined,
+  position: number,
+): number {
   return current !== undefined && current.position === position ? current.attempt : 0;
 }
 
@@ -68,7 +71,10 @@ export function settledRefusal<
 
 // The refusal left when the row at `position` is removed. A refusal above it stays, since its row keeps its place and
 // its blank text; a refusal at or below it goes, and the rows that move up are drawn from their saved values.
-export function removedRefusal<T extends { readonly position: number }>(current: T | undefined, position: number): T | undefined {
+export function removedRefusal<T extends { readonly position: number }>(
+  current: T | undefined,
+  position: number,
+): T | undefined {
   return current !== undefined && current.position < position ? current : undefined;
 }
 

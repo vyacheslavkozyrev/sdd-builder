@@ -50,7 +50,9 @@ describe('F-04 renderLayout', () => {
 
   it('F-04 AC-013 names the placeholder and the path in the message of a missing value', () => {
     expect(() => renderLayout('{{unknownName}}', {}, PATH)).toThrow(GenerationError);
-    expect(() => renderLayout('{{unknownName}}', {}, PATH)).toThrow(`the layout of ${PATH} uses the placeholder {{unknownName}}, which has no value`);
+    expect(() => renderLayout('{{unknownName}}', {}, PATH)).toThrow(
+      `the layout of ${PATH} uses the placeholder {{unknownName}}, which has no value`,
+    );
   });
 
   it('F-04 AC-014 copies a value that holds placeholder text as written, without rendering it again', () => {

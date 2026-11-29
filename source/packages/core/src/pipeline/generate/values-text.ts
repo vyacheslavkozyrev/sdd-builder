@@ -70,7 +70,7 @@ export function yamlToolsText(tools: readonly string[]): string {
 // character, is not empty, and is not a word YAML reads as another type.
 function isPlainYamlScalar(text: string): boolean {
   if (text === '' || /^(?:true|false|yes|no|on|off|null|~)$/i.test(text)) return false;
-  return !/^[\s\-?:,[\]{}#&*!|>'"%@`+.\d]|[\s:]$|: |\s#|[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(text);
+  return !/^[\s\-?:,[\]{}#&*!|>'"%@`+.\d]|[\s:]$|: |\s#|[\p{Cc}\u2028\u2029]/u.test(text);
 }
 
 // A double-quoted YAML string: the backslashes and the quotes inside the text are escaped, and so are the control
@@ -79,9 +79,6 @@ export function quotedText(text: string): string {
   const escaped = text
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
-    .replace(
-      /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,
-      (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
-    );
+    .replace(/[\p{Cc}\u2028\u2029]/gu, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
   return `"${escaped}"`;
 }

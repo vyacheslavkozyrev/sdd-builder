@@ -12,9 +12,7 @@ import { inlineText, linesOf } from './values-text.js';
 // the order of the config (flows in the order of their `next` links, agents in the order of their flows).
 export function baseValues(config: ProjectConfig): Record<string, string> {
   const flows = config.pipeline.flows;
-  const agents = flows
-    .flatMap((flow) => flow.blocks)
-    .filter((block): block is AgentBlock => block.kind === 'agent');
+  const agents = flows.flatMap((flow) => flow.blocks).filter((block): block is AgentBlock => block.kind === 'agent');
 
   return {
     processDiagram: processDiagram(config.pipeline),
@@ -26,7 +24,9 @@ export function baseValues(config: ProjectConfig): Record<string, string> {
     agentList: linesOf(
       agents.map((block) => item(`\`.claude/agents/${block.name}.md\``, inlineText(block.description))),
     ),
-    ruleList: linesOf(config.rules.map((rule) => item(`\`.claude/rules/${ruleFileName(rule)}.md\``, inlineText(rule.title)))),
+    ruleList: linesOf(
+      config.rules.map((rule) => item(`\`.claude/rules/${ruleFileName(rule)}.md\``, inlineText(rule.title))),
+    ),
   };
 }
 

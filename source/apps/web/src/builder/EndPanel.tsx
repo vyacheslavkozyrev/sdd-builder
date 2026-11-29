@@ -133,7 +133,10 @@ export function EndPanel({ pipelineState, rules, flow, block, onChange, findings
               select
               value={block.producedArtifact}
               onChange={(event) => {
-                settle('producedArtifact', editEndArtifact(pipelineState, rules, flow.id, block.id, event.target.value));
+                settle(
+                  'producedArtifact',
+                  editEndArtifact(pipelineState, rules, flow.id, block.id, event.target.value),
+                );
               }}
               sx={styles.select}
               slotProps={{

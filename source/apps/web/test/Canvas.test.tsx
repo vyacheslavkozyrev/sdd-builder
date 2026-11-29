@@ -111,10 +111,7 @@ function nodeIds(): string[] {
 }
 
 // Renders the canvas with a change callback that the test can read.
-function renderCanvas(
-  pipeline: Pipeline,
-  options: { blockedFlowIds?: string[]; selection?: Selection } = {},
-) {
+function renderCanvas(pipeline: Pipeline, options: { blockedFlowIds?: string[]; selection?: Selection } = {}) {
   const onPipelineChange = vi.fn<(next: Pipeline) => void>();
   const onSelect = vi.fn<(selection: Selection) => void>();
   renderWithTheme(
@@ -133,13 +130,25 @@ function renderCanvas(
 function renderWithRerender(pipeline: Pipeline) {
   const noop = (): void => {};
   const view = renderWithTheme(
-    <Canvas pipelineState={pipeline} blockedFlowIds={[]} selection={{ kind: 'pipeline' }} onPipelineChange={noop} onSelect={noop} />,
+    <Canvas
+      pipelineState={pipeline}
+      blockedFlowIds={[]}
+      selection={{ kind: 'pipeline' }}
+      onPipelineChange={noop}
+      onSelect={noop}
+    />,
   );
   return {
     rerender: (next: Pipeline) =>
       view.rerender(
         <ThemeProvider theme={theme}>
-          <Canvas pipelineState={next} blockedFlowIds={[]} selection={{ kind: 'pipeline' }} onPipelineChange={noop} onSelect={noop} />
+          <Canvas
+            pipelineState={next}
+            blockedFlowIds={[]}
+            selection={{ kind: 'pipeline' }}
+            onPipelineChange={noop}
+            onSelect={noop}
+          />
         </ThemeProvider>,
       ),
   };
@@ -194,13 +203,28 @@ describe('F-11 AC-009 empty canvas', () => {
 
 describe('F-11 AC-006 boxes in one row', () => {
   it('F-11 AC-006 draws one box per flow, left to right in pipeline order', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' }), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
-    expect(nodeIds()).toEqual(['2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655']);
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' }),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
+    expect(nodeIds()).toEqual([
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+      '47d4f7c9-a236-5d9b-b5a7-3f4724285515',
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+    ]);
     expect(screen.getByText('47d4f7c9-a236-5d9b-b5a7-3f4724285515')).toBeTruthy();
   });
 
   it('F-11 AC-006 names each box and shows its block count', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { blocks: 3 }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { blocks: 1 })));
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { blocks: 3 }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { blocks: 1 }),
+      ),
+    );
     expect(boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').textContent).toContain('2d8eebb4-9a34-5eae-ae8d-88813520de08');
     expect(boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').textContent).toContain('3 blocks');
     expect(boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655').textContent).toContain('1 block');
@@ -216,14 +240,20 @@ describe('F-11 AC-006 boxes in one row', () => {
 
 describe('F-11 AC-035 red box for a blocked flow', () => {
   it('F-11 AC-035 gives a blocked flow the blocker border and light red fill from the theme', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')), { blockedFlowIds: ['ea3211a4-b64b-5204-9451-6fe12fd7c655'] });
+    renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+      { blockedFlowIds: ['ea3211a4-b64b-5204-9451-6fe12fd7c655'] },
+    );
     const blocked = getComputedStyle(boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
     expect(blocked.borderTopColor).toBe(rgbOf(theme.palette.error.main));
     expect(blocked.backgroundColor).toBe(rgbOf(theme.palette.error.light));
   });
 
   it('F-11 AC-035 leaves an unblocked flow with the normal border and white fill', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')), { blockedFlowIds: ['ea3211a4-b64b-5204-9451-6fe12fd7c655'] });
+    renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+      { blockedFlowIds: ['ea3211a4-b64b-5204-9451-6fe12fd7c655'] },
+    );
     const normal = getComputedStyle(boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08'));
     expect(normal.borderTopColor).toBe(rgbOf(theme.palette.primary.main));
     expect(normal.backgroundColor).toBe(rgbOf(theme.palette.background.paper));
@@ -237,17 +267,26 @@ describe('F-11 AC-035 red box for a blocked flow', () => {
 });
 
 describe('F-11 AC-013 a link is made by a drag from a right point onto a left point', () => {
-  it('F-11 AC-013 wires the drag to dropLink: a drop on another flow\'s left point sets the source next', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+  it("F-11 AC-013 wires the drag to dropLink: a drop on another flow's left point sets the source next", () => {
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     act(() => {
-      flowProps().onConnect?.(dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'));
+      flowProps().onConnect?.(
+        dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'),
+      );
     });
     expect(onPipelineChange).toHaveBeenCalledTimes(1);
-    expect(onPipelineChange.mock.calls[0]?.[0].flows.map((f) => f.next)).toEqual(['ea3211a4-b64b-5204-9451-6fe12fd7c655', undefined]);
+    expect(onPipelineChange.mock.calls[0]?.[0].flows.map((f) => f.next)).toEqual([
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      undefined,
+    ]);
   });
 
   it('F-11 AC-013 a drag without a left point target changes nothing', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     const drops: Connection[] = [
       dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'right'),
       dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', null),
@@ -263,13 +302,17 @@ describe('F-11 AC-013 a link is made by a drag from a right point onto a left po
   });
 
   it('F-11 AC-013 the canvas connects by drag only: nodes are connectable and a click does not connect', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     expect(flowProps().nodesConnectable).toBe(true);
     expect(flowProps().connectOnClick).toBe(false);
   });
 
   it('F-11 AC-013 a drag starts only at a right point: the left point cannot start a link', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     const box = boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655');
     expect(box.querySelector('.react-flow__handle-right.connectablestart')).not.toBeNull();
     expect(box.querySelector('.react-flow__handle-left.connectablestart')).toBeNull();
@@ -279,16 +322,28 @@ describe('F-11 AC-013 a link is made by a drag from a right point onto a left po
 describe('F-11 AC-016 an arrow end moves by a drag onto a point', () => {
   it('F-11 AC-016 wires the target end drag to the repoint: the source next moves to the new target', () => {
     const { onPipelineChange } = renderCanvas(
-      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515')),
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      ),
     );
-    dragArrowEnd('target', arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'left'));
+    dragArrowEnd(
+      'target',
+      arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'left'),
+    );
     expect(onPipelineChange).toHaveBeenCalledTimes(1);
     expect(onPipelineChange.mock.calls[0]?.[0].flows[0]?.next).toBe('47d4f7c9-a236-5d9b-b5a7-3f4724285515');
   });
 
   it('F-11 AC-016 wires the source end drag to the repoint: the arrow starts from the new flow', () => {
     const { onPipelineChange } = renderCanvas(
-      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515')),
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      ),
     );
     dragArrowEnd('source', arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), {
       source: '47d4f7c9-a236-5d9b-b5a7-3f4724285515',
@@ -302,7 +357,13 @@ describe('F-11 AC-016 an arrow end moves by a drag onto a point', () => {
   });
 
   it('F-11 AC-016 a drag of an arrow end onto a flow body changes nothing', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      ),
+    );
     dragArrowEnd('target', arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), {
       source: '2d8eebb4-9a34-5eae-ae8d-88813520de08',
       sourceHandle: 'right',
@@ -315,19 +376,38 @@ describe('F-11 AC-016 an arrow end moves by a drag onto a point', () => {
 
 describe('F-11 AC-014 a refused drag shows its reason in the band', () => {
   it('F-11 AC-014 shows the reason of a second outgoing arrow and draws no new arrow', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' }), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: '47d4f7c9-a236-5d9b-b5a7-3f4724285515' }),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
     act(() => {
-      flowProps().onConnect?.(dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'));
+      flowProps().onConnect?.(
+        dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'),
+      );
     });
     expect(onPipelineChange).not.toHaveBeenCalled();
-    expect(bandText()).toBe('Refused · flow "2d8eebb4-9a34-5eae-ae8d-88813520de08" already has an outgoing arrow to "47d4f7c9-a236-5d9b-b5a7-3f4724285515"; remove it before adding another');
-    expect(flowProps().edges?.map((edge) => edge.id)).toEqual(['2d8eebb4-9a34-5eae-ae8d-88813520de08->47d4f7c9-a236-5d9b-b5a7-3f4724285515']);
+    expect(bandText()).toBe(
+      'Refused · flow "2d8eebb4-9a34-5eae-ae8d-88813520de08" already has an outgoing arrow to "47d4f7c9-a236-5d9b-b5a7-3f4724285515"; remove it before adding another',
+    );
+    expect(flowProps().edges?.map((edge) => edge.id)).toEqual([
+      '2d8eebb4-9a34-5eae-ae8d-88813520de08->47d4f7c9-a236-5d9b-b5a7-3f4724285515',
+    ]);
   });
 
   it('F-11 AC-014 shows the reason of a loop', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
     act(() => {
-      flowProps().onConnect?.(dragTo('ea3211a4-b64b-5204-9451-6fe12fd7c655', '2d8eebb4-9a34-5eae-ae8d-88813520de08', 'left'));
+      flowProps().onConnect?.(
+        dragTo('ea3211a4-b64b-5204-9451-6fe12fd7c655', '2d8eebb4-9a34-5eae-ae8d-88813520de08', 'left'),
+      );
     });
     expect(onPipelineChange).not.toHaveBeenCalled();
     expect(bandText()).toContain('would make a loop');
@@ -335,21 +415,41 @@ describe('F-11 AC-014 a refused drag shows its reason in the band', () => {
 
   it('F-11 AC-014 shows the reason of a refused repoint', () => {
     const { onPipelineChange } = renderCanvas(
-      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' })),
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' }),
+      ),
     );
-    dragArrowEnd('source', arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'), dragTo('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'));
+    dragArrowEnd(
+      'source',
+      arrowOf('2d8eebb4-9a34-5eae-ae8d-88813520de08', 'ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      dragTo('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'),
+    );
     expect(onPipelineChange).not.toHaveBeenCalled();
-    expect(bandText()).toBe('Refused · flow "47d4f7c9-a236-5d9b-b5a7-3f4724285515" already has an outgoing arrow to "2d8eebb4-9a34-5eae-ae8d-88813520de08"; remove it before adding another');
+    expect(bandText()).toBe(
+      'Refused · flow "47d4f7c9-a236-5d9b-b5a7-3f4724285515" already has an outgoing arrow to "2d8eebb4-9a34-5eae-ae8d-88813520de08"; remove it before adding another',
+    );
   });
 
   it('F-11 AC-014 clears the refusal when a later drag is accepted', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+        flow('47d4f7c9-a236-5d9b-b5a7-3f4724285515'),
+      ),
+    );
     act(() => {
-      flowProps().onConnect?.(dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'left'));
+      flowProps().onConnect?.(
+        dragTo('2d8eebb4-9a34-5eae-ae8d-88813520de08', '47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'left'),
+      );
     });
     expect(bandText()).toContain('Refused');
     act(() => {
-      flowProps().onConnect?.(dragTo('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'));
+      flowProps().onConnect?.(
+        dragTo('47d4f7c9-a236-5d9b-b5a7-3f4724285515', 'ea3211a4-b64b-5204-9451-6fe12fd7c655', 'left'),
+      );
     });
     expect(onPipelineChange).toHaveBeenCalledTimes(1);
     expect(bandText()).toBe('');
@@ -358,19 +458,42 @@ describe('F-11 AC-014 a refused drag shows its reason in the band', () => {
 
 describe('F-11 AC-042 the canvas reports the selection of a box, an arrow or the empty canvas', () => {
   it('F-11 AC-042 a click on a flow box selects that flow', () => {
-    const { onSelect } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onSelect } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
     act(() => {
-      flowProps().onNodeClick?.({} as Parameters<NodeClick>[0], { id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' } as Parameters<NodeClick>[1]);
+      flowProps().onNodeClick?.(
+        {} as Parameters<NodeClick>[0],
+        { id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' } as Parameters<NodeClick>[1],
+      );
     });
     expect(onSelect).toHaveBeenLastCalledWith({ kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' });
   });
 
   it('F-11 AC-042 a click on an arrow selects that arrow by its two flows', () => {
-    const { onSelect } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onSelect } = renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
     act(() => {
-      flowProps().onEdgeClick?.({} as Parameters<EdgeClick>[0], { id: '2d8eebb4-9a34-5eae-ae8d-88813520de08->ea3211a4-b64b-5204-9451-6fe12fd7c655', source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' } as Edge);
+      flowProps().onEdgeClick?.(
+        {} as Parameters<EdgeClick>[0],
+        {
+          id: '2d8eebb4-9a34-5eae-ae8d-88813520de08->ea3211a4-b64b-5204-9451-6fe12fd7c655',
+          source: '2d8eebb4-9a34-5eae-ae8d-88813520de08',
+          target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        } as Edge,
+      );
     });
-    expect(onSelect).toHaveBeenLastCalledWith({ kind: 'arrow', arrow: { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' } });
+    expect(onSelect).toHaveBeenLastCalledWith({
+      kind: 'arrow',
+      arrow: { source: '2d8eebb4-9a34-5eae-ae8d-88813520de08', target: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+    });
   });
 
   it('F-11 AC-042 a click on the empty canvas selects the pipeline', () => {
@@ -394,9 +517,15 @@ function edgeOf(id: string): Edge {
 
 describe('F-11 AC-042 the selected box and arrow are drawn with the selected style', () => {
   it('F-11 AC-042 the selected flow box has the 2 px primary outline; an unselected box does not', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')), {
-      selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
-    });
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+      {
+        selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      },
+    );
     const selected = getComputedStyle(boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
     expect(selected.borderTopColor).toBe(rgbOf(theme.palette.primary.main));
     expect(selected.borderTopWidth).toBe('2px');
@@ -406,8 +535,17 @@ describe('F-11 AC-042 the selected box and arrow are drawn with the selected sty
 
   it('F-11 AC-042 the selected arrow has the primary colour and a 2.5 px stroke; the other arrows do not', () => {
     renderCanvas(
-      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')),
-      { selection: { kind: 'arrow', arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' } } },
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      ),
+      {
+        selection: {
+          kind: 'arrow',
+          arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' },
+        },
+      },
     );
     const selected = edgeOf('ea3211a4-b64b-5204-9451-6fe12fd7c655->a0c3aad4-8765-5b23-8df5-7c03d481233c');
     expect(selected.style).toEqual({ stroke: theme.palette.primary.main, strokeWidth: 2.5 });
@@ -418,7 +556,12 @@ describe('F-11 AC-042 the selected box and arrow are drawn with the selected sty
   });
 
   it('F-11 AC-042 with the pipeline selected no box and no arrow has the selected style', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+    );
     expect(getComputedStyle(boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08')).borderTopWidth).toBe('1.5px');
     expect(getComputedStyle(boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655')).borderTopWidth).toBe('1.5px');
     expect(edgeOf('2d8eebb4-9a34-5eae-ae8d-88813520de08->ea3211a4-b64b-5204-9451-6fe12fd7c655').style).toBeUndefined();
@@ -427,44 +570,72 @@ describe('F-11 AC-042 the selected box and arrow are drawn with the selected sty
 
 describe('F-11 AC-005 boxes are dragged on the canvas and the pipeline is not changed', () => {
   it('F-11 AC-005 every flow box is draggable', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     expect(flowProps().nodesDraggable).toBe(true);
     expect(flowProps().nodes?.every((node) => node.draggable === true)).toBe(true);
   });
 
   it('F-11 AC-005 a drag moves the box where it was dropped and reports no pipeline change', () => {
-    const { onPipelineChange } = renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    const { onPipelineChange } = renderCanvas(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
+    );
     act(() => {
-      flowProps().onNodesChange?.([{ type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false }]);
+      flowProps().onNodesChange?.([
+        { type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false },
+      ]);
     });
     expect(onPipelineChange).not.toHaveBeenCalled();
-    expect(document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style.transform).toBe(
-      'translate(300px,40px)',
-    );
+    expect(
+      document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style
+        .transform,
+    ).toBe('translate(300px,40px)');
   });
 
   it('F-11 AC-005 a dragged place is dropped when the layout changes', () => {
-    const pipeline = pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'));
+    const pipeline = pipelineOf(
+      flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+      flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+    );
     const { rerender } = renderWithRerender(pipeline);
     act(() => {
-      flowProps().onNodesChange?.([{ type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false }]);
+      flowProps().onNodesChange?.([
+        { type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false },
+      ]);
     });
-    rerender(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' })));
-    expect(document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style.transform).toBe(
-      'translate(110px,0px)',
+    rerender(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' }),
+      ),
     );
+    expect(
+      document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style
+        .transform,
+    ).toBe('translate(110px,0px)');
   });
 
   it('F-11 AC-005 a dragged place is not brought back when the layout returns to an earlier one', () => {
-    const { rerender } = renderWithRerender(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
-    act(() => {
-      flowProps().onNodesChange?.([{ type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false }]);
-    });
-    rerender(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' })));
-    rerender(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
-    expect(document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style.transform).toBe(
-      'translate(110px,0px)',
+    const { rerender } = renderWithRerender(
+      pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')),
     );
+    act(() => {
+      flowProps().onNodesChange?.([
+        { type: 'position', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', position: { x: 300, y: 40 }, dragging: false },
+      ]);
+    });
+    rerender(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: '2d8eebb4-9a34-5eae-ae8d-88813520de08' }),
+      ),
+    );
+    rerender(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08'), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')));
+    expect(
+      document.querySelector<HTMLElement>('.react-flow__node[data-id="ea3211a4-b64b-5204-9451-6fe12fd7c655"]')?.style
+        .transform,
+    ).toBe('translate(110px,0px)');
   });
 });
 
@@ -525,11 +696,15 @@ describe('F-11 AC-005 the arrows of a dragged box stay drawn', () => {
     await act(async () => {});
     expect(arrowCount()).toBe(3);
     act(() => {
-      flowProps().onNodesChange?.([{ type: 'position', id: '47d4f7c9-a236-5d9b-b5a7-3f4724285515', position: { x: 150, y: 40 }, dragging: true }]);
+      flowProps().onNodesChange?.([
+        { type: 'position', id: '47d4f7c9-a236-5d9b-b5a7-3f4724285515', position: { x: 150, y: 40 }, dragging: true },
+      ]);
     });
     expect(arrowCount()).toBe(3);
     act(() => {
-      flowProps().onNodesChange?.([{ type: 'position', id: '47d4f7c9-a236-5d9b-b5a7-3f4724285515', position: { x: 160, y: 40 }, dragging: false }]);
+      flowProps().onNodesChange?.([
+        { type: 'position', id: '47d4f7c9-a236-5d9b-b5a7-3f4724285515', position: { x: 160, y: 40 }, dragging: false },
+      ]);
     });
     expect(arrowCount()).toBe(3);
   });
@@ -537,11 +712,19 @@ describe('F-11 AC-005 the arrows of a dragged box stay drawn', () => {
 
 describe('F-11 (no criterion: Verify device fix 2026-11-24) the connection points of a selected box are larger', () => {
   it('F-11 Verify device fix 2026-11-24 draws both points of the selected box at 14 px with a 2 px paper ring', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')), {
-      selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
-    });
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+      {
+        selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      },
+    );
     for (const side of ['left', 'right']) {
-      const handle = boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655').querySelector<HTMLElement>(`.react-flow__handle-${side}`);
+      const handle = boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655').querySelector<HTMLElement>(
+        `.react-flow__handle-${side}`,
+      );
       expect(handle).not.toBeNull();
       const style = getComputedStyle(handle as HTMLElement);
       expect(style.width).toBe('14px');
@@ -552,10 +735,18 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) the connection point
   });
 
   it('F-11 Verify device fix 2026-11-24 keeps the library size on the points of a box that is not selected', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655')), {
-      selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
-    });
-    const handle = boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').querySelector<HTMLElement>('.react-flow__handle-right');
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      ),
+      {
+        selection: { kind: 'flow', id: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' },
+      },
+    );
+    const handle = boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').querySelector<HTMLElement>(
+      '.react-flow__handle-right',
+    );
     expect(handle).not.toBeNull();
     expect(handle?.style.width).toBe('');
     expect(handle?.style.height).toBe('');
@@ -565,9 +756,19 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) the connection point
 
 describe('F-11 (no criterion: Verify device fix 2026-11-24) the two ends of a selected arrow are larger', () => {
   it('F-11 Verify device fix 2026-11-24 draws the source point and the target point of the selected arrow at 14 px', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')), {
-      selection: { kind: 'arrow', arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' } },
-    });
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      ),
+      {
+        selection: {
+          kind: 'arrow',
+          arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' },
+        },
+      },
+    );
     const ends = [
       boxOf('ea3211a4-b64b-5204-9451-6fe12fd7c655').querySelector<HTMLElement>('.react-flow__handle-right'),
       boxOf('a0c3aad4-8765-5b23-8df5-7c03d481233c').querySelector<HTMLElement>('.react-flow__handle-left'),
@@ -583,9 +784,19 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) the two ends of a se
   });
 
   it('F-11 Verify device fix 2026-11-24 keeps the library size on the other points of the boxes', () => {
-    renderCanvas(pipelineOf(flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }), flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c')), {
-      selection: { kind: 'arrow', arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' } },
-    });
+    renderCanvas(
+      pipelineOf(
+        flow('2d8eebb4-9a34-5eae-ae8d-88813520de08', { next: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' }),
+        flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', { next: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }),
+        flow('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      ),
+      {
+        selection: {
+          kind: 'arrow',
+          arrow: { source: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', target: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' },
+        },
+      },
+    );
     const others = [
       boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').querySelector<HTMLElement>('.react-flow__handle-right'),
       boxOf('2d8eebb4-9a34-5eae-ae8d-88813520de08').querySelector<HTMLElement>('.react-flow__handle-left'),

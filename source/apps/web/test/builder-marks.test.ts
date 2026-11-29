@@ -71,7 +71,10 @@ function placedAt(marks: StructureMarks, path: string): PlacedFinding {
 
 describe('F-11 AC-033 every structural finding goes to a flow box, an arrow, or none', () => {
   it('places the analyzer findings in the analyzer order, with the analyzer messages and no wording of its own', () => {
-    const state = pipelineOf({ ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), body: '', next: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d' }, flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+    const state = pipelineOf(
+      { ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), body: '', next: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d' },
+      flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    );
     const marks = structureMarks(state, []);
     expect(marks.findings.map((entry) => entry.finding)).toEqual(analyzerFindings(state));
   });
@@ -79,15 +82,29 @@ describe('F-11 AC-033 every structural finding goes to a flow box, an arrow, or 
   it('places a flow-level finding on the box of its flow', () => {
     const endOnly: Flow = {
       ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
-      blocks: [{ index: 0, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' }],
+      blocks: [
+        {
+          index: 0,
+          id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
+      ],
     };
     const state = pipelineOf(endOnly);
     const marks = structureMarks(state, []);
-    expect(placed(marks, 'must have one Start block, got none').placement).toEqual({ kind: 'flow', flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655' });
+    expect(placed(marks, 'must have one Start block, got none').placement).toEqual({
+      kind: 'flow',
+      flowId: 'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+    });
   });
 
   it('places a finding on a flow next on the arrow whose source is that flow', () => {
-    const state = pipelineOf({ ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), next: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d' });
+    const state = pipelineOf({
+      ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      next: 'f3e6232e-93aa-572e-b8f6-2aa47177dd3d',
+    });
     const marks = structureMarks(state, []);
     const entry = placed(marks, 'must name a flow of this pipeline, got f3e6232e-93aa-572e-b8f6-2aa47177dd3d');
     expect(entry.finding.path).toBe('pipeline.flows.0.next');
@@ -120,26 +137,42 @@ describe('F-11 AC-034 a flow with a blocker is marked on its box', () => {
   });
 
   it('does not mark a flow that has no blocker', () => {
-    const state = pipelineOf(flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), { ...flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'), index: 1, body: '' });
+    const state = pipelineOf(flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), {
+      ...flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      index: 1,
+      body: '',
+    });
     const marks = structureMarks(state, []);
     expect(marks.blockedFlowIds).toEqual(['a0c3aad4-8765-5b23-8df5-7c03d481233c']);
   });
 
   it('marks no box when the pipeline has no blocker', () => {
-    const state = pipelineOf(flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+    const state = pipelineOf(
+      flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+      flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    );
     const marks = structureMarks(state, []);
     expect(marks.blockedFlowIds).toEqual([]);
   });
 
   it('marks an isolated flow as a blocker on its box in a pipeline of more than one flow', () => {
-    const state = pipelineOf(flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'));
+    const state = pipelineOf(
+      flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      flowOf('a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    );
     const isolated = analyzerFindings(state).find(
       (finding) => finding.rule === 'flow-link' && finding.path === 'pipeline.flows.1',
     );
     expect(isolated).toBeDefined();
     const marks = structureMarks(state, []);
-    expect(placedAt(marks, 'pipeline.flows.1').placement).toEqual({ kind: 'flow', flowId: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' });
-    expect(marks.blockedFlowIds).toEqual(['ea3211a4-b64b-5204-9451-6fe12fd7c655', 'a0c3aad4-8765-5b23-8df5-7c03d481233c']);
+    expect(placedAt(marks, 'pipeline.flows.1').placement).toEqual({
+      kind: 'flow',
+      flowId: 'a0c3aad4-8765-5b23-8df5-7c03d481233c',
+    });
+    expect(marks.blockedFlowIds).toEqual([
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      'a0c3aad4-8765-5b23-8df5-7c03d481233c',
+    ]);
   });
 
   it('does not mark a single flow with no next, since the pipeline has one flow', () => {
@@ -162,10 +195,7 @@ describe('F-11 AC-036 a finding with no drawn item is listed, with its path and 
     const state = pipelineOf({ ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), body: '', name: '' });
     const marks = structureMarks(state, []);
     const unplaced = marks.findings.filter((entry) => entry.placement.kind === 'none');
-    expect(unplaced.map((entry) => entry.finding.path)).toEqual([
-      'pipeline.flows.0.name',
-      'pipeline.flows.0.body',
-    ]);
+    expect(unplaced.map((entry) => entry.finding.path)).toEqual(['pipeline.flows.0.name', 'pipeline.flows.0.body']);
   });
 });
 
@@ -210,7 +240,12 @@ function conditionFlow(trueTo: string, roundLimit?: number): Flow {
   return {
     ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
     blocks: [
-      { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'd055ebb0-457c-5c03-944b-bce077a93d07' },
+      {
+        index: 0,
+        id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+        kind: 'start',
+        next: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+      },
       {
         index: 1,
         id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
@@ -228,7 +263,13 @@ function conditionFlow(trueTo: string, roundLimit?: number): Flow {
         true: trueRoute,
         false: { to: '56798844-1cc5-5bad-98ac-69c9f8e75e43' },
       },
-      { index: 3, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+      {
+        index: 3,
+        id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'plan.md',
+      },
     ],
   };
 }
@@ -238,8 +279,19 @@ describe('F-12 AC-045 a finding that names a block is shown on that block, and o
     const dangling: Flow = {
       ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
       blocks: [
-        { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'dd03cd5e-000f-54aa-97f5-38b954b62173' },
-        { index: 1, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+        {
+          index: 0,
+          id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+          kind: 'start',
+          next: 'dd03cd5e-000f-54aa-97f5-38b954b62173',
+        },
+        {
+          index: 1,
+          id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
       ],
     };
     const marks = structureMarks(pipelineOf(dangling), []);
@@ -254,9 +306,28 @@ describe('F-12 AC-045 a finding that names a block is shown on that block, and o
     const noRouteOut: Flow = {
       ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
       blocks: [
-        { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'd055ebb0-457c-5c03-944b-bce077a93d07' },
-        { index: 1, id: 'd055ebb0-457c-5c03-944b-bce077a93d07', kind: 'agent', name: 'plan-work', description: 'Work.', arguments: [], next: '' },
-        { index: 2, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+        {
+          index: 0,
+          id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+          kind: 'start',
+          next: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+        },
+        {
+          index: 1,
+          id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+          kind: 'agent',
+          name: 'plan-work',
+          description: 'Work.',
+          arguments: [],
+          next: '',
+        },
+        {
+          index: 2,
+          id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
       ],
     };
     const marks = structureMarks(pipelineOf(noRouteOut), []);
@@ -297,7 +368,10 @@ describe('F-12 AC-045 a finding that names a block is shown on that block, and o
   });
 
   it('places a route finding of the second flow on an arrow of that flow', () => {
-    const state = pipelineOf(flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'), conditionFlow('d055ebb0-457c-5c03-944b-bce077a93d07'));
+    const state = pipelineOf(
+      flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
+      conditionFlow('d055ebb0-457c-5c03-944b-bce077a93d07'),
+    );
     const marks = structureMarks(state, []);
     expect(placedAt(marks, 'pipeline.flows.1.blocks.2.true.to').placement).toEqual({
       kind: 'block-arrow',
@@ -315,8 +389,22 @@ describe('F-12 AC-046 a flow with a structural problem in its blocks is marked a
       {
         ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
         blocks: [
-          { index: 0, id: 'd055ebb0-457c-5c03-944b-bce077a93d07', kind: 'agent', name: 'plan-work', description: 'Work.', arguments: [], next: '56798844-1cc5-5bad-98ac-69c9f8e75e43' },
-          { index: 1, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+          {
+            index: 0,
+            id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+            kind: 'agent',
+            name: 'plan-work',
+            description: 'Work.',
+            arguments: [],
+            next: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          },
+          {
+            index: 1,
+            id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'plan.md',
+          },
         ],
       },
     ],
@@ -325,8 +413,21 @@ describe('F-12 AC-046 a flow with a structural problem in its blocks is marked a
       {
         ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
         blocks: [
-          { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'd055ebb0-457c-5c03-944b-bce077a93d07' },
-          { index: 1, id: 'd055ebb0-457c-5c03-944b-bce077a93d07', kind: 'agent', name: 'plan-work', description: 'Work.', arguments: [], next: '73b60bc1-1571-5bd8-b203-54190f53a123' },
+          {
+            index: 0,
+            id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+            kind: 'start',
+            next: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+          },
+          {
+            index: 1,
+            id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+            kind: 'agent',
+            name: 'plan-work',
+            description: 'Work.',
+            arguments: [],
+            next: '73b60bc1-1571-5bd8-b203-54190f53a123',
+          },
         ],
       },
     ],
@@ -335,9 +436,28 @@ describe('F-12 AC-046 a flow with a structural problem in its blocks is marked a
       {
         ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
         blocks: [
-          { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: '56798844-1cc5-5bad-98ac-69c9f8e75e43' },
-          { index: 1, id: '8366e2d8-780b-5f77-9e0c-f68f6b0608dd', kind: 'agent', name: 'plan-orphan', description: 'Work.', arguments: [], next: '56798844-1cc5-5bad-98ac-69c9f8e75e43' },
-          { index: 2, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+          {
+            index: 0,
+            id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+            kind: 'start',
+            next: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          },
+          {
+            index: 1,
+            id: '8366e2d8-780b-5f77-9e0c-f68f6b0608dd',
+            kind: 'agent',
+            name: 'plan-orphan',
+            description: 'Work.',
+            arguments: [],
+            next: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          },
+          {
+            index: 2,
+            id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'plan.md',
+          },
         ],
       },
     ],
@@ -346,9 +466,28 @@ describe('F-12 AC-046 a flow with a structural problem in its blocks is marked a
       {
         ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
         blocks: [
-          { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: 'd055ebb0-457c-5c03-944b-bce077a93d07' },
-          { index: 1, id: 'd055ebb0-457c-5c03-944b-bce077a93d07', kind: 'agent', name: 'plan-work', description: 'Work.', arguments: [], next: '' },
-          { index: 2, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+          {
+            index: 0,
+            id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+            kind: 'start',
+            next: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+          },
+          {
+            index: 1,
+            id: 'd055ebb0-457c-5c03-944b-bce077a93d07',
+            kind: 'agent',
+            name: 'plan-work',
+            description: 'Work.',
+            arguments: [],
+            next: '',
+          },
+          {
+            index: 2,
+            id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+            kind: 'end',
+            outcome: 'done',
+            producedArtifact: 'plan.md',
+          },
         ],
       },
     ],
@@ -360,7 +499,12 @@ describe('F-12 AC-046 a flow with a structural problem in its blocks is marked a
       {
         ...flowOf('ea3211a4-b64b-5204-9451-6fe12fd7c655'),
         blocks: [
-          { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: '56798844-1cc5-5bad-98ac-69c9f8e75e43' },
+          {
+            index: 0,
+            id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+            kind: 'start',
+            next: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          },
           { index: 1, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: '' },
         ],
       },

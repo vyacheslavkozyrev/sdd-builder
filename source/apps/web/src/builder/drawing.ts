@@ -85,20 +85,18 @@ export function drawingOf(
       selectable: false,
     };
   });
-  const edges = layout.arrows.map(
-    (arrow): ArrowEdge => ({
-      id: `${arrow.source}->${arrow.target}`,
-      source: arrow.source,
-      target: arrow.target,
-      sourceHandle: rightHandle,
-      targetHandle: leftHandle,
-      markerEnd: { type: MarkerType.ArrowClosed },
-      selectable: false,
-      data: {
-        selected:
-          selectedArrow !== undefined && selectedArrow.source === arrow.source && selectedArrow.target === arrow.target,
-      },
-    }),
-  );
+  const edges = layout.arrows.map((arrow): ArrowEdge => ({
+    id: `${arrow.source}->${arrow.target}`,
+    source: arrow.source,
+    target: arrow.target,
+    sourceHandle: rightHandle,
+    targetHandle: leftHandle,
+    markerEnd: { type: MarkerType.ArrowClosed },
+    selectable: false,
+    data: {
+      selected:
+        selectedArrow !== undefined && selectedArrow.source === arrow.source && selectedArrow.target === arrow.target,
+    },
+  }));
   return { nodes, edges };
 }

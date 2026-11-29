@@ -24,9 +24,7 @@ describe('F-01 failing tests fail the run', () => {
       writeFileSync(join(fixture, 'fail.test.ts'), failingTest);
 
       // Drop the variables that Vitest sets for its own workers, so the child run starts clean.
-      const env = Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith('VITEST')),
-      );
+      const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('VITEST')));
       const result = spawnSync(process.execPath, [vitestBin, 'run'], {
         cwd: fixture,
         env,

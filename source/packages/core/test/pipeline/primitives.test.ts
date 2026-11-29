@@ -51,9 +51,7 @@ describe('F-02 AC-009 a value of the wrong JSON type is refused at its path', ()
   it.each(cases)('refuses %s with a problem at its path', (_label, value, read) => {
     const problems = collector();
     expect(read(value, 'key', problems)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      { path: 'key', message: expect.stringContaining('must be') },
-    ]);
+    expect(problems.list()).toEqual([{ path: 'key', message: expect.stringContaining('must be') }]);
   });
 
   it('refuses null for a present key', () => {
@@ -74,8 +72,7 @@ describe('F-02 AC-009 a value of the wrong JSON type is refused at its path', ()
 });
 
 describe('F-02 AC-010 an absent optional key is accepted, a null one is refused', () => {
-  const read = (value: unknown, path: string, problems: ProblemCollector) =>
-    readId(value, path, problems);
+  const read = (value: unknown, path: string, problems: ProblemCollector) => readId(value, path, problems);
 
   it('accepts an absent optional key with no problem', () => {
     const problems = collector();
@@ -86,17 +83,16 @@ describe('F-02 AC-010 an absent optional key is accepted, a null one is refused'
   it('refuses the same key with the value null, with the key path', () => {
     const problems = collector();
     expect(readOptional({ next: null }, 'next', 'flow', problems, read)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      { path: 'flow.next', message: 'must be an id (text), got null' },
-    ]);
+    expect(problems.list()).toEqual([{ path: 'flow.next', message: 'must be an id (text), got null' }]);
   });
 
   it('reads a present optional key with a valid value', () => {
     const problems = collector();
-    expect(readOptional({ next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }, 'next', 'flow', problems, read)).toBe('ea365500-e6ec-5064-90ea-fb6cc4bb49d6');
+    expect(readOptional({ next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' }, 'next', 'flow', problems, read)).toBe(
+      'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    );
     expect(problems.list()).toEqual([]);
   });
-
 });
 
 describe('F-02 AC-008 checkKeys refuses unknown keys at their own path and missing keys at the object', () => {
@@ -156,9 +152,7 @@ describe('F-02 AC-029 a body is at most 1,000 code points', () => {
   it('refuses a body of 1,001 code points with the path of the body', () => {
     const problems = collector();
     expect(readText('a'.repeat(1001), 'flows[0].body', rule, problems)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      { path: 'flows[0].body', message: 'must be at most 1000 characters' },
-    ]);
+    expect(problems.list()).toEqual([{ path: 'flows[0].body', message: 'must be at most 1000 characters' }]);
   });
 
   it('accepts 1,000 emoji, because the count is in code points, not UTF-16 units', () => {
@@ -180,9 +174,7 @@ describe('F-02 AC-030 a model takes one of four values', () => {
   it.each(['Haiku', 'gpt', '', 'haiku ', null, 3])('refuses %s with its path', (value) => {
     const problems = collector();
     expect(readModel(value, 'pipeline.model', problems)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      expect.objectContaining({ path: 'pipeline.model' }),
-    ]);
+    expect(problems.list()).toEqual([expect.objectContaining({ path: 'pipeline.model' })]);
   });
 });
 
@@ -193,9 +185,7 @@ describe('F-02 AC-088 length limits count code points', () => {
     expect(problems.list()).toEqual([]);
 
     expect(readText('😀'.repeat(101), 'pipeline.name', { max: 100, min: 1 }, problems)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      { path: 'pipeline.name', message: 'must be at most 100 characters' },
-    ]);
+    expect(problems.list()).toEqual([{ path: 'pipeline.name', message: 'must be at most 100 characters' }]);
   });
 
   it('counts a surrogate pair as one code point', () => {
@@ -203,7 +193,6 @@ describe('F-02 AC-088 length limits count code points', () => {
     expect(codePoints('a😀b')).toBe(3);
     expect(codePoints('')).toBe(0);
   });
-
 });
 
 describe('F-02 AC-012 the pipeline name is 1 to 100 code points and not blank', () => {
@@ -218,9 +207,7 @@ describe('F-02 AC-012 the pipeline name is 1 to 100 code points and not blank', 
   it('gives the minimum in the singular when it is 1 and no blank check is set', () => {
     const problems = collector();
     expect(readText('', 'pipeline.name', { max: 100, min: 1 }, problems)).toBeUndefined();
-    expect(problems.list()).toEqual([
-      { path: 'pipeline.name', message: 'must be at least 1 character' },
-    ]);
+    expect(problems.list()).toEqual([{ path: 'pipeline.name', message: 'must be at least 1 character' }]);
   });
 
   it('refuses a name of spaces only with the path pipeline.name', () => {
@@ -242,9 +229,7 @@ describe('F-02 AC-049 an agent description is not blank', () => {
     for (const text of ['', '   ', '\n\t']) {
       const problems = collector();
       expect(readText(text, 'blocks[0].description', rule, problems)).toBeUndefined();
-      expect(problems.list()).toEqual([
-        expect.objectContaining({ path: 'blocks[0].description' }),
-      ]);
+      expect(problems.list()).toEqual([expect.objectContaining({ path: 'blocks[0].description' })]);
     }
   });
 });

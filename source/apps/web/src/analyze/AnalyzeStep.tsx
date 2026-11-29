@@ -1,6 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
-import { analysisError, analysisResult, configKey, isGreen, isOutOfDate, startAnalysis, type AnalysisState } from './analysisState.js';
+import {
+  analysisError,
+  analysisResult,
+  configKey,
+  isGreen,
+  isOutOfDate,
+  startAnalysis,
+  type AnalysisState,
+} from './analysisState.js';
 import { buildProjectConfig, buildRequestBody } from './config.js';
 import { saveFile, PROJECT_ZIP_NAME } from './download.js';
 import { generateReply, type GenerateState } from './generate.js';
@@ -101,37 +109,37 @@ export function AnalyzeStep({ values, templates, fetchFn = browserFetch, save = 
 
   return (
     <Box sx={styles.stepRoot}>
-    <Box sx={styles.columns}>
-      <Box sx={styles.analyzeColumn}>
-        <Typography component="h2" sx={styles.heading}>
-          Analyze
-        </Typography>
-        <Typography component="p" sx={styles.subheading}>
-          {SUBHEADING}
-        </Typography>
-        <PrivacyNotice
-          ticked={ticked}
-          pending={pending}
-          locked={writing}
-          onTickedChange={setTicked}
-          onAnalyze={() => {
-            void analyze();
-          }}
-        />
-        <Findings state={state} configKey={key} stale={isOutOfDate(state, key)} />
+      <Box sx={styles.columns}>
+        <Box sx={styles.analyzeColumn}>
+          <Typography component="h2" sx={styles.heading}>
+            Analyze
+          </Typography>
+          <Typography component="p" sx={styles.subheading}>
+            {SUBHEADING}
+          </Typography>
+          <PrivacyNotice
+            ticked={ticked}
+            pending={pending}
+            locked={writing}
+            onTickedChange={setTicked}
+            onAnalyze={() => {
+              void analyze();
+            }}
+          />
+          <Findings state={state} configKey={key} stale={isOutOfDate(state, key)} />
+        </Box>
+        <Box sx={styles.previewColumn}>
+          <ProjectPreview
+            tree={tree}
+            state={state}
+            configKey={key}
+            generation={generation}
+            onGenerate={() => {
+              void generate();
+            }}
+          />
+        </Box>
       </Box>
-      <Box sx={styles.previewColumn}>
-        <ProjectPreview
-          tree={tree}
-          state={state}
-          configKey={key}
-          generation={generation}
-          onGenerate={() => {
-            void generate();
-          }}
-        />
-      </Box>
-    </Box>
     </Box>
   );
 }

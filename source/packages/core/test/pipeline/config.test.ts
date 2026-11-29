@@ -47,7 +47,9 @@ describe('F-02 AC-001 a valid config is returned typed with no problems', () => 
     if (!result.ok) return;
     expect(result.config.schemaVersion).toBe(2);
     expect(result.config.name).toBe('Shop');
-    expect(result.config.rules).toEqual([{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it short.' }]);
+    expect(result.config.rules).toEqual([
+      { index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it short.' },
+    ]);
     expect(result.config.pipeline.flows).toHaveLength(6);
     expect(result).not.toHaveProperty('problems');
   });
@@ -106,7 +108,10 @@ describe('F-02 AC-005 every problem is returned, in document order, each with it
       ],
     });
     expect(problemsOf(input)).toEqual([
-      { path: 'rules.1.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id' },
+      {
+        path: 'rules.1.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id',
+      },
     ]);
   });
 
@@ -121,9 +126,18 @@ describe('F-02 AC-005 every problem is returned, in document order, each with it
       ],
     });
     expect(problemsOf(input)).toEqual([
-      { path: 'rules.1.id', message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id' },
-      { path: 'pipeline.ruleTags.0', message: 'must name a rule of this project, got 71b2ecbc-b1ec-5b8f-b792-a30a35989a2e' },
-      { path: 'pipeline.flows.0.next', message: 'must name a flow of this pipeline, got a5767084-cb93-5669-9a85-49c86b4893f6' },
+      {
+        path: 'rules.1.id',
+        message: 'must be unique: the id 8f99cc27-78ab-5895-8637-5c13d7429593 is already used at rules.0.id',
+      },
+      {
+        path: 'pipeline.ruleTags.0',
+        message: 'must name a rule of this project, got 71b2ecbc-b1ec-5b8f-b792-a30a35989a2e',
+      },
+      {
+        path: 'pipeline.flows.0.next',
+        message: 'must name a flow of this pipeline, got a5767084-cb93-5669-9a85-49c86b4893f6',
+      },
     ]);
   });
 
@@ -189,7 +203,10 @@ describe('F-02 AC-005 a refused item does not cause a spurious problem on its ne
 
     flowDoc(pipeline, 1).name = 'UX';
     expect(problemsOf(rootWith(pipeline))).toEqual([
-      { path: 'pipeline.flows.2.next', message: 'must name a flow of this pipeline, got a5767084-cb93-5669-9a85-49c86b4893f6' },
+      {
+        path: 'pipeline.flows.2.next',
+        message: 'must name a flow of this pipeline, got a5767084-cb93-5669-9a85-49c86b4893f6',
+      },
     ]);
   });
 
@@ -199,7 +216,10 @@ describe('F-02 AC-005 a refused item does not cause a spurious problem on its ne
     flowDoc(pipeline, 2).ruleTags = ['4eb0807b-84e6-54ea-b7f4-e73845fddbfa'];
     expect(problemsOf(rootWith(pipeline))).toEqual([
       { path: 'pipeline.flows.0.name', message: expect.stringContaining('must be text') },
-      { path: 'pipeline.flows.2.ruleTags.0', message: 'must name a rule of this project, got 4eb0807b-84e6-54ea-b7f4-e73845fddbfa' },
+      {
+        path: 'pipeline.flows.2.ruleTags.0',
+        message: 'must name a rule of this project, got 4eb0807b-84e6-54ea-b7f4-e73845fddbfa',
+      },
     ]);
   });
 });
@@ -258,7 +278,9 @@ describe('F-02 AC-007 an unknown key is refused at every level, with the path of
     [
       'a rule',
       () => ({
-        input: rootWith(cloneDefault(), { rules: [{ id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Text.', zeta: 1 }] }),
+        input: rootWith(cloneDefault(), {
+          rules: [{ id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Text.', zeta: 1 }],
+        }),
         path: 'rules.0.zeta',
       }),
     ],

@@ -51,7 +51,11 @@ describe('F-02 AC-015 an argument row requires id, required and hint', () => {
   });
 
   it('keeps the valid rows and reports each invalid row', () => {
-    const result = read([validRow, { id: '6633b48d-142d-5c58-ad53-040e786cb000' }, { ...validRow, id: '9b0c773a-c45a-5315-b4d1-6beef0a163a6' }]);
+    const result = read([
+      validRow,
+      { id: '6633b48d-142d-5c58-ad53-040e786cb000' },
+      { ...validRow, id: '9b0c773a-c45a-5315-b4d1-6beef0a163a6' },
+    ]);
     expect(result.rows).toEqual([
       { ...validRow, index: 0 },
       { index: 2, id: '9b0c773a-c45a-5315-b4d1-6beef0a163a6', required: true, hint: 'F-XX' },
@@ -64,9 +68,12 @@ describe('F-02 AC-015 an argument row requires id, required and hint', () => {
 });
 
 describe('F-16 AC-028 an argument id is a lower-case GUID', () => {
-  it.each(['a56aab15-5743-5847-9b77-b39b2124c91b', '00000000-0000-4000-8000-000000000000'])('accepts the GUID id %s', (id) => {
-    expect(read([{ ...validRow, id }]).problems).toEqual([]);
-  });
+  it.each(['a56aab15-5743-5847-9b77-b39b2124c91b', '00000000-0000-4000-8000-000000000000'])(
+    'accepts the GUID id %s',
+    (id) => {
+      expect(read([{ ...validRow, id }]).problems).toEqual([]);
+    },
+  );
 
   it.each([
     ['feature-id'],
@@ -98,15 +105,12 @@ describe('F-02 AC-017 required is a boolean and hint is text of up to 100 code p
     expect(read([{ ...validRow, required }]).problems).toEqual([]);
   });
 
-  it.each([['true'], ['false'], [1], [null]])(
-    'refuses required given as %s at the path of required',
-    (required) => {
-      expect(read([{ ...validRow, required }])).toEqual({
-        rows: [],
-        problems: [{ path: `${LIST}.0.required`, message: expect.stringContaining('true or false') }],
-      });
-    },
-  );
+  it.each([['true'], ['false'], [1], [null]])('refuses required given as %s at the path of required', (required) => {
+    expect(read([{ ...validRow, required }])).toEqual({
+      rows: [],
+      problems: [{ path: `${LIST}.0.required`, message: expect.stringContaining('true or false') }],
+    });
+  });
 
   it.each([[5], [null]])('refuses a hint that is not text (%s) at the path of the hint', (hint) => {
     expect(read([{ ...validRow, hint }])).toEqual({

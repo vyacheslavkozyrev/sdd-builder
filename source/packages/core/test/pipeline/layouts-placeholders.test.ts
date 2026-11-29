@@ -13,7 +13,12 @@ import { defaultPipelineConfig, listLayouts, readLayout } from './layouts-loader
 type LayoutKind = 'base' | 'pipeline' | 'flow' | 'agent' | 'rule';
 
 // A rule that the default pipeline does not have, so that the rule layout's values are checked too.
-const SAMPLE_RULE: Rule = { index: 0, id: '9ba2c4e8-8f53-5a8f-b5e8-dfd8b0f0fc38', title: 'Sample rule', text: 'The sample rule text.' };
+const SAMPLE_RULE: Rule = {
+  index: 0,
+  id: '9ba2c4e8-8f53-5a8f-b5e8-dfd8b0f0fc38',
+  title: 'Sample rule',
+  text: 'The sample rule text.',
+};
 
 // Every placeholder a layout uses is `{{name}}`. A `{{` that does not close is kept in the match with no name, as the
 // renderer does, so it is reported too.
@@ -41,10 +46,9 @@ function kindOf(path: string): LayoutKind {
 // names of a builder do not depend on its input, so one flow, one Agent block and one sample rule are enough.
 function valueNames(config: ProjectConfig): Record<LayoutKind, ReadonlySet<string>> {
   const flow = config.pipeline.flows[0];
-  const agent = config.pipeline.flows
-    .flatMap((candidate) => candidate.blocks)
-    .find((block) => block.kind === 'agent');
-  if (flow === undefined || agent?.kind !== 'agent') throw new Error('the default pipeline needs a flow and an Agent block');
+  const agent = config.pipeline.flows.flatMap((candidate) => candidate.blocks).find((block) => block.kind === 'agent');
+  if (flow === undefined || agent?.kind !== 'agent')
+    throw new Error('the default pipeline needs a flow and an Agent block');
   return {
     base: new Set(Object.keys(baseValues(config))),
     pipeline: new Set(Object.keys(pipelineValues(config.pipeline))),

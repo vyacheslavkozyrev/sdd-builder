@@ -10,8 +10,7 @@ export type Pipeline = model.Pipeline;
 // The result of a connect: the new pipeline, or the reason the link was refused. A refused link
 // leaves the pipeline as it was (AC-011), so the caller keeps its own value.
 export type ConnectResult =
-  | { readonly ok: true; readonly pipeline: Pipeline }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly pipeline: Pipeline } | { readonly ok: false; readonly reason: string };
 
 // What a drag ended on. The view reports the element under the pointer; only a connection point
 // of a flow can accept a link (AC-012).
@@ -166,7 +165,5 @@ function withoutNext(pipelineState: Pipeline, flowId: string): Pipeline {
 
 // Turns a connect result into a drop result: a connected pipeline changes, a refusal keeps its reason.
 function fromConnect(result: ConnectResult): DropResult {
-  return result.ok
-    ? { kind: 'changed', pipeline: result.pipeline }
-    : { kind: 'refused', reason: result.reason };
+  return result.ok ? { kind: 'changed', pipeline: result.pipeline } : { kind: 'refused', reason: result.reason };
 }

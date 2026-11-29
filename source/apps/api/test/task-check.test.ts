@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 const sourceDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const scriptPath = join(sourceDir, 'scripts', 'task-check.sh');
 
-// A fake npm: it logs every call, fails typecheck or test on demand, and hands `npm pkg` to the real npm.
+// A fake npm: it logs every call, fails typecheck, lint or test on demand, and hands `npm pkg` to the real npm.
 const fakeNpm = `#!/usr/bin/env bash
 echo "$*" >> "$FAKE_NPM_LOG"
 if [ "$1" = "pkg" ]; then
@@ -25,6 +25,10 @@ if [ "$1" = "pkg" ]; then
 fi
 if [ "$1" = "run" ] && [ "$2" = "typecheck" ] && [ -n "$FAKE_FAIL_TYPECHECK" ]; then
   echo "error TS1: fake typecheck failure" >&2
+  exit 1
+fi
+if [ "$1" = "run" ] && [ "$2" = "lint" ] && [ -n "$FAKE_FAIL_LINT" ]; then
+  echo "error  fake lint failure" >&2
   exit 1
 fi
 if [ "$1" = "test" ] && [ -n "$FAKE_FAIL_TEST" ]; then
@@ -62,7 +66,7 @@ function makeFixture(scripts: Record<string, string>): Fixture {
   return { root, log: join(root, 'npm.log') };
 }
 
-function runCheck(fixture: Fixture, failures: { typecheck?: boolean; test?: boolean } = {}) {
+function runCheck(fixture: Fixture, failures: { typecheck?: boolean; lint?: boolean; test?: boolean } = {}) {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${join(fixture.root, 'bin')}${delimiter}${process.env['PATH'] ?? ''}`,
@@ -70,8 +74,10 @@ function runCheck(fixture: Fixture, failures: { typecheck?: boolean; test?: bool
     REAL_NPM: findOnPath('npm'),
   };
   delete env['FAKE_FAIL_TYPECHECK'];
+  delete env['FAKE_FAIL_LINT'];
   delete env['FAKE_FAIL_TEST'];
   if (failures.typecheck) env['FAKE_FAIL_TYPECHECK'] = '1';
+  if (failures.lint) env['FAKE_FAIL_LINT'] = '1';
   if (failures.test) env['FAKE_FAIL_TEST'] = '1';
   return spawnSync('bash', [join(fixture.root, 'scripts', 'task-check.sh')], {
     cwd: fixture.root,
@@ -88,14 +94,14 @@ function calls(fixture: Fixture): string[] {
 const passingScripts = { typecheck: 'tsc', test: 'vitest run' };
 
 describe('F-01 task check script', () => {
-  it('F-01 AC-010 runs typecheck, then tests, prints the pass line and exits 0', () => {
+  it('F-01 AC-010 runs typecheck, lint and the format check, then tests, prints the pass line and exits 0', () => {
     const fixture = makeFixture(passingScripts);
     try {
       const result = runCheck(fixture);
 
       expect(result.status).toBe(0);
       expect(result.stdout).toContain('task check passed');
-      expect(calls(fixture)).toEqual(['run typecheck', 'pkg get scripts.test', 'test']);
+      expect(calls(fixture)).toEqual(['run typecheck', 'run lint', 'run format:check', 'pkg get scripts.test', 'test']);
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
     }
@@ -110,6 +116,20 @@ describe('F-01 task check script', () => {
       expect(result.stdout + result.stderr).toContain('fake typecheck failure');
       expect(result.stdout).not.toContain('task check passed');
       expect(calls(fixture)).not.toContain('test');
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+
+  it('F-01 AC-011 a failing lint exits non-zero and does not run the format check or the tests', () => {
+    const fixture = makeFixture(passingScripts);
+    try {
+      const result = runCheck(fixture, { lint: true });
+
+      expect(result.status).not.toBe(0);
+      expect(result.stdout + result.stderr).toContain('fake lint failure');
+      expect(result.stdout).not.toContain('task check passed');
+      expect(calls(fixture)).toEqual(['run typecheck', 'run lint']);
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
     }

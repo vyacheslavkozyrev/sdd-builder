@@ -14,11 +14,7 @@ function targetOf(proxy: Record<string, ProxyOptions>, key: string): unknown {
 }
 
 describe('F-16 AC-001 the dev server forwards both API calls to the API target', () => {
-  it.each([
-    ['/analyze'],
-    ['/generate'],
-    ['/analyze?debug=1'],
-  ])('F-16 AC-001 forwards %s to the API', (path) => {
+  it.each([['/analyze'], ['/generate'], ['/analyze?debug=1']])('F-16 AC-001 forwards %s to the API', (path) => {
     expect(forwardedKeys(devProxy({ PORT: '4100' }), path)).toHaveLength(1);
   });
 

@@ -21,10 +21,6 @@ export function generationCallParams(model: string, request: GenerationRequest):
 }
 
 // Makes one generation call. A thrown error is not caught here: the caller decides what a failed call means.
-export function callGeneration(
-  client: MessagesClient,
-  model: string,
-  request: GenerationRequest,
-): Promise<ModelReply> {
+export function callGeneration(client: MessagesClient, model: string, request: GenerationRequest): Promise<ModelReply> {
   return sendMessage(client, generationCallParams(model, request));
 }

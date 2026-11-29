@@ -43,14 +43,20 @@ function pipelineOf(...flows: Flow[]): Pipeline {
 
 // Two connected flows: `plan` links to `build`, so no link problem is reported.
 function linkedPipeline(): Pipeline {
-  return pipelineOf(flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'));
+  return pipelineOf(
+    flow('ea3211a4-b64b-5204-9451-6fe12fd7c655', 'Plan', 'a0c3aad4-8765-5b23-8df5-7c03d481233c'),
+    flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Build'),
+  );
 }
 
 function rule(id: string): Rule {
   return { index: 0, id, title: id, text: `The ${id} rule.` };
 }
 
-const RULES: readonly Rule[] = [rule('0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'), rule('5d1d8905-7a0e-5281-b85f-92d26b3a346b')];
+const RULES: readonly Rule[] = [
+  rule('0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'),
+  rule('5d1d8905-7a0e-5281-b85f-92d26b3a346b'),
+];
 
 function row(id: string, overrides: Partial<ArgumentRow> = {}): ArgumentRow {
   return { id, required: false, hint: 'The value.', ...overrides };
@@ -243,7 +249,9 @@ describe('F-11 AC-028 every pipeline field edit goes through the parser and touc
 
 describe('F-11 AC-043 the pipeline arguments are rows: add, edit and remove each row on its own', () => {
   it('appends a row after the saved ones, keeping its index as its position', () => {
-    const first = accepted(addPipelineArgument(linkedPipeline(), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038', { required: true })));
+    const first = accepted(
+      addPipelineArgument(linkedPipeline(), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038', { required: true })),
+    );
     const second = accepted(addPipelineArgument(first, RULES, row('f6669861-3c54-5758-b031-ec6a8d50ffe2')));
     expect(second.arguments).toEqual([
       { index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: true, hint: 'The value.' },
@@ -276,12 +284,21 @@ describe('F-11 AC-043 the pipeline arguments are rows: add, edit and remove each
 
   it('accepts a hint of exactly 100 characters', () => {
     const hint = 'h'.repeat(100);
-    const next = accepted(addPipelineArgument(linkedPipeline(), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038', { hint })));
+    const next = accepted(
+      addPipelineArgument(linkedPipeline(), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038', { hint })),
+    );
     expect(next.arguments[0]?.hint).toBe(hint);
   });
 
   it('refuses an id that a flow argument of the project already has, since the ids share one pool', () => {
-    const saved = accepted(addFlowArgument(linkedPipeline(), RULES, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
+    const saved = accepted(
+      addFlowArgument(
+        linkedPipeline(),
+        RULES,
+        'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+        row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038'),
+      ),
+    );
     const reason = rowRefusal(addPipelineArgument(saved, RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
     expect(reason).toBe(
       reasonAt(
@@ -298,8 +315,15 @@ describe('F-11 AC-043 the pipeline arguments are rows: add, edit and remove each
   it('edits one row and a refused edit keeps the saved row with the parser reason', () => {
     const first = accepted(addPipelineArgument(linkedPipeline(), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
     const second = accepted(addPipelineArgument(first, RULES, row('f6669861-3c54-5758-b031-ec6a8d50ffe2')));
-    const edited = accepted(editPipelineArgument(second, RULES, 1, row('f6669861-3c54-5758-b031-ec6a8d50ffe2', { required: true })));
-    expect(edited.arguments[1]).toEqual({ index: 1, id: 'f6669861-3c54-5758-b031-ec6a8d50ffe2', required: true, hint: 'The value.' });
+    const edited = accepted(
+      editPipelineArgument(second, RULES, 1, row('f6669861-3c54-5758-b031-ec6a8d50ffe2', { required: true })),
+    );
+    expect(edited.arguments[1]).toEqual({
+      index: 1,
+      id: 'f6669861-3c54-5758-b031-ec6a8d50ffe2',
+      required: true,
+      hint: 'The value.',
+    });
     expect(edited.arguments[0]).toEqual(second.arguments[0]);
 
     const reason = rowRefusal(editPipelineArgument(second, RULES, 1, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
@@ -346,21 +370,33 @@ describe('F-11 AC-045 the pipeline rule tags are rows: a rule of the project is 
   it('refuses a tag that names no rule of the project with the parser reason and stores nothing', () => {
     const saved = linkedPipeline();
     const reason = rowRefusal(addPipelineRuleTag(saved, RULES, '083d3886-6635-54c4-bd03-441c22610371'));
-    expect(reason).toBe(reasonAt({ ...documentOf(saved), ruleTags: ['083d3886-6635-54c4-bd03-441c22610371'] }, 'pipeline.ruleTags.0'));
+    expect(reason).toBe(
+      reasonAt({ ...documentOf(saved), ruleTags: ['083d3886-6635-54c4-bd03-441c22610371'] }, 'pipeline.ruleTags.0'),
+    );
     expect(saved.ruleTags).toBeUndefined();
   });
 
   it('refuses a tag the pipeline already has with the parser reason', () => {
     const saved = accepted(addPipelineRuleTag(linkedPipeline(), RULES, '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'));
     const reason = rowRefusal(addPipelineRuleTag(saved, RULES, '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'));
-    expect(reason).toBe(reasonAt({ ...documentOf(saved), ruleTags: ['0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'] }, 'pipeline.ruleTags.1'));
+    expect(reason).toBe(
+      reasonAt(
+        {
+          ...documentOf(saved),
+          ruleTags: ['0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc', '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'],
+        },
+        'pipeline.ruleTags.1',
+      ),
+    );
     expect(saved.ruleTags).toHaveLength(1);
   });
 
   it('removes one tag on its own and renumbers the tags after it', () => {
     const first = accepted(addPipelineRuleTag(linkedPipeline(), RULES, '0c1e20fe-da74-5dbc-a196-e3ff90f6d6fc'));
     const second = accepted(addPipelineRuleTag(first, RULES, '5d1d8905-7a0e-5281-b85f-92d26b3a346b'));
-    expect(removePipelineRuleTag(second, 0).ruleTags).toEqual([{ index: 0, ruleId: '5d1d8905-7a0e-5281-b85f-92d26b3a346b' }]);
+    expect(removePipelineRuleTag(second, 0).ruleTags).toEqual([
+      { index: 0, ruleId: '5d1d8905-7a0e-5281-b85f-92d26b3a346b' },
+    ]);
   });
 
   it('throws a programmer error for a tag row the pipeline does not have', () => {
@@ -381,7 +417,12 @@ function newFlowsPipeline(name: string): Pipeline {
     approval: false,
     blocks: [],
   });
-  return { name, description: '', arguments: [], flows: [added(0, '40174c6b-ffc9-5a01-af92-33a352fc884a'), added(1, '02e82ffe-8c62-50f5-acea-711320561fab')] };
+  return {
+    name,
+    description: '',
+    arguments: [],
+    flows: [added(0, '40174c6b-ffc9-5a01-af92-33a352fc884a'), added(1, '02e82ffe-8c62-50f5-acea-711320561fab')],
+  };
 }
 
 describe('F-16 AC-025 the pipeline name can be typed while a flow has no link', () => {
@@ -404,14 +445,20 @@ describe('F-16 AC-025 the pipeline name can be typed while a flow has no link', 
     [{ field: 'description', value: 'Writes the plan.' }, 'Writes the plan.'],
     [{ field: 'body', value: 'Runs the feature.' }, 'Runs the feature.'],
     [{ field: 'tools', value: 'Read, Write' }, ['Read', 'Write']],
-  ])('F-16 AC-025 accepts %j typed into a blank-name pipeline whose two flows have no link, and saves it', (fieldEdit, expected) => {
-    const next = changed(edit(newFlowsPipeline(''), fieldEdit));
-    expect(next).toMatchObject({ [fieldEdit.field]: expected });
-  });
+  ])(
+    'F-16 AC-025 accepts %j typed into a blank-name pipeline whose two flows have no link, and saves it',
+    (fieldEdit, expected) => {
+      const next = changed(edit(newFlowsPipeline(''), fieldEdit));
+      expect(next).toMatchObject({ [fieldEdit.field]: expected });
+    },
+  );
 
   it('F-16 AC-025 negative case: a blank name is still refused, with the parser reason at the name', () => {
     const result = fieldRefusal(edit(newFlowsPipeline('Demo'), { field: 'name', value: '   ' }));
-    expect(result).toEqual({ field: 'name', reason: reasonAt({ ...documentOf(newFlowsPipeline('')) }, 'pipeline.name') });
+    expect(result).toEqual({
+      field: 'name',
+      reason: reasonAt({ ...documentOf(newFlowsPipeline('')) }, 'pipeline.name'),
+    });
   });
 
   it('F-16 AC-025 negative case: a name over 100 characters is still refused at the name, with the parser reason', () => {
@@ -422,20 +469,39 @@ describe('F-16 AC-025 the pipeline name can be typed while a flow has no link', 
 
 describe('F-16 AC-023 an argument added to the pipeline is accepted while a flow has no link', () => {
   it('F-16 AC-023 accepts an argument added to the pipeline and saves it', () => {
-    const next = accepted(addPipelineArgument(newFlowsPipeline('Demo'), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
-    expect(next.arguments).toEqual([{ index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The value.' }]);
+    const next = accepted(
+      addPipelineArgument(newFlowsPipeline('Demo'), RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')),
+    );
+    expect(next.arguments).toEqual([
+      { index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The value.' },
+    ]);
   });
 
   it('F-16 AC-023 accepts an argument added to a flow of the document and saves it', () => {
-    const next = accepted(addFlowArgument(newFlowsPipeline('Demo'), RULES, '02e82ffe-8c62-50f5-acea-711320561fab', row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
-    expect(next.flows[1]?.arguments).toEqual([{ index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The value.' }]);
+    const next = accepted(
+      addFlowArgument(
+        newFlowsPipeline('Demo'),
+        RULES,
+        '02e82ffe-8c62-50f5-acea-711320561fab',
+        row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038'),
+      ),
+    );
+    expect(next.flows[1]?.arguments).toEqual([
+      { index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The value.' },
+    ]);
   });
 
   it('F-16 AC-023 negative case: an id that another flow already has is refused with the parser reason', () => {
     const saved = newFlowsPipeline('Demo');
     const withTopic: Pipeline = {
       ...saved,
-      flows: [{ ...saved.flows[0], arguments: [{ index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The topic.' }] } as Flow, saved.flows[1] as Flow],
+      flows: [
+        {
+          ...saved.flows[0],
+          arguments: [{ index: 0, id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'The topic.' }],
+        } as Flow,
+        saved.flows[1] as Flow,
+      ],
     };
     const reason = rowRefusal(addPipelineArgument(withTopic, RULES, row('f6e48fc8-29f2-5a26-9b01-9d90e8d52038')));
     expect(reason).toMatch(/^must be unique: the id f6e48fc8-29f2-5a26-9b01-9d90e8d52038 is /);

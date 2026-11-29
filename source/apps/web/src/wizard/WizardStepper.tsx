@@ -32,7 +32,14 @@ function StepNode({ active, completed, icon }: StepIconProps) {
     <Box component="span" data-state={state} role="img" aria-label={name} title={name} sx={styles.node[state]}>
       {state === 'done' ? (
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-          <path d="M2.5 6.5l2.25 2.25L9.5 3.75" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M2.5 6.5l2.25 2.25L9.5 3.75"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       ) : (
         icon

@@ -311,12 +311,16 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
                 }}
                 sx={styles.multilineInput}
                 slotProps={{
-                  htmlInput: { 'aria-describedby': describedBy(templateRefusal !== undefined, `${templateId}-refusal`) },
+                  htmlInput: {
+                    'aria-describedby': describedBy(templateRefusal !== undefined, `${templateId}-refusal`),
+                  },
                 }}
               />
             }
             templateReason={
-              templateRefusal === undefined ? null : <Refusal id={`${templateId}-refusal`} reason={templateRefusal.reason} />
+              templateRefusal === undefined ? null : (
+                <Refusal id={`${templateId}-refusal`} reason={templateRefusal.reason} />
+              )
             }
           />
         );
@@ -340,7 +344,9 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
               error={adding.refusals.label !== undefined}
               onChange={(event) => {
                 const label = event.target.value;
-                setAdding((current) => (current === undefined ? current : { ...current, draft: { ...current.draft, label } }));
+                setAdding((current) =>
+                  current === undefined ? current : { ...current, draft: { ...current.draft, label } },
+                );
               }}
               sx={styles.input}
               slotProps={{
@@ -371,7 +377,9 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
             </Button>
           }
           labelReason={
-            adding.refusals.label === undefined ? null : <Refusal id={`${newLabelId}-refusal`} reason={adding.refusals.label} />
+            adding.refusals.label === undefined ? null : (
+              <Refusal id={`${newLabelId}-refusal`} reason={adding.refusals.label} />
+            )
           }
           templateField={
             <TextField
@@ -382,7 +390,9 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
               error={adding.refusals.template !== undefined}
               onChange={(event) => {
                 const template = event.target.value;
-                setAdding((current) => (current === undefined ? current : { ...current, draft: { ...current.draft, template } }));
+                setAdding((current) =>
+                  current === undefined ? current : { ...current, draft: { ...current.draft, template } },
+                );
               }}
               sx={styles.multilineInput}
               slotProps={{

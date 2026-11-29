@@ -84,7 +84,10 @@ describe('F-13 AC-008 structural findings first, then review findings', () => {
         KEY,
         result({
           findings: [finding('warning', 'Structure A', 'first structural'), finding('info', 'Structure B', 'second')],
-          reviewFindings: [finding('info', 'Review A', 'first review'), finding('warning', 'Review B', 'second review')],
+          reviewFindings: [
+            finding('info', 'Review A', 'first review'),
+            finding('warning', 'Review B', 'second review'),
+          ],
         }),
       ),
     );
@@ -152,7 +155,10 @@ describe('F-13 AC-011 a 422 reply lists every problem, one line each', () => {
   it('shows one line per problem under the 422 sentence', () => {
     view(
       analysisError(KEY, 422, {
-        problems: ['idea: at most 5,000 characters, counted in code points.', 'architecture: at most 5,000 characters.'],
+        problems: [
+          'idea: at most 5,000 characters, counted in code points.',
+          'architecture: at most 5,000 characters.',
+        ],
       }),
     );
     expect(screen.getByText('Analysis could not run (422): the configuration is over a limit.')).toBeTruthy();
@@ -186,11 +192,7 @@ describe('F-13 AC-016 F-16 AC-034 a green analysis shows the no blocker line', (
         state: analysisResult(
           KEY,
           result({
-            findings: [
-              finding('blocker', 'a', 'a'),
-              finding('warning', 'b', 'b'),
-              finding('info', 'c', 'c'),
-            ],
+            findings: [finding('blocker', 'a', 'a'), finding('warning', 'b', 'b'), finding('info', 'c', 'c')],
           }),
         ),
         text: 'Result: 1 blocker, 1 warning and 1 info. Fix the blocker, then Analyze again.',
@@ -254,7 +256,11 @@ describe('F-13 AC-018 and AC-019 an analysis on another configuration is out of 
   const STALE_NOTE = 'The project changed since the last analysis. Analyze again.';
 
   it('shows the note and the earlier findings as not current, with no result line', () => {
-    view(analysisResult(KEY, result({ findings: [finding('info', 'Flow · verify', 'A flow has approval.')] })), 'later', true);
+    view(
+      analysisResult(KEY, result({ findings: [finding('info', 'Flow · verify', 'A flow has approval.')] })),
+      'later',
+      true,
+    );
     expect(screen.getByRole('status').textContent).toBe(STALE_NOTE);
     expect(screen.getByText('Earlier result (not current)')).toBeTruthy();
     expect(screen.queryByText('Findings')).toBeNull();

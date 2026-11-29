@@ -42,7 +42,11 @@ const arrowSelection = (source: string, target: string): Selection => ({
   arrow: { source, target },
 });
 
-const demo = pipelineOf(flow('intake', 'a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Intake'), flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'ship', 'Build'), flow('ship', undefined, 'Ship'));
+const demo = pipelineOf(
+  flow('intake', 'a0c3aad4-8765-5b23-8df5-7c03d481233c', 'Intake'),
+  flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', 'ship', 'Build'),
+  flow('ship', undefined, 'Ship'),
+);
 
 describe('F-11 AC-042 the pipeline panel shows when nothing is selected', () => {
   it('F-11 AC-042 the pipeline selection gives the pipeline panel', () => {
@@ -150,7 +154,10 @@ const CHECK: Block = {
   false: { to: 'ea3211a4-b64b-5204-9451-6fe12fd7c655', roundLimit: 3 },
 };
 const DONE: Block = { index: 3, id: 'done', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' };
-const blocked: Flow = { ...flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', undefined, 'Build'), blocks: [START, PLANNER, CHECK, DONE] };
+const blocked: Flow = {
+  ...flow('a0c3aad4-8765-5b23-8df5-7c03d481233c', undefined, 'Build'),
+  blocks: [START, PLANNER, CHECK, DONE],
+};
 
 const noSelection: BlockSelection = { kind: 'none' };
 const blockSelection = (blockId: string): BlockSelection => ({ kind: 'block', blockId });
@@ -166,7 +173,10 @@ describe('F-12 AC-011 selecting a block opens the panel of its kind', () => {
   });
 
   it('F-12 AC-011 a selected Agent gives the Agent panel with that block', () => {
-    expect(blockPanelFor(blocked, blockSelection('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toEqual({ kind: 'agent', block: PLANNER });
+    expect(blockPanelFor(blocked, blockSelection('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toEqual({
+      kind: 'agent',
+      block: PLANNER,
+    });
   });
 
   it('F-12 AC-011 a selected Condition gives the Condition panel with that block', () => {
@@ -182,7 +192,9 @@ describe('F-12 AC-011 selecting a block opens the panel of its kind', () => {
   });
 
   it('F-12 AC-011 a block id is looked up in the flow given, so a block of another flow is not found', () => {
-    expect(() => blockPanelFor(flow('ship'), blockSelection('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toThrow(/has no block "ea3211a4-b64b-5204-9451-6fe12fd7c655"/);
+    expect(() => blockPanelFor(flow('ship'), blockSelection('ea3211a4-b64b-5204-9451-6fe12fd7c655'))).toThrow(
+      /has no block "ea3211a4-b64b-5204-9451-6fe12fd7c655"/,
+    );
   });
 });
 
@@ -233,7 +245,10 @@ describe('F-12 AC-011 nothing selected on a flow tab shows the flow panel', () =
 
 describe('F-12 AC-044 a confirmed block delete keeps the flow tab and empties the selection', () => {
   it('F-12 AC-044 the state after a block delete is the same flow tab with nothing selected', () => {
-    expect(afterDeleteBlock('a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual({ tab: { kind: 'flow', id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' }, selection: noSelection });
+    expect(afterDeleteBlock('a0c3aad4-8765-5b23-8df5-7c03d481233c')).toEqual({
+      tab: { kind: 'flow', id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c' },
+      selection: noSelection,
+    });
   });
 
   it('F-12 AC-044 the tab after a block delete is a flow tab, not the Pipeline tab', () => {

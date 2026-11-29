@@ -4,15 +4,7 @@ import { Box, Typography, useTheme } from '@mui/material';
 import type { BlockKind } from './blocks.js';
 import type { OutputName } from './blockArrows.js';
 import { blockDrawingOf } from './blockDrawing.js';
-import type {
-  ArrowShape,
-  BlockDrawing,
-  BlockShape,
-  DrawingSize,
-  PortShape,
-  Point,
-  TextMark,
-} from './blockDrawing.js';
+import type { ArrowShape, BlockDrawing, BlockShape, DrawingSize, PortShape, Point, TextMark } from './blockDrawing.js';
 import { dragPreview, movedCentre, pastSlop, settleDrop } from './blockDrag.js';
 import type { Drop, DragState } from './blockDrag.js';
 import { getBlockCanvasStyles } from './blockCanvasStyles.js';
@@ -74,8 +66,7 @@ interface Pan {
 
 const noOffset: Point = { x: 0, y: 0 };
 const emptyText = 'No blocks yet.';
-const hintText =
-  'Arrows run the blocks in order. A dashed arrow is a return: a false branch back to an earlier Agent.';
+const hintText = 'Arrows run the blocks in order. A dashed arrow is a return: a false branch back to an earlier Agent.';
 const noMarks: StructureMarks = { findings: [], blockedFlowIds: [] };
 
 // The flow tab's canvas card: the heading, the drawing (or the empty text), the toolbox, the footer hint and the
@@ -107,9 +98,7 @@ export function BlockCanvas({ flow, selection, onSelect, onAdd, onChange, marks 
     }
     const measure = (): void => {
       const next = { width: stage.clientWidth, height: stage.clientHeight };
-      setArea((current) =>
-        current.width === next.width && current.height === next.height ? current : next,
-      );
+      setArea((current) => (current.width === next.width && current.height === next.height ? current : next));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') {

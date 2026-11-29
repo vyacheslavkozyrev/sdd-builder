@@ -81,9 +81,13 @@ describe('F-16 AC-022 the location of a problem names its flow and its block', (
 
   it('F-16 AC-022 names a block by the block name: an Agent by its name, Start and End by their kind', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'));
-    expect(problemLabel({ path: 'pipeline.flows.0.blocks.1.body', message: 'is blank' }, state).location).toBe('Write the plan');
+    expect(problemLabel({ path: 'pipeline.flows.0.blocks.1.body', message: 'is blank' }, state).location).toBe(
+      'Write the plan',
+    );
     expect(problemLabel({ path: 'pipeline.flows.0.blocks.0.next', message: 'is wrong' }, state).location).toBe('Start');
-    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.outcome', message: 'is wrong' }, state).location).toBe('End');
+    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.outcome', message: 'is wrong' }, state).location).toBe(
+      'End',
+    );
   });
 
   it('F-16 AC-022 names a Condition by its description, and by "Condition N" when it has none', () => {
@@ -96,14 +100,29 @@ describe('F-16 AC-022 the location of a problem names its flow and its block', (
       false: { stop: true },
     });
     const flow = withBlocks(flowOf(PLAN, 'plan'), [
-      { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: '0cc64090-6c93-52de-93cf-e229eb62fa8a' },
+      {
+        index: 0,
+        id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+        kind: 'start',
+        next: '0cc64090-6c93-52de-93cf-e229eb62fa8a',
+      },
       condition(1, '0cc64090-6c93-52de-93cf-e229eb62fa8a', 'The tests pass'),
       condition(2, '5e7c3a10-0b7d-4c4e-9a52-6d1f2b8e9c01', ''),
-      { index: 3, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+      {
+        index: 3,
+        id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'plan.md',
+      },
     ]);
     const state = pipelineOf(flow);
-    expect(problemLabel({ path: 'pipeline.flows.0.blocks.1.description', message: 'is short' }, state).location).toBe('The tests pass');
-    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.description', message: 'is blank' }, state).location).toBe('Condition 2');
+    expect(problemLabel({ path: 'pipeline.flows.0.blocks.1.description', message: 'is short' }, state).location).toBe(
+      'The tests pass',
+    );
+    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.description', message: 'is blank' }, state).location).toBe(
+      'Condition 2',
+    );
   });
 
   it('F-16 AC-022 names an Agent with no name by "Agent N" among the Agents of its flow', () => {
@@ -118,13 +137,26 @@ describe('F-16 AC-022 the location of a problem names its flow and its block', (
     });
     const state = pipelineOf(
       withBlocks(flowOf(PLAN, 'plan'), [
-        { index: 0, id: '73b60bc1-1571-5bd8-b203-54190f53a123', kind: 'start', next: '6f0d2a51-7c3e-4b8a-9d61-2e5f7a1b3c40' },
+        {
+          index: 0,
+          id: '73b60bc1-1571-5bd8-b203-54190f53a123',
+          kind: 'start',
+          next: '6f0d2a51-7c3e-4b8a-9d61-2e5f7a1b3c40',
+        },
         agent(1, '6f0d2a51-7c3e-4b8a-9d61-2e5f7a1b3c40'),
         agent(2, '6f0d2a51-7c3e-4b8a-9d61-2e5f7a1b3c41'),
-        { index: 3, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+        {
+          index: 3,
+          id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+          kind: 'end',
+          outcome: 'done',
+          producedArtifact: 'plan.md',
+        },
       ]),
     );
-    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.name', message: 'must not be blank' }, state).location).toBe('Agent 2');
+    expect(problemLabel({ path: 'pipeline.flows.0.blocks.2.name', message: 'must not be blank' }, state).location).toBe(
+      'Agent 2',
+    );
   });
 
   it('F-16 AC-022 names a pipeline field "pipeline"', () => {
@@ -137,7 +169,9 @@ describe('F-16 AC-022 the location of a problem names its flow and its block', (
 
   it('F-16 AC-022 names a blank flow name by its number in the pipeline, never by an empty location', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'), { ...flowOf(BUILD, 'build'), name: ' ' });
-    expect(problemLabel({ path: 'pipeline.flows.1.name', message: 'must not be blank' }, state).location).toBe('Flow 2');
+    expect(problemLabel({ path: 'pipeline.flows.1.name', message: 'must not be blank' }, state).location).toBe(
+      'Flow 2',
+    );
   });
 
   it('F-16 AC-022 negative case: a path that names no flow of the pipeline is located at "pipeline"', () => {
@@ -155,31 +189,42 @@ describe('F-16 AC-022 a message that quotes a path or an id shows the names inst
   it('F-16 AC-022 rewrites a quoted path that ends in a list index and a key, leaving no part of the path', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'));
     expect(
-      problemLabel({ path: 'pipeline.flows.0', message: 'the id topic is also used at pipeline.flows.0.arguments.0.id' }, state).message,
+      problemLabel(
+        { path: 'pipeline.flows.0', message: 'the id topic is also used at pipeline.flows.0.arguments.0.id' },
+        state,
+      ).message,
     ).toBe('the id topic is also used at plan');
-    expect(problemLabel({ path: 'pipeline.arguments.0.id', message: 'is also used at pipeline.arguments.0.id' }, state).message).toBe(
-      'is also used at pipeline',
-    );
+    expect(
+      problemLabel({ path: 'pipeline.arguments.0.id', message: 'is also used at pipeline.arguments.0.id' }, state)
+        .message,
+    ).toBe('is also used at pipeline');
   });
 
   it('F-16 AC-022 rewrites a quoted block path to the block name and keeps the rest of the message', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'));
-    expect(problemLabel({ path: 'pipeline.flows.0', message: 'must point at pipeline.flows.0.blocks.1.next' }, state).message).toBe(
-      'must point at Write the plan',
-    );
+    expect(
+      problemLabel({ path: 'pipeline.flows.0', message: 'must point at pipeline.flows.0.blocks.1.next' }, state)
+        .message,
+    ).toBe('must point at Write the plan');
   });
 
   it('F-16 AC-022 rewrites a quoted flow path and a quoted pipeline field path', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'), flowOf(BUILD, 'build'));
     expect(
-      problemLabel({ path: 'pipeline.flows.1.body', message: 'duplicates pipeline.flows.0.body and pipeline.name.' }, state).message,
+      problemLabel(
+        { path: 'pipeline.flows.1.body', message: 'duplicates pipeline.flows.0.body and pipeline.name.' },
+        state,
+      ).message,
     ).toBe('duplicates plan and pipeline.');
   });
 
   it('F-16 AC-022 rewrites a quoted block id to the name of its block, and a quoted flow id to the flow name', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'), flowOf(BUILD, 'build'));
     expect(
-      problemLabel({ path: 'pipeline.flows.0', message: `flow build routes to ${blockId(PLAN, 2)}, which is no block` }, state).message,
+      problemLabel(
+        { path: 'pipeline.flows.0', message: `flow build routes to ${blockId(PLAN, 2)}, which is no block` },
+        state,
+      ).message,
     ).toBe('flow build routes to Write the plan, which is no block');
   });
 
@@ -193,7 +238,9 @@ describe('F-16 AC-022 a message that quotes a path or an id shows the names inst
 
   it('F-16 AC-022 matches an id as a whole word, so a longer word that starts with it is not rewritten', () => {
     const state = pipelineOf(flowOf(PLAN, 'plan'));
-    expect(problemLabel({ path: 'pipeline.flows.0', message: 'planner is not plan' }, state).message).toBe('planner is not plan');
+    expect(problemLabel({ path: 'pipeline.flows.0', message: 'planner is not plan' }, state).message).toBe(
+      'planner is not plan',
+    );
   });
 
   it('F-16 AC-022 a duplicate block id is named in the message and at the location, with no raw id left', () => {
@@ -209,12 +256,20 @@ describe('F-16 AC-022 a message that quotes a path or an id shows the names inst
         arguments: [],
         next: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
       },
-      { index: 2, id: '56798844-1cc5-5bad-98ac-69c9f8e75e43', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+      {
+        index: 2,
+        id: '56798844-1cc5-5bad-98ac-69c9f8e75e43',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'plan.md',
+      },
     ]);
     const state = pipelineOf(duplicate);
     const marks = structureMarks(state, []);
     const clash = placedAt(marks, 'pipeline.flows.0.blocks.1.id');
-    expect(clash.finding.message).toBe(`must be unique: the id ${start} is already used at pipeline.flows.0.blocks.0.id`);
+    expect(clash.finding.message).toBe(
+      `must be unique: the id ${start} is already used at pipeline.flows.0.blocks.0.id`,
+    );
     expect(clash.label).toEqual({
       location: 'Write the plan',
       message: 'must be unique: the id Start is already used at Start',

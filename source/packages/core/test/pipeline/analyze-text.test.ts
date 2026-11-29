@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeStructure } from '../../src/pipeline/analyze/index.js';
 import { identityAndTextRule } from '../../src/pipeline/analyze/text.js';
 import type { AgentBlock, Flow, ProjectConfig } from '../../src/pipeline/model.js';
 import { validConfig, withFlow } from './analyze-fixture.js';
@@ -21,9 +20,7 @@ function blockersOf(config: ProjectConfig): Expected[] {
 }
 
 const AGENT_NAME_1: Expected[] = [{ rule: 'agent-name', path: 'pipeline.flows.0.blocks.1.name' }];
-const AGENT_DESCRIPTION_1: Expected[] = [
-  { rule: 'agent-description', path: 'pipeline.flows.0.blocks.1.description' },
-];
+const AGENT_DESCRIPTION_1: Expected[] = [{ rule: 'agent-description', path: 'pipeline.flows.0.blocks.1.description' }];
 
 // The blank body cases are built without the parser, which refuses a blank body (flow.ts), so the
 // analyzer's own blocker is still proved on a config the parser would not accept.
@@ -49,7 +46,11 @@ const cases: Array<[string, ProjectConfig, Expected[]]> = [
     withAgent((agent) => ({ ...agent, name: 'build agent' })),
     AGENT_NAME_1,
   ],
-  ['F-03 AC-027 an empty agent name gives a blocker at the name path', withAgent((agent) => ({ ...agent, name: '' })), AGENT_NAME_1],
+  [
+    'F-03 AC-027 an empty agent name gives a blocker at the name path',
+    withAgent((agent) => ({ ...agent, name: '' })),
+    AGENT_NAME_1,
+  ],
   [
     'F-03 AC-027 an agent name called pipeline is file-safe and has no finding',
     withAgent((agent) => ({ ...agent, name: 'pipeline' })),

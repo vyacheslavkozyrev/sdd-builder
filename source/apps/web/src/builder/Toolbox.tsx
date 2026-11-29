@@ -74,12 +74,7 @@ export function Toolbox({ flow, onAdd }: ToolboxProps) {
             <Tooltip key={kind} title={name}>
               {/* A span keeps the tooltip working while the button is disabled. */}
               <span>
-                <IconButton
-                  aria-label={name}
-                  disabled={disabled}
-                  onClick={() => onAdd(kind)}
-                  sx={styles.buttons[kind]}
-                >
+                <IconButton aria-label={name} disabled={disabled} onClick={() => onAdd(kind)} sx={styles.buttons[kind]}>
                   <ToolIcon kind={kind} />
                 </IconButton>
               </span>

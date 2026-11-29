@@ -52,8 +52,19 @@ describe('F-02 AC-011 a pipeline requires name, description, arguments and flows
             artifacts: [],
             approval: false,
             blocks: [
-              { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb' },
-              { index: 1, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'plan.md' },
+              {
+                index: 0,
+                id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+                kind: 'start',
+                next: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+              },
+              {
+                index: 1,
+                id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+                kind: 'end',
+                outcome: 'done',
+                producedArtifact: 'plan.md',
+              },
             ],
           },
         ],
@@ -72,7 +83,13 @@ describe('F-02 AC-011 a pipeline requires name, description, arguments and flows
   );
 
   it('accepts the optional keys model, tools, ruleTags and body when they are absent or present', () => {
-    const withOptional = { ...validPipeline, model: 'sonnet', tools: ['Read'], ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593'], body: 'Body.' };
+    const withOptional = {
+      ...validPipeline,
+      model: 'sonnet',
+      tools: ['Read'],
+      ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593'],
+      body: 'Body.',
+    };
     expect(readP(withOptional).problems).toEqual([]);
     expect(readP(validPipeline).problems).toEqual([]);
   });
@@ -111,7 +128,10 @@ describe('F-02 AC-013 flows is a list kept in its order; a flows value that is n
   it('keeps the flows in the order of the list', () => {
     const second = { ...validFlow, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6', name: 'Build' };
     const result = readP({ ...validPipeline, flows: [validFlow, second] });
-    expect(result.pipeline?.flows.map((flow) => flow.id)).toEqual(['fc358416-c66a-5fef-9c5e-a282b75cbd92', 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6']);
+    expect(result.pipeline?.flows.map((flow) => flow.id)).toEqual([
+      'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+      'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    ]);
     expect(result.problems).toEqual([]);
   });
 
@@ -127,7 +147,10 @@ describe('F-02 AC-013 flows is a list kept in its order; a flows value that is n
     const broken = { ...validFlow, id: '3f683e0b-8991-5797-a2d0-8b3f497f37c8', approval: 'yes' };
     const second = { ...validFlow, id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6', name: 'Build' };
     const result = readP({ ...validPipeline, flows: [validFlow, broken, second] });
-    expect(result.pipeline?.flows.map((flow) => flow.id)).toEqual(['fc358416-c66a-5fef-9c5e-a282b75cbd92', 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6']);
+    expect(result.pipeline?.flows.map((flow) => flow.id)).toEqual([
+      'fc358416-c66a-5fef-9c5e-a282b75cbd92',
+      'ea365500-e6ec-5064-90ea-fb6cc4bb49d6',
+    ]);
     expect(result.problems).toEqual([
       { path: 'pipeline.flows.1.approval', message: expect.stringContaining('true or false') },
     ]);
@@ -175,7 +198,10 @@ describe('F-02 AC-019 the pipeline argument rows follow the argument rules and n
   });
 
   it('reports a row with an unknown key at the path of that key, as the flow arguments do (AC-007)', () => {
-    const value = { ...validPipeline, arguments: [{ id: 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', required: true, hint: 'h', extra: 1 }] };
+    const value = {
+      ...validPipeline,
+      arguments: [{ id: 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', required: true, hint: 'h', extra: 1 }],
+    };
     expect(readP(value).problems).toEqual([
       { path: 'pipeline.arguments.0.extra', message: 'has an unknown key extra' },
     ]);
@@ -203,9 +229,15 @@ describe('F-02 AC-071 a pipeline rule tag must be a GUID', () => {
 
 describe('F-02 AC-072 a rule tag listed twice on the pipeline is refused at the second entry', () => {
   it('refuses a repeated tag at pipeline.ruleTags.1', () => {
-    const result = readP({ ...validPipeline, ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', '8f99cc27-78ab-5895-8637-5c13d7429593'] });
+    const result = readP({
+      ...validPipeline,
+      ruleTags: ['8f99cc27-78ab-5895-8637-5c13d7429593', '8f99cc27-78ab-5895-8637-5c13d7429593'],
+    });
     expect(result.problems).toEqual([
-      { path: 'pipeline.ruleTags.1', message: 'repeats 8f99cc27-78ab-5895-8637-5c13d7429593; each entry must be listed once' },
+      {
+        path: 'pipeline.ruleTags.1',
+        message: 'repeats 8f99cc27-78ab-5895-8637-5c13d7429593; each entry must be listed once',
+      },
     ]);
   });
 });

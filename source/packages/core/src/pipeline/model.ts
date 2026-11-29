@@ -69,9 +69,7 @@ export interface AgentBlock {
 }
 
 export type Route =
-  | { readonly to: string }
-  | { readonly to: string; readonly roundLimit: number }
-  | { readonly stop: true };
+  { readonly to: string } | { readonly to: string; readonly roundLimit: number } | { readonly stop: true };
 
 export interface ConditionBlock {
   readonly index: number;

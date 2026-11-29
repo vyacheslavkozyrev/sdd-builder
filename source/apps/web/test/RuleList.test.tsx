@@ -27,7 +27,11 @@ const BLANK_VALUES: WizardValues = {
 };
 
 function rulesOf(count: number, name = ''): RuleValues[] {
-  return Array.from({ length: count }, (_item, index) => ({ id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, name, description: '' }));
+  return Array.from({ length: count }, (_item, index) => ({
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+    name,
+    description: '',
+  }));
 }
 
 // The list driven by the real wizard reducer, so the add, update and remove actions are proved end to end.

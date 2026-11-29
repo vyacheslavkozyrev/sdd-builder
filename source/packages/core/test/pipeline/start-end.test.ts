@@ -5,8 +5,17 @@ import { readStart } from '../../src/pipeline/parse/start.js';
 
 const START = 'pipeline.flows.0.blocks.0';
 const END = 'pipeline.flows.0.blocks.5';
-const validStart = { id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e' };
-const validEnd = { id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'Brief' };
+const validStart = {
+  id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+  kind: 'start',
+  next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e',
+};
+const validEnd = {
+  id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: 'Brief',
+};
 
 function readS(value: unknown, path = START, index = 0) {
   const problems = createProblemCollector();
@@ -23,7 +32,12 @@ function readE(value: unknown, path = END, index = 5) {
 describe('F-02 AC-044 a start block requires id, kind and next', () => {
   it('accepts a start with exactly id, kind and next', () => {
     expect(readS(validStart)).toEqual({
-      block: { index: 0, id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e' },
+      block: {
+        index: 0,
+        id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+        kind: 'start',
+        next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e',
+      },
       problems: [],
     });
   });
@@ -65,18 +79,27 @@ describe('F-02 AC-044 a start block requires id, kind and next', () => {
     });
   });
 
-  it.each([['start'], [null], [[]], [1]])('refuses the value %j, which is not an object, at the block path', (value) => {
-    expect(readS(value)).toEqual({
-      block: undefined,
-      problems: [{ path: START, message: expect.stringContaining('must be an object') }],
-    });
-  });
+  it.each([['start'], [null], [[]], [1]])(
+    'refuses the value %j, which is not an object, at the block path',
+    (value) => {
+      expect(readS(value)).toEqual({
+        block: undefined,
+        problems: [{ path: START, message: expect.stringContaining('must be an object') }],
+      });
+    },
+  );
 });
 
 describe('F-02 AC-063 an end block requires id, kind, outcome and producedArtifact', () => {
   it('accepts an end with exactly id, kind, outcome and producedArtifact', () => {
     expect(readE(validEnd)).toEqual({
-      block: { index: 5, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: 'Brief' },
+      block: {
+        index: 5,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: 'Brief',
+      },
       problems: [],
     });
   });
@@ -124,14 +147,26 @@ describe('F-02 AC-063 an end block requires id, kind, outcome and producedArtifa
 
   it('F-16 AC-024 accepts an empty producedArtifact as an end that produces no artifact', () => {
     expect(readE({ ...validEnd, producedArtifact: '' })).toEqual({
-      block: { index: 5, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: '' },
+      block: {
+        index: 5,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: '',
+      },
       problems: [],
     });
   });
 
   it.each([[' '], ['\n \t']])('F-16 AC-024 reads the blank producedArtifact %j as no artifact', (blank) => {
     expect(readE({ ...validEnd, producedArtifact: blank })).toEqual({
-      block: { index: 5, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: '' },
+      block: {
+        index: 5,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: '',
+      },
       problems: [],
     });
   });
@@ -156,7 +191,13 @@ describe('F-02 AC-063 an end block requires id, kind, outcome and producedArtifa
     const withoutKey: Record<string, unknown> = { ...validEnd };
     delete withoutKey.producedArtifact;
     expect(readE(withoutKey)).toEqual({
-      block: { index: 5, id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb', kind: 'end', outcome: 'done', producedArtifact: '' },
+      block: {
+        index: 5,
+        id: '128fea8a-2e63-5352-bd64-02ceddc0d0cb',
+        kind: 'end',
+        outcome: 'done',
+        producedArtifact: '',
+      },
       problems: [],
     });
   });

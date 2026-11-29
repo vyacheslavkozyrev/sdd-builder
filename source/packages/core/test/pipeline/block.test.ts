@@ -3,7 +3,11 @@ import { createProblemCollector } from '../../src/pipeline/check/primitives.js';
 import { readBlocks } from '../../src/pipeline/parse/block.js';
 
 const BLOCKS = 'pipeline.flows.0.blocks';
-const validStart = { id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551', kind: 'start', next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e' };
+const validStart = {
+  id: 'f05559a1-554d-5c78-a9a6-bb9ce0bfc551',
+  kind: 'start',
+  next: '6c0c9cc5-82a7-5b5c-afae-4c5d4133ac6e',
+};
 const validAgent = {
   id: '82c969a4-365a-5525-8168-6ae1093b1867',
   kind: 'agent',
@@ -19,7 +23,12 @@ const validCondition = {
   true: { to: '626950d9-70e8-572f-b0a9-39fc463d5ec3' },
   false: { stop: true },
 };
-const validEnd = { id: '626950d9-70e8-572f-b0a9-39fc463d5ec3', kind: 'end', outcome: 'done', producedArtifact: 'Brief' };
+const validEnd = {
+  id: '626950d9-70e8-572f-b0a9-39fc463d5ec3',
+  kind: 'end',
+  outcome: 'done',
+  producedArtifact: 'Brief',
+};
 
 function readB(value: unknown, path = BLOCKS) {
   const problems = createProblemCollector();
@@ -44,7 +53,10 @@ describe('F-02 AC-040 a flow has at least two blocks', () => {
 
   it('accepts a list with two blocks', () => {
     expect(readB([validStart, validEnd])).toEqual({
-      blocks: [{ ...validStart, index: 0 }, { ...validEnd, index: 1 }],
+      blocks: [
+        { ...validStart, index: 0 },
+        { ...validEnd, index: 1 },
+      ],
       problems: [],
     });
   });
@@ -53,9 +65,7 @@ describe('F-02 AC-040 a flow has at least two blocks', () => {
     const invalid = { id: 'f816750f-bf56-554f-9106-e5f4c800be80', kind: 'end' };
     expect(readB([validStart, invalid])).toEqual({
       blocks: [{ ...validStart, index: 0 }],
-      problems: [
-        { path: `${BLOCKS}.1`, message: 'is missing the key outcome' },
-      ],
+      problems: [{ path: `${BLOCKS}.1`, message: 'is missing the key outcome' }],
     });
   });
 
@@ -89,21 +99,18 @@ describe('F-02 AC-041 a block kind is start, agent, condition or end', () => {
     expect(readB([block, validEnd]).problems).toEqual([]);
   });
 
-  it.each(['approval', 'check', 'connection', 'Agent', ''])(
-    'refuses the kind %j at the path of kind',
-    (kind) => {
-      const block = { ...validStart, kind };
-      expect(readB([block, validEnd])).toEqual({
-        blocks: [{ ...validEnd, index: 1 }],
-        problems: [
-          {
-            path: `${BLOCKS}.0.kind`,
-            message: 'must be start, agent, condition or end, got text',
-          },
-        ],
-      });
-    },
-  );
+  it.each(['approval', 'check', 'connection', 'Agent', ''])('refuses the kind %j at the path of kind', (kind) => {
+    const block = { ...validStart, kind };
+    expect(readB([block, validEnd])).toEqual({
+      blocks: [{ ...validEnd, index: 1 }],
+      problems: [
+        {
+          path: `${BLOCKS}.0.kind`,
+          message: 'must be start, agent, condition or end, got text',
+        },
+      ],
+    });
+  });
 
   it('refuses a kind that is not text, at the path of kind', () => {
     const block = { ...validStart, kind: 3 };
@@ -165,9 +172,10 @@ describe('F-02 blocks: the list keeps the blocks that parse, in order', () => {
   it('leaves out an invalid block and keeps the others in document order', () => {
     const invalid = { id: 'f816750f-bf56-554f-9106-e5f4c800be80', kind: 'end' };
     const result = readB([validStart, invalid, validEnd]);
-    expect(result.blocks).toEqual([{ ...validStart, index: 0 }, { ...validEnd, index: 2 }]);
-    expect(result.problems).toEqual([
-      { path: `${BLOCKS}.1`, message: 'is missing the key outcome' },
+    expect(result.blocks).toEqual([
+      { ...validStart, index: 0 },
+      { ...validEnd, index: 2 },
     ]);
+    expect(result.problems).toEqual([{ path: `${BLOCKS}.1`, message: 'is missing the key outcome' }]);
   });
 });

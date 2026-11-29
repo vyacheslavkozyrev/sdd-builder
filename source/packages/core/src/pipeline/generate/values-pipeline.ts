@@ -1,14 +1,7 @@
 import type { Flow, Pipeline } from '../model.js';
 import { flowFileName } from './flow-file.js';
 import { flowChain } from './mermaid.js';
-import {
-  argumentsText,
-  bodyText,
-  inlineText,
-  linesOf,
-  quotedText,
-  yamlToolsText,
-} from './values-text.js';
+import { argumentsText, bodyText, inlineText, linesOf, quotedText, yamlToolsText } from './values-text.js';
 
 // The lines that stop the run after a flow with approval on (F-05, AC-003). Each is a step of its own, so the flow's own
 // step stays one step (AC-004). The last flow has no next flow to wait before, so it has its own line.

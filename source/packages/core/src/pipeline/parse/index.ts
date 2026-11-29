@@ -16,8 +16,7 @@ import { parseRoot } from './project.js';
 // refused item would be reported as missing, and the refusal of that item already names it.
 
 export type ParseResult =
-  | { readonly ok: true; readonly config: ProjectConfig }
-  | { readonly ok: false; readonly problems: readonly Problem[] };
+  { readonly ok: true; readonly config: ProjectConfig } | { readonly ok: false; readonly problems: readonly Problem[] };
 
 // The lists the shape pass shortened: at least one item of the document was refused and left out.
 interface Shortened {

@@ -9,11 +9,7 @@ import { GenerationError } from './error.js';
 
 const PLACEHOLDER = /\{\{([\s\S]*?)\}\}|\{\{/g;
 
-export function renderLayout(
-  layout: string,
-  values: Readonly<Record<string, string>>,
-  path: string,
-): string {
+export function renderLayout(layout: string, values: Readonly<Record<string, string>>, path: string): string {
   return layout.replace(PLACEHOLDER, (_match, name: string | undefined) => {
     if (name === undefined) {
       throw new GenerationError(`the layout of ${path} has an opening {{ with no closing }}`);

@@ -20,7 +20,13 @@ describe('F-06 AC-005 the brief checks are not part of analyzeStructure', () => 
       ...validConfig(),
       name: 'Demo',
       idea: 'A demo project.',
-      stack: { language: 'TypeScript', framework: 'React', platform: 'Web', buildTool: 'Vite', testFramework: 'Vitest' },
+      stack: {
+        language: 'TypeScript',
+        framework: 'React',
+        platform: 'Web',
+        buildTool: 'Vite',
+        testFramework: 'Vitest',
+      },
       rules: [{ index: 0, id: '8f99cc27-78ab-5895-8637-5c13d7429593', title: 'Style', text: 'Keep it short.' }],
     };
     expect(analyzeStructure(complete)).toEqual(analyzeStructure(blank));
@@ -28,7 +34,12 @@ describe('F-06 AC-005 the brief checks are not part of analyzeStructure', () => 
 
   it('gives the same structural findings for a blank brief and a complete brief with a broken pipeline', () => {
     const blank = brokenPipeline();
-    const complete: ProjectConfig = { ...blank, name: 'Demo', idea: 'A demo project.', stack: { language: 'TypeScript' } };
+    const complete: ProjectConfig = {
+      ...blank,
+      name: 'Demo',
+      idea: 'A demo project.',
+      stack: { language: 'TypeScript' },
+    };
     expect(analyzeStructure(complete)).toEqual(analyzeStructure(blank));
     expect(analyzeStructure(blank).length).toBeGreaterThan(0);
   });

@@ -23,7 +23,13 @@ export function WizardNav({ step, onPrev, onNext }: WizardNavProps) {
         variant="outlined"
         color="inherit"
         disabled={!prevEnabled}
-        onClick={prevEnabled ? () => { onPrev(); } : undefined}
+        onClick={
+          prevEnabled
+            ? () => {
+                onPrev();
+              }
+            : undefined
+        }
         sx={styles.prev}
       >
         Prev
@@ -32,7 +38,13 @@ export function WizardNav({ step, onPrev, onNext }: WizardNavProps) {
         variant="contained"
         color="primary"
         disabled={!nextEnabled}
-        onClick={nextEnabled ? () => { onNext(); } : undefined}
+        onClick={
+          nextEnabled
+            ? () => {
+                onNext();
+              }
+            : undefined
+        }
         sx={styles.next}
       >
         Next

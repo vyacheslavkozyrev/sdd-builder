@@ -294,6 +294,80 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-019: A failed generation says that generation failed (UX review, 2026-11-29)
+
+**As a** user
+**I want to** read an error from Generate and download that names the generation
+**So that** I do not think the analysis failed
+
+**Requirements:** R-16-20
+
+#### Acceptance Criteria
+
+- [ ] AC-036 `[auto]`: an error reply or a network failure from Generate is shown as "The project could not be generated (<status>): <reason>" or "The project could not be generated: network error."; the analysis error keeps "Analysis could not run".
+
+---
+
+### US-020: My work is not lost by one click (UX review, 2026-11-29)
+
+**As a** user
+**I want to** confirm New project, and be warned before the page is closed or reloaded, while the wizard holds any value
+**So that** a misclick does not delete my brief and pipeline
+
+**Requirements:** R-16-21
+
+#### Acceptance Criteria
+
+- [ ] AC-037 `[auto]`: New project on a wizard that holds any value asks "Start a new project?" first; Cancel keeps every value and the step, Start new project clears the wizard. On an empty wizard it clears at once, with no question. This supersedes F-08 AC-012's direct restart.
+- [ ] AC-038 `[auto]`: while the wizard holds any value, closing or reloading the page asks the browser's leave-page question (`beforeunload`); an empty wizard does not. Nothing is stored.
+
+---
+
+### US-021: The analysis is kept, and each finding leads to its place (UX review, 2026-11-29)
+
+**As a** user
+**I want to** leave the Analyze step to fix a finding and find the analysis still there when I come back, and open the place a finding names with one click
+**So that** fixing a blocker does not mean ticking the notice and analysing again before I can see what is left
+
+**Requirements:** R-16-22
+
+#### Acceptance Criteria
+
+- [ ] AC-039 `[auto]`: the privacy tick and the last analysis are kept when the user leaves step 4 and comes back; a change made meanwhile shows the analysis as out of date (F-13 AC-018). New project clears both. This supersedes F-13's "the step's state is lost when the user leaves it".
+- [ ] AC-040 `[auto]`: a structural or brief finding names its place, not its path: "Project name", "Idea", "Language" (and the other stack fields), "Rule blocks", a rule's name, "pipeline", or a flow or block name as the builder shows it (AC-022). A review finding keeps the subject the model gave.
+- [ ] AC-041 `[auto]`: a structural or brief finding has an Open control that goes to its place: step 1 for the name and idea, step 2 for the stack and the rules, step 3 for the pipeline, on the flow's tab with the block selected when the path names a flow or a block. A review finding has no Open control.
+
+---
+
+### US-022: A refused text tells me why (UX review, 2026-11-29)
+
+**As a** user
+**I want to** see the reason when the builder refuses text I typed
+**So that** a field that goes back to its saved value is never a silent surprise
+
+**Requirements:** R-16-23
+
+#### Acceptance Criteria
+
+- [ ] AC-042 `[auto]`: a text with content that the parser refuses (the pipeline, flow, Agent and Condition texts, an argument name, an artifact label) still goes back to the saved value, and the parser's reason is shown under the field until the next accepted edit or key press. This supersedes the 2026-11-24 device-check rule "a refused non-empty value reverts with no error".
+
+---
+
+### US-023: The stepper moves me and shows what needs attention (UX review, 2026-11-29)
+
+**As a** user
+**I want to** go to any step by clicking it, and see which steps still miss a required value or have a blocker
+**So that** I can move around the wizard quickly and a step is not shown as done while it is not
+
+**Requirements:** R-16-24
+
+#### Acceptance Criteria
+
+- [ ] AC-043 `[auto]`: each step of the stepper other than the current one is a button that opens that step. This supersedes F-08 AC-003 (the stepper is not clickable).
+- [ ] AC-044 `[auto]`: a step before the current one shows "needs attention" instead of "done" (amber node with "!", name "<step>: needs attention") when step 1 has a blank project name or idea, step 2 has a blank language, or step 3's pipeline has a structure blocker. Next stays enabled.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -317,3 +391,8 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-18 — Generate is enabled unless there is a blocker | AC-034 |
 | R-16-19 — a file name is at most 60 characters | AC-035 |
 | R-16-7 — the flow body accepts typing | AC-020 |
+| R-16-20 — a failed generation names the generation | AC-036 |
+| R-16-21 — work is not lost by one click | AC-037, AC-038 |
+| R-16-22 — the analysis is kept, and findings lead to their place | AC-039, AC-040, AC-041 |
+| R-16-23 — a refused text shows its reason | AC-042 |
+| R-16-24 — the stepper moves and shows what needs attention | AC-043, AC-044 |

@@ -179,7 +179,7 @@ describe('F-13 AC-027 a zip reply is saved as sddbuilder-project.zip', () => {
   });
 });
 
-describe('F-13 AC-028 an error or network failure is shown as text and saves no file', () => {
+describe('F-13 AC-028 F-16 AC-036 an error or network failure is shown as text and saves no file', () => {
   it('shows the status of an error reply and saves nothing', async () => {
     const recording = recorder();
     const { fetchFn } = fakeFetch((url) => (url === '/analyze' ? json(GREEN_REPLY) : json({ error: 'busy' }, 429)));
@@ -187,7 +187,9 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     tickAndAnalyze();
     await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
-    expect(await screen.findByText('Analysis could not run (429): too many requests. Try again later.')).toBeTruthy();
+    expect(
+      await screen.findByText('The project could not be generated (429): too many requests. Try again later.'),
+    ).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
     expect(generateButton().disabled).toBe(false);
     expect((screen.getByRole('checkbox', { name: CONSENT }) as HTMLInputElement).checked).toBe(true);
@@ -203,7 +205,7 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     tickAndAnalyze();
     await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
-    expect(await screen.findByText('Analysis could not run: network error.')).toBeTruthy();
+    expect(await screen.findByText('The project could not be generated: network error.')).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
   });
 
@@ -217,7 +219,9 @@ describe('F-13 AC-028 an error or network failure is shown as text and saves no 
     await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
     expect(
-      await screen.findByText('Analysis could not run (200): the service returned an error. Try again later.'),
+      await screen.findByText(
+        'The project could not be generated (200): the service returned an error. Try again later.',
+      ),
     ).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
   });
@@ -233,7 +237,9 @@ describe('F-13 AC-029 a 422 lists every problem and keeps the entered values', (
     tickAndAnalyze();
     await screen.findByText('Result: no blocker. You can generate the project.');
     fireEvent.click(generateButton());
-    expect(await screen.findByText('Analysis could not run (422): the configuration is over a limit.')).toBeTruthy();
+    expect(
+      await screen.findByText('The project could not be generated (422): the configuration is over a limit.'),
+    ).toBeTruthy();
     for (const problem of problems) expect(screen.getByText(problem)).toBeTruthy();
     expect(recording.saved).toHaveLength(0);
     expect(JSON.stringify(VALUES)).toBe(before);

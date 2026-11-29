@@ -59,7 +59,7 @@ export function ProjectPreview({ tree, state, configKey, generation, onGenerate 
       {generation.kind === 'error' ? (
         <Box role="alert" sx={styles.error}>
           <Typography component="p" sx={styles.errorText(failureLines.length > 0)}>
-            {errorMessage(generation.failure)}
+            {errorMessage(generation.failure, 'generate')}
           </Typography>
           {failureLines.map((line, index) => (
             <Typography key={index} component="p" sx={styles.errorDetail}>

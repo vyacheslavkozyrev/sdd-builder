@@ -65,26 +65,40 @@ describe('F-13 AC-013 parseAnalysisReply refuses anything that is not the result
 
 describe('F-13 AC-010 errorMessage gives the status of a failed request', () => {
   it('F-13 AC-012 gives the status and the too many requests wording for 429', () => {
-    expect(errorMessage({ kind: 'http-error', status: 429, body: null })).toBe(
+    expect(errorMessage({ kind: 'http-error', status: 429, body: null }, 'analyze')).toBe(
       'Analysis could not run (429): too many requests. Try again later.',
     );
   });
 
   it('F-13 AC-010 gives the status and the configuration wording for 422', () => {
-    expect(errorMessage({ kind: 'http-error', status: 422, body: { problems: [] } })).toBe(
+    expect(errorMessage({ kind: 'http-error', status: 422, body: { problems: [] } }, 'analyze')).toBe(
       'Analysis could not run (422): the configuration is over a limit.',
     );
   });
 
   it.each([400, 404, 500, 502])('F-13 AC-010 gives the status %i in the same sentence form', (status) => {
-    expect(errorMessage({ kind: 'http-error', status, body: null })).toMatch(
+    expect(errorMessage({ kind: 'http-error', status, body: null }, 'analyze')).toMatch(
       new RegExp(`^Analysis could not run \\(${status}\\): .+\\.$`),
     );
   });
 
   it('F-13 AC-010 gives network error for a failed connection', () => {
-    expect(errorMessage({ kind: 'network-error', status: null, body: null })).toBe(
+    expect(errorMessage({ kind: 'network-error', status: null, body: null }, 'analyze')).toBe(
       'Analysis could not run: network error.',
+    );
+  });
+});
+
+describe('F-16 AC-036 a failed generation names the generation', () => {
+  it('F-16 AC-036 gives the status of a failed generation in its own sentence', () => {
+    expect(errorMessage({ kind: 'http-error', status: 500, body: null }, 'generate')).toBe(
+      'The project could not be generated (500): the service returned an error. Try again later.',
+    );
+  });
+
+  it('F-16 AC-036 gives network error for a generation that could not connect', () => {
+    expect(errorMessage({ kind: 'network-error', status: null, body: null }, 'generate')).toBe(
+      'The project could not be generated: network error.',
     );
   });
 });

@@ -106,7 +106,7 @@ export function Findings({ state, configKey, stale }: FindingsProps) {
         {stale ? staleNote : null}
         <Box role="alert" sx={styles.note}>
           <Typography component="p" sx={styles.noteText(lines.length > 0)}>
-            {errorMessage(failedOutcome(state.status, state.body))}
+            {errorMessage(failedOutcome(state.status, state.body), 'analyze')}
           </Typography>
           {lines.map((line, index) => (
             <Typography key={index} component="p" sx={styles.noteDetail}>

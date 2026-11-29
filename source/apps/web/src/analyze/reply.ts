@@ -62,11 +62,21 @@ export function parseAnalysisReply(reply: unknown): AnalysisResult | null {
   return { findings, review: { status, findings: reviewFindings, dropped } };
 }
 
-// The sentence shown beside Analyze for a failed request: the status code, or "network error" (AC-010, AC-012).
-export function errorMessage(outcome: FailedOutcome): string {
-  if (outcome.kind === 'network-error') return 'Analysis could not run: network error.';
+// The request a failure belongs to: Analyze or Generate and download.
+export type FailedAction = 'analyze' | 'generate';
+
+const FAILURE_OPENINGS: Readonly<Record<FailedAction, string>> = {
+  analyze: 'Analysis could not run',
+  generate: 'The project could not be generated',
+};
+
+// The sentence shown for a failed request: what failed, then the status code or "network error" (AC-010, AC-012;
+// F-16 AC-036: a failed generation names the generation, not the analysis).
+export function errorMessage(outcome: FailedOutcome, action: FailedAction): string {
+  const opening = FAILURE_OPENINGS[action];
+  if (outcome.kind === 'network-error') return `${opening}: network error.`;
   const reason = REASONS[outcome.status] ?? DEFAULT_REASON;
-  return `Analysis could not run (${outcome.status}): ${reason}`;
+  return `${opening} (${outcome.status}): ${reason}`;
 }
 
 // One line per problem of a 422 body (AC-011). A body without a list of string problems gives no lines, and the

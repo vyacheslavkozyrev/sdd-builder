@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 26 of 26 tasks committed (T026 added by owner request 2026-11-26) |
+| Build    | 🔄 In Progress |      | 27 of 31 tasks committed (T027 to T031 added by the UX review, 2026-11-29) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -53,6 +53,7 @@ _While a task is in flight, this holds its ID and the step reached: `implemented
 | T024 | The text `none` is refused as a produced artifact, whether or not a flow artifact is labelled none; blank stays 'no artifact' (AC-032) | 0 blockers; 1 warning fixed (a saved `none` shown as an enabled choice), 2 suggestions fixed (comment width; padded-text rule documented and tested) | task check passed: api 258 of 258, web 2049 of 2049, core 1276 of 1276 |
 | T025 | Bug: the Project files dialog list keeps its 440 px height and scrolls inside itself; the page panel stays flexible (AC-033) | 0 blockers, 0 findings (round 1) | task check passed: api 258 of 258, web 2050 of 2050, core 1276 of 1276 |
 | T026 | Generate is enabled when the analysis has no blocker (warnings and info allowed) and the review is ok; still disabled for not run, out of date, a blocker, or a failed or skipped review (AC-034) | Implementer's changes; no separate review round (owner request); tests updated where they expected a warning to disable Generate | task check passed: api 258 of 258, web 2062 of 2062, core 1276 of 1276 |
+| T027 | A failed generation says 'The project could not be generated'; the analysis error keeps its wording (AC-036) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2070 of 2070, core 1282 of 1282 |
 | T017 to T021 | Every id is a generated GUID (AC-027, AC-028, AC-029): the parser accepts only GUIDs and keeps uniqueness; command and rule file names come from names (blank and clashing names are blockers); rule tags name rule files; the default pipeline has GUIDs; the builder generates ids and shows no id input; the wizard's rule file line uses core's name. One commit by owner approval | Review of the whole change: 1 blocker fixed (rule-block preview crash), 1 warning fixed (agent name message), comments fixed; the wizard rule name warning resolved by owner decision; 2 owner follow-ups recorded (GUIDs shown in process.md and pipeline.md; the 60-character file-name message) | task check passed: api 258 of 258, web 2032 of 2032, core 1272 of 1272 |
 | T002 | Docs: `architecture.md` §1 and §5 name the dev proxy's `/analyze` and `/generate` with the 300-second timeout | 0 warnings; docs only, no test | task check passed: api 251 of 251, web 1916 of 1916, core 1217 of 1217 |
 
@@ -221,6 +222,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-29 (owner: fix the high-impact UX review findings)
+**Changed**: stories.md gains US-019 to US-023 (AC-036 to AC-044, R-16-20 to R-16-24); plan.md gains T027 to T031. Supersedes F-08 AC-003 (stepper not clickable) and the direct restart of F-08 AC-012, F-13's "state lost when the user leaves step 4", and the 2026-11-24 device-check rule "a refused non-empty value reverts with no error" (the value still reverts; the reason now shows).
+**Reason**: the UX review found that a failed generation blamed the analysis, that one click or a reload lost all work, that leaving step 4 lost the analysis, that refused text reverted silently, and that the stepper could not be clicked and showed "done" for incomplete steps.
+**Impact**: Build reopens for T027 to T031; Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-29 (lead review: one 60-character file-name limit)

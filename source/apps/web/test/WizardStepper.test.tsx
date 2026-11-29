@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createTheme } from '@mui/material/styles';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -14,7 +11,7 @@ import type { StepNumber, StepState } from '../src/wizard/steps.js';
 // Material UI class. The getter test proves the colours come from the theme it is given.
 
 function markup(current: StepNumber): string {
-  return renderToStaticMarkup(<WizardStepper current={current} />);
+  return renderToStaticMarkup(<WizardStepper current={current} attention={new Set()} onGo={() => {}} />);
 }
 
 // The state of each step in order, read from the node markup.
@@ -54,28 +51,38 @@ describe('F-08 AC-002 state of each step follows the current step', () => {
   });
 });
 
-describe('F-08 AC-003 the stepper is not clickable', () => {
-  it('F-08 AC-003 renders no button element', () => {
-    expect(markup(2)).not.toMatch(/<button\b/);
+// F-08 AC-003 (the stepper is not clickable) is superseded by F-16 AC-043: every step but the current one is a button.
+describe('F-16 AC-043 every step other than the current one is a button', () => {
+  it('F-16 AC-043 renders three buttons on step 2, one for each other step', () => {
+    expect(markup(2).match(/<button\b/g)).toHaveLength(3);
   });
 
-  it('F-08 AC-003 renders no link element', () => {
+  it('F-16 AC-043 the current step is not a button (negative case)', () => {
+    const html = markup(2);
+    const current = html.indexOf('Technical details: current step');
+    const lastButtonBefore = html.lastIndexOf('<button', current);
+    const lastButtonEnd = html.lastIndexOf('</button>', current);
+    expect(lastButtonBefore).toBeLessThan(lastButtonEnd);
+  });
+
+  it('F-16 AC-043 renders no link element', () => {
     expect(markup(2)).not.toMatch(/<a\b/);
   });
+});
 
-  it('F-08 AC-003 negative case: renders no button role and no tab stop', () => {
-    const html = markup(2);
-    expect(html).not.toMatch(/role="button"/);
-    expect(html).not.toMatch(/tabindex=/);
+describe('F-16 AC-044 a step before the current one shows needs attention', () => {
+  it('F-16 AC-044 names a step that needs attention and draws the mark', () => {
+    const html = renderToStaticMarkup(<WizardStepper current={3} attention={new Set([1])} onGo={() => {}} />);
+    expect(html).toContain('aria-label="Project: needs attention"');
+    expect(html).toContain('data-state="attention"');
+    expect(html).toContain('aria-label="Technical details: done"');
   });
 
-  it('F-08 AC-003 negative case: the source uses no StepButton and no click handler', () => {
-    const source = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), '../src/wizard/WizardStepper.tsx'),
-      'utf8',
-    );
-    expect(source).not.toMatch(/StepButton/);
-    expect(source).not.toMatch(/onClick/);
+  it('F-16 AC-044 the current and later steps never show it (negative case)', () => {
+    const html = renderToStaticMarkup(<WizardStepper current={2} attention={new Set([2, 3])} onGo={() => {}} />);
+    expect(html).toContain('aria-label="Technical details: current step"');
+    expect(html).toContain('aria-label="Workflow: to do"');
+    expect(html).not.toContain('needs attention');
   });
 });
 

@@ -8,6 +8,7 @@ import type { RuleActions } from './wizard/RuleList.js';
 import { StepBody } from './wizard/StepBody.js';
 import { WizardNav } from './wizard/WizardNav.js';
 import { WizardStepper } from './wizard/WizardStepper.js';
+import { pipelineHasBlocker, stepsNeedingAttention } from './wizard/attention.js';
 import { createInitialWizardState, hasAnyValue, wizardReducer } from './wizard/state.js';
 import { theme } from './theme.js';
 
@@ -56,6 +57,10 @@ export function App() {
     [run],
   );
   const dirty = hasAnyValue(state.values);
+  // The steps that need attention (F-16 AC-044). The structure check runs only when the pipeline or the rules change.
+  const { pipeline: pipelineValue, rules: ruleValues } = state.values;
+  const pipelineBlocked = useMemo(() => pipelineHasBlocker(pipelineValue, ruleValues), [pipelineValue, ruleValues]);
+  const attention = stepsNeedingAttention(state.values, pipelineBlocked);
   useEffect(() => {
     if (!dirty) return undefined;
     window.addEventListener('beforeunload', askBeforeLeaving);
@@ -100,7 +105,16 @@ export function App() {
           if (dirty) setConfirmingNew(true);
           else restart();
         }}
-        stepper={<WizardStepper current={state.step} />}
+        stepper={
+          <WizardStepper
+            current={state.step}
+            attention={attention}
+            onGo={(step) => {
+              dispatch({ type: 'go', step });
+              setOpened(undefined);
+            }}
+          />
+        }
         navigation={
           <WizardNav
             step={state.step}

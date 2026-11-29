@@ -162,6 +162,8 @@ describe('F-08 AC-006 Next is wired to the reducer', () => {
 
   it('F-08 AC-006 clicking Next on step 1 marks Project as done', async () => {
     render(<App />);
+    fireEvent.change(nameField(), { target: { value: 'Tracker' } });
+    fireEvent.change(ideaField(), { target: { value: 'Hourly work log' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 

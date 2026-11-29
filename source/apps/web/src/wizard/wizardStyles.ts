@@ -8,6 +8,9 @@ import type { StepState } from './steps.js';
 
 export interface WizardStepperStyles {
   readonly root: SxProps<Theme>;
+  // The button around a step that is not the current one (F-16 AC-043): no padding or margin of its own, so the step
+  // keeps its place.
+  readonly button: SxProps<Theme>;
   readonly connector: SxProps<Theme>;
   readonly label: Readonly<Record<StepState, SxProps<Theme>>>;
   readonly node: Readonly<Record<StepState, SxProps<Theme>>>;
@@ -91,6 +94,12 @@ export function getWizardStepperStyles(theme: Theme): WizardStepperStyles {
       pl: '4px',
       listStyle: 'none',
     },
+    button: {
+      m: 0,
+      p: 0,
+      justifyContent: 'flex-start',
+      borderRadius: '6px',
+    },
     connector: {
       flex: '0 0 auto',
       ml: '11px',
@@ -114,6 +123,16 @@ export function getWizardStepperStyles(theme: Theme): WizardStepperStyles {
         lineHeight: '20px',
         color: palette.success.dark,
       },
+      // A step with a blank required value or a blocker (F-16 AC-044): the done shape in the warning text colour. The
+      // label carries Material UI's error class, so the colour is set for it too.
+      attention: {
+        ml: '12px',
+        fontSize: 12,
+        fontWeight: 500,
+        lineHeight: '20px',
+        color: palette.warning.dark,
+        '&.Mui-error': { color: palette.warning.dark },
+      },
       current: {
         ml: '12px',
         fontSize: 13,
@@ -134,6 +153,12 @@ export function getWizardStepperStyles(theme: Theme): WizardStepperStyles {
         ...nodeBase,
         bgcolor: palette.success.main,
         color: palette.common.white,
+      },
+      attention: {
+        ...nodeBase,
+        bgcolor: palette.warning.main,
+        color: palette.text.primary,
+        fontWeight: 700,
       },
       current: {
         ...nodeBase,

@@ -37,7 +37,7 @@ Every automated test names the feature and criterion it covers (`F-08 AC-003`).
 
 - [ ] AC-001 `[auto]`: the stepper shows four steps in this order with these titles: `Project`, `Technical details`, `Workflow`, `Analyze and generate`.
 - [ ] AC-002 `[auto]`: the state of each step follows the current step. On step N, steps before N are done, step N is current and steps after N are to do (checked for N = 1, 2, 3 and 4, table-driven).
-- [ ] AC-003 `[auto]`: the step titles are not buttons or links, and clicking a step title does not change the current step (negative case: no navigation by the stepper).
+- [ ] AC-003 `[auto]`: the step titles are not buttons or links, and clicking a step title does not change the current step (negative case: no navigation by the stepper). *Superseded 2026-11-29 by F-16 AC-043: every step other than the current one is a button that opens it.*
 
 ### US-002: Prev and Next move through the steps
 
@@ -79,7 +79,7 @@ Every automated test names the feature and criterion it covers (`F-08 AC-003`).
 
 #### Acceptance Criteria
 
-- [ ] AC-012 `[auto]`: pressing New project from any step (including step 4) returns the wizard to step 1 at once, clears every value held in memory, and leaves Prev disabled and Next shown (negative case: no value from the earlier project remains).
+- [ ] AC-012 `[auto]`: pressing New project from any step (including step 4) returns the wizard to step 1 at once, clears every value held in memory, and leaves Prev disabled and Next shown (negative case: no value from the earlier project remains). *Amended 2026-11-29 by F-16 AC-037: while the wizard holds a value, New project asks first.*
 
 ### US-005: Placeholder step bodies and Material UI
 

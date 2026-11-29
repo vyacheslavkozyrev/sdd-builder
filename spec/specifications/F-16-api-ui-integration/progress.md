@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 25 of 25 tasks committed (T025 added by owner bug 2026-11-26) |
+| Build    | 🔄 In Progress |      | 25 of 26 tasks committed (T026 added by owner request 2026-11-26) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -220,6 +220,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-26 (owner: Generate enabled with warnings; blockers and review failures still disable it)
+**Changed**: stories.md gains US-017 (AC-034, R-16-18); plan.md gains T026. This supersedes F-13 AC-015 and AC-025 (green needs no warning) for the Generate gate only; the review-failed rule of decision 41 stays.
+**Reason**: the owner wants Generate when the analysis has no blocker.
+**Impact**: Build reopens for T026; Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-26 (owner bug: Project files dialog shows one row)

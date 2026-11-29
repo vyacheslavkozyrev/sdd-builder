@@ -266,6 +266,20 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-017: Generate is enabled unless there is a blocker (owner, 2026-11-26)
+
+**As a** user
+**I want to** generate the project when the analysis has no blocker, even with warnings
+**So that** warnings do not stop me
+
+**Requirements:** R-16-18
+
+#### Acceptance Criteria
+
+- [ ] AC-034 `[auto]`: Generate and download is enabled when the current analysis has no blocker (warnings and info do not disable it) and its review status is `ok`; it stays disabled, with its reason, when the analysis has not run, is out of date, has a blocker, or its review failed or was skipped.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -286,4 +300,5 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-15 — names are shown, not ids | AC-030 |
 | R-16-16 — 'none' is not an artifact | AC-032 |
 | R-16-17 — the Project files dialog shows its full list | AC-033 |
+| R-16-18 — Generate is enabled unless there is a blocker | AC-034 |
 | R-16-7 — the flow body accepts typing | AC-020 |

@@ -54,6 +54,8 @@ Paths are relative to the repository root. Web tests live in `source/apps/web/te
 
 - [x] T025 [Web] Bug (owner, 2026-11-26): the Project files dialog (`ProjectTreeDialog.tsx`) shows its list squeezed to a thin strip, so only the first row is visible. Cause: `dialogPanel` in `projectPreviewStyles.ts` spreads the page panel, which has `flex: 1 1 0` and `minHeight: 0`; inside the dialog's flex column the list shrinks to almost nothing. Fix: the dialog list keeps its height (`flex: 0 0 auto`, height 440) and scrolls inside itself. Test `F-16 AC-033`: the dialog's list panel does not shrink (flex-shrink 0, its height is 440, overflow scrolls); the page panel keeps its flexible height. Covers AC-033
 
+- [ ] T026 [Web] Generate gate (owner, 2026-11-26): `source/apps/web/src/analyze/` (the Generate and download enabled state and its reason, `generateReason.ts`, and the analyze state's green test): Generate and download is enabled when the current analysis has no blocker, whatever its warnings or info, and its review status is `ok`. It stays disabled, with its reason, when the analysis has not run, is out of date, has a blocker, or its review failed or was skipped (decision 41). The reasons follow the existing order. Test names `F-16 AC-034`; the F-13 tests that expected warnings to disable Generate change to the new rule (name each one in the report). Covers AC-034
+
 ## Rationale
 
 - **One code task (T001).** The four `[auto]` criteria are all about the proxy settings, and a pure function of `env` lets them be tested without a server. The config file stays a thin caller.

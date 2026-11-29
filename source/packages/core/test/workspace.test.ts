@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
+const TYPECHECK_TIMEOUT_MS = 60_000;
+
 const sourceDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const packageDirs = ['packages/core', 'apps/api', 'apps/web'];
 
@@ -46,11 +48,7 @@ function parseTsconfig(packageDir: string): ts.ParsedCommandLine {
       throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
     },
   };
-  const parsed = ts.getParsedCommandLineOfConfigFile(
-    join(sourceDir, packageDir, 'tsconfig.json'),
-    undefined,
-    host,
-  );
+  const parsed = ts.getParsedCommandLineOfConfigFile(join(sourceDir, packageDir, 'tsconfig.json'), undefined, host);
   if (!parsed) {
     throw new Error(`${packageDir}/tsconfig.json could not be parsed`);
   }
@@ -82,9 +80,7 @@ function importSpecifiers(file: string): string[] {
 
 describe('F-01 workspace', () => {
   it('F-01 AC-001 resolves the workspace set to exactly the three packages', () => {
-    expect(workspacePackageNames().sort()).toEqual(
-      ['@sddbuilder/api', '@sddbuilder/core', '@sddbuilder/web'],
-    );
+    expect(workspacePackageNames().sort()).toEqual(['@sddbuilder/api', '@sddbuilder/core', '@sddbuilder/web']);
   });
 
   it.each(packageDirs)('F-01 AC-002 %s tsconfig extends the base and resolves strict options', (packageDir) => {
@@ -105,10 +101,16 @@ describe('F-01 workspace', () => {
     expect(parsed.options.moduleResolution).toBe(ts.ModuleResolutionKind.NodeNext);
   });
 
-  it.each(packageDirs)('F-01 AC-003 %s typecheck reports no errors on its sources', (packageDir) => {
-    expect(parseTsconfig(packageDir).fileNames.length).toBeGreaterThan(0);
-    expect(typecheckMessages(packageDir)).toEqual([]);
-  });
+  // A full typecheck of a package takes several seconds, and longer while the other test files run in parallel, so this
+  // test has its own limit rather than the 5-second default.
+  it.each(packageDirs)(
+    'F-01 AC-003 %s typecheck reports no errors on its sources',
+    (packageDir) => {
+      expect(parseTsconfig(packageDir).fileNames.length).toBeGreaterThan(0);
+      expect(typecheckMessages(packageDir)).toEqual([]);
+    },
+    TYPECHECK_TIMEOUT_MS,
+  );
 
   it('F-01 AC-003 the typecheck script is configured at the root and in every package', () => {
     expect(readJson(join(sourceDir, 'package.json'))['scripts']).toHaveProperty('typecheck');
@@ -120,11 +122,9 @@ describe('F-01 workspace', () => {
 
   it('F-01 AC-005 core lists no dependency on the api or the web app', () => {
     const core = readJson(join(sourceDir, 'packages/core/package.json'));
-    const declared = [
-      core['dependencies'],
-      core['devDependencies'],
-      core['peerDependencies'],
-    ].flatMap((section) => Object.keys((section ?? {}) as Record<string, unknown>));
+    const declared = [core['dependencies'], core['devDependencies'], core['peerDependencies']].flatMap((section) =>
+      Object.keys((section ?? {}) as Record<string, unknown>),
+    );
     expect(declared).not.toContain('@sddbuilder/api');
     expect(declared).not.toContain('@sddbuilder/web');
   });

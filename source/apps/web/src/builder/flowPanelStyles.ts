@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { FIELD_HEIGHT, getCommonStyles } from '../styles/common.js';
+import { FIELD_HEIGHT, FIELD_TEXT_INSET, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 
 // Style getter for the flow panel (.claude/rules/web-styling.md). It takes the theme and returns the
@@ -37,6 +37,7 @@ export interface FlowPanelStyles {
   readonly controlRefusal: StyleObject;
   // The Human approval checkbox row and its label.
   readonly approval: StyleObject;
+  readonly approvalCheckbox: StyleObject;
   readonly approvalLabel: StyleObject;
 }
 
@@ -59,73 +60,40 @@ export function getFlowPanelStyles(theme: Theme): FlowPanelStyles {
       '& .MuiOutlinedInput-input': {
         boxSizing: 'border-box',
         height: '100%',
-        px: 2,
+        px: FIELD_TEXT_INSET,
         py: 0,
         fontSize: 13,
         lineHeight: `${FIELD_HEIGHT}px`,
         color: theme.palette.text.primary,
       },
     },
-    multilineField: {
-      width: '100%',
-      ...common.formField,
-      // The outlined root pads a multi-line field by 16.5 px and 14 px; the body box has no root padding.
-      '& .MuiInputBase-root': {
-        p: 0,
-      },
-      '& .MuiOutlinedInput-input': {
-        boxSizing: 'border-box',
-        // The body box is 80 px: three 20 px lines (the field's minRows) and 20 px of padding. The first line's
-        // baseline sits 20 px below the top of the box, and its text is 12 px in from the left edge, as screen 01 draws it
-        // (fields keep their 16 px).
-        padding: '5px 12px 15px',
-        fontSize: 13,
-        lineHeight: '20px',
-        color: theme.palette.text.primary,
-      },
-    },
+    multilineField: common.textArea,
     select: {
       width: '100%',
       ...common.formField,
       '& .MuiInputBase-root': {
         height: FIELD_HEIGHT,
       },
-      // The select element fills the field, and its text clears the chevron on the right, so a value is not cut off.
       '& .MuiNativeSelect-select': {
         boxSizing: 'border-box',
         height: '100%',
         py: 0,
-        pl: 2,
-        pr: 5,
+        pl: FIELD_TEXT_INSET,
+        // The room for the native select's arrow at the right.
+        pr: '40px',
         fontSize: 13,
         lineHeight: `${FIELD_HEIGHT}px`,
         color: theme.palette.text.primary,
       },
     },
-    counter: {
-      ...common.secondaryText,
-      lineHeight: '16px',
-      textAlign: 'right',
-    },
-    refusal: {
-      ...common.secondaryText,
-      mt: '4px',
-      color: theme.palette.error.main,
-    },
+    counter: common.counter,
+    // The reason of a field outside a control box: the last child of its field group, whose 8 px gap it closes to the
+    // 4 px that every reason sits under its field.
+    refusal: { ...common.inlineError, mt: '-4px' },
     control: common.control,
-    controlRefusal: {
-      ...common.secondaryText,
-      color: theme.palette.error.main,
-    },
-    approval: {
-      m: 0,
-      alignItems: 'center',
-      gap: '4px',
-    },
-    approvalLabel: {
-      fontSize: 13,
-      lineHeight: '20px',
-      color: theme.palette.text.primary,
-    },
+    controlRefusal: common.inlineError,
+    approval: common.checkboxRow,
+    approvalCheckbox: common.checkbox,
+    approvalLabel: common.checkboxLabel,
   };
 }

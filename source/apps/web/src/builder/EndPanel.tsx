@@ -116,8 +116,8 @@ export function EndPanel({ pipelineState, rules, flow, block, onChange, findings
               </option>
             ))}
           </TextField>
+          {refusal('outcome')}
         </Box>
-        {refusal('outcome')}
 
         <Box sx={styles.group}>
           <Typography
@@ -161,8 +161,8 @@ export function EndPanel({ pipelineState, rules, flow, block, onChange, findings
               {artifactNote}
             </Typography>
           )}
+          {refusal('producedArtifact')}
         </Box>
-        {refusal('producedArtifact')}
         <BlockFindings findings={findings} />
       </Box>
 

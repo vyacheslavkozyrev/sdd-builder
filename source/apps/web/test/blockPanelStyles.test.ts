@@ -10,7 +10,7 @@ describe('F-12 (no criterion: Verify device fix 2026-11-23) the End panel dropdo
 
   it('fills the 40 px field and clears the chevron, so a value is not cut off', () => {
     expect(getBlockPanelStyles(theme).select).toMatchObject({
-      '& .MuiNativeSelect-select': expect.objectContaining({ height: '100%', pr: 5, pl: 2 }),
+      '& .MuiNativeSelect-select': expect.objectContaining({ height: '100%', pr: '40px', pl: '12px' }),
     });
   });
 });

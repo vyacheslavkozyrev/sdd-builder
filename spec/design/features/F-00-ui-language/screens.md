@@ -122,6 +122,26 @@ Applied to the screens and to this reference (2026-11-19):
 - Danger colour: redOrange 700 #BB241A (white text 6.21:1), used for Delete and Remove buttons, error text and error edges. #DE3024 is no longer used.
 - Nothing else in this list changed. Still without an approved screen: the top-centre error notice, the read-only field and the focus state (derived from the tokens above).
 
+### Visual review (2026-11-29)
+
+The owner asked that the app follow this reference with consistent gaps. Decided by the owner:
+
+- **Form rhythm: 16 px.** A label sits 8 px above its field; a line that belongs to the field (help, counter, amber note, refused reason) sits 4 px under it; the next field's label is 16 px under the field and its lines; sections and titled lists (Arguments, Tools, Outcome artifacts, Rule tags) are 24 px apart. This replaces the 8 px grid row gap of F-10 01 and the 24 px group gap of the F-11 and F-12 panels. The constants are in `source/apps/web/src/styles/common.ts` (`LABEL_GAP`, `ATTACHED_GAP`, `FIELD_GAP`, `SECTION_GAP`).
+- **Font: Inter, bundled** with the app (`@fontsource/inter`, weights 400 and 500). The app had set no font.
+
+Applied from this reference, where the code had drifted:
+
+- Card and panel inset 24 px (`CARD_INSET`): the properties cards (header, fields, footer) and the Pipeline tab's canvas card, which used 16 px. Fields in the 272 px properties card are 224 px wide, as listed above. The gap between the canvas card and the properties card is 24 px (was 20).
+- Field text inset 12 px (`FIELD_TEXT_INSET`), was 16 px on single-line fields. Every text area is one shape (`textArea`): 10 px above the first line and 12 px at the sides, so its first line sits where a single-line field's text sits; the outlined root adds no padding of its own (the wizard text areas had MUI's padding on top of theirs).
+- Panel and section titles 14 px weight 500 (were 600). List titles in the panels are labels, 12 px weight 500 (sheet 05), not section titles.
+- Dialog title H5 24 px weight 500 and muted line 13 px (sheet 10); were 16 px 600 and 12 px. The Project files dialog takes the same title.
+- Plus and minus: radius 6 px and an 18 px glyph of weight 500 (sheets 03 and 05).
+- Checkbox: one shape everywhere, 16 px with 12 px before an 11 px label (Human approval and the argument "required" box used other sizes).
+- Inline reason 11 px in the error colour, and counter 11 px, in every panel (were 12 px). A reason sits 4 px under its field also when the field is not in a control box.
+- Open tab 13 px weight 500 (difference 17). Show full tree is 40 px high like every control (was 36). Buttons in the preview column are 16 px apart.
+- The type scale uses weights 400 and 500 only; the stepper's attention node no longer uses 700.
+- Off-grid paddings and margins (2, 5, 6, 9, 10, 14, 15 and 20 px) were moved to the 4 px steps of this grid; a 1 px border is counted in the inset where a box has one (11 px + 1 px = 12 px).
+
 ## Contrast of the pairs used
 
 See 01-palette.svg for the full table. Fails: #15B79F under the white check in the done node (2.53:1, graphic: needs 3:1), and the disabled pair #9FA6AD on #F0F4F8 (2.23:1), which is exempt by the WCAG rules for inactive controls. Passes: white on #635BFF (4.70:1), white on #BB241A (6.21:1), #107569 on white (5.57:1), #636B74 on white (5.40:1), #636B74 on #F0F4F8 (4.89:1), #B84D05 on #FFFAEA (4.90:1), #BB241A on white (6.21:1), #BB241A on #FEF3F2 (5.71:1). The superseded #BB241A is 4.61:1 on white and 3.76:1 with white text.

@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-import { getCommonStyles, type StyleObject } from '../styles/common.js';
+import { FIELD_GAP, LABEL_GAP, SECTION_GAP, getCommonStyles, type StyleObject } from '../styles/common.js';
 import type { FindingSeverity } from './analysisState.js';
 
 // Style getter for the findings view (.claude/rules/web-styling.md). It takes the theme and returns the style objects
@@ -54,8 +54,7 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
   };
   const labelShape: StyleObject = {
     m: 0,
-    mt: '6px',
-    mb: '10px',
+    mb: LABEL_GAP,
     fontSize: 12,
     fontWeight: 500,
     lineHeight: '16px',
@@ -63,7 +62,7 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
   };
   // The label sits 6 px under the note (or under the top of the column) and 10 px above the rows (F-13 screens 03 to 05
   // and 11). The stale label is in secondary text (20 px line) and 4 px above the rows (F-13 screen 10).
-  const earlierLabel: StyleObject = { ...common.secondaryText, mt: '6px', mb: '4px' };
+  const earlierLabel: StyleObject = { ...common.secondaryText, mb: LABEL_GAP };
   const subjectShape: StyleObject = {
     m: 0,
     minWidth: 0,
@@ -87,10 +86,10 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
       display: 'flex',
       flexDirection: 'column',
       minWidth: 0,
-      mt: '20px',
+      mt: SECTION_GAP,
     },
     // A note sits 2 px above the label, so the label is 8 px under it (screens 05 and 10).
-    note: { ...common.errorNote, mb: '2px' },
+    note: { ...common.errorNote, mb: FIELD_GAP },
     noteText: (detailed) => (detailed ? common.errorNoteHead : common.errorNoteText),
     noteDetail: common.errorNoteDetail,
     label: (stale) => (stale ? earlierLabel : labelShape),
@@ -108,9 +107,9 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
       flexDirection: 'column',
       minHeight: 56,
       m: 0,
+      // 12 px from the row's edge, its 1 px border included.
       px: '11px',
-      pt: '9px',
-      pb: 0,
+      py: '11px',
       borderRadius: '8px',
       border: `1px solid ${theme.palette.divider}`,
       bgcolor: theme.palette.background.paper,
@@ -131,16 +130,16 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
     open: { ml: 'auto', minWidth: 0, px: '8px', py: 0, fontSize: 12, lineHeight: '20px', textTransform: 'none' },
     result: (green) => ({
       ...common.secondaryText,
-      mt: '14px',
+      mt: FIELD_GAP,
       color: green ? theme.palette.success.dark : theme.palette.text.secondary,
     }),
-    empty: { ...common.secondaryText, mt: '6px' },
+    empty: common.secondaryText,
     staleNote: {
       ...common.warningBox,
       minHeight: 44,
       px: '16px',
       py: '12px',
-      mb: '2px',
+      mb: FIELD_GAP,
       justifyContent: 'center',
     },
     staleNoteText: { ...common.warningText, m: 0, lineHeight: '16px', fontWeight: 400 },

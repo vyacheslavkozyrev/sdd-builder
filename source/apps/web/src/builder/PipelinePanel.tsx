@@ -177,8 +177,8 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
             sx={styles.field}
             slotProps={{ htmlInput: { 'aria-describedby': describedBy('description') } }}
           />
+          {refusal('description')}
         </Box>
-        {refusal('description')}
 
         <ArgumentRows target={{ kind: 'pipeline' }} pipelineState={pipelineState} rules={rules} onChange={onChange} />
 
@@ -203,8 +203,8 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
               </option>
             ))}
           </TextField>
+          {refusal('model')}
         </Box>
-        {refusal('model')}
 
         <Box sx={styles.group}>
           <Typography component="label" htmlFor="pipeline-tools" sx={styles.fieldLabel}>
@@ -219,8 +219,8 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
             sx={styles.field}
             slotProps={{ htmlInput: { 'aria-describedby': describedBy('tools') } }}
           />
+          {refusal('tools')}
         </Box>
-        {refusal('tools')}
 
         <RuleTagRows target={{ kind: 'pipeline' }} pipelineState={pipelineState} rules={rules} onChange={onChange} />
 
@@ -242,8 +242,8 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
           <Typography id="pipeline-body-counter" component="p" sx={styles.counter}>
             {bodyCounterText(body)}
           </Typography>
+          {refusal('body')}
         </Box>
-        {refusal('body')}
       </Box>
 
       <Box sx={styles.footer}>

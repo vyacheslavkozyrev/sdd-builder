@@ -18,7 +18,7 @@ describe('F-11 AC-017 connection panel uses the shared panel shapes and the flow
     expect(connection.fields).toEqual(common.panelFields);
     expect(connection.group).toEqual(flow.group);
     expect(connection.label).toEqual(flow.fieldLabel);
-    expect(connection.fields).toMatchObject({ gap: '24px', px: '16px', overflowY: 'auto' });
+    expect(connection.fields).toMatchObject({ gap: '16px', px: '24px', overflowY: 'auto' });
     expect(connection.group).toMatchObject({ gap: '8px', flexDirection: 'column' });
     expect(connection.label).toMatchObject({ lineHeight: '16px', mb: 0 });
   });

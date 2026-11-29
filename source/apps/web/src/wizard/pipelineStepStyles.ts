@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, CARD_INSET, FIELD_GAP, LABEL_GAP, SECTION_GAP, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 
 // Style getters for the Workflow step (F-11 screen 01, F-12 screen 01): the tab row above, the canvas card on
@@ -39,7 +39,7 @@ export interface PipelineStepStyles {
 }
 
 const PROPERTIES_WIDTH = 272;
-const COLUMN_GAP = '20px';
+const COLUMN_GAP = SECTION_GAP;
 const NOTE_WIDTH = 100;
 
 export function getPipelineStepStyles(theme: Theme): PipelineStepStyles {
@@ -51,7 +51,7 @@ export function getPipelineStepStyles(theme: Theme): PipelineStepStyles {
       minHeight: 0,
       display: 'flex',
       flexDirection: 'column',
-      gap: '24px',
+      gap: SECTION_GAP,
     },
     body: {
       flex: 1,
@@ -67,8 +67,8 @@ export function getPipelineStepStyles(theme: Theme): PipelineStepStyles {
       minHeight: 0,
       display: 'flex',
       flexDirection: 'column',
-      p: '16px',
-      gap: '12px',
+      p: CARD_INSET,
+      gap: FIELD_GAP,
     },
     canvasHeader: {
       display: 'flex',
@@ -99,7 +99,7 @@ export function getPipelineStepStyles(theme: Theme): PipelineStepStyles {
       width: NOTE_WIDTH,
       display: 'flex',
       flexDirection: 'column',
-      gap: '6px',
+      gap: LABEL_GAP,
       // The notes sit over the canvas; they take no pointer, so a drag on the canvas still reaches it.
       pointerEvents: 'none',
     }),
@@ -116,10 +116,10 @@ export function getPipelineStepStyles(theme: Theme): PipelineStepStyles {
       flexShrink: 0,
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
-      px: '16px',
-      pt: '16px',
-      pb: '12px',
+      gap: ATTACHED_GAP,
+      px: CARD_INSET,
+      pt: CARD_INSET,
+      pb: FIELD_GAP,
     },
     propertiesTitle: common.sectionTitle,
     propertiesSubtitle: common.secondaryText,

@@ -249,14 +249,14 @@ describe('F-09 AC-017 the limit notes show when a limit is reached (screen 03)',
 });
 
 describe('F-09 AC-017 the layout sizes match screen 01 (name field 40 px, idea box 200 px)', () => {
-  it('F-09 AC-017 the name field is 40 px high and the idea box is nine rows of 20 px plus 9 px padding', () => {
+  it('F-09 AC-017 the name field is 40 px high and the idea box is nine rows of 20 px plus 10 px padding', () => {
     const styles = getProjectStepStyles(theme);
     expect(styles.nameField).toMatchObject({
       '& .MuiInputBase-root': { height: 40 },
       '& .MuiOutlinedInput-root': { borderRadius: '8px' },
     });
     expect(styles.ideaField).toMatchObject({
-      '& .MuiOutlinedInput-input': { lineHeight: '20px', py: '9px' },
+      '& .MuiOutlinedInput-input': { lineHeight: '20px', padding: '10px 12px' },
     });
   });
 
@@ -266,8 +266,8 @@ describe('F-09 AC-017 the layout sizes match screen 01 (name field 40 px, idea b
     expect(ideaInput().rows).toBe(IDEA_ROWS);
   });
 
-  it('F-09 AC-017 the idea note box is 34 px high with a 6 px radius (screen 03)', () => {
-    expect(getProjectStepStyles(theme).noteBox).toMatchObject({ height: 34, borderRadius: '6px' });
+  it('F-09 AC-017 the idea note box is at least 36 px high with a 6 px radius: one 20 px line and 8 px above and below', () => {
+    expect(getProjectStepStyles(theme).noteBox).toMatchObject({ minHeight: 36, py: '8px', borderRadius: '6px' });
   });
 });
 

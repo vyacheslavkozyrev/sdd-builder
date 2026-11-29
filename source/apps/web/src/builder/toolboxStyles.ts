@@ -36,7 +36,7 @@ export function getToolboxStyles(theme: Theme): ToolboxStyles {
   return {
     root: {
       position: 'absolute',
-      top: '16px',
+      top: '24px',
       right: '24px',
       display: 'flex',
       alignItems: 'center',

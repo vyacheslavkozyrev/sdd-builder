@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { CARD_INSET, FIELD_GAP, SECTION_GAP, getCommonStyles } from '../styles/common.js';
 
 // Style getter for the analyze and generate step (.claude/rules/web-styling.md). It takes the theme and
 // returns the style objects the step's components pass to `sx`. Colours come from the theme's palette only.
@@ -41,9 +41,9 @@ export function getAnalyzeStepStyles(theme: Theme): AnalyzeStepStyles {
       minHeight: 0,
       alignItems: 'stretch',
       justifyContent: 'flex-start',
-      gap: '24px',
+      gap: SECTION_GAP,
       minWidth: 0,
-      p: '24px',
+      p: CARD_INSET,
     },
     analyzeColumn: {
       boxSizing: 'border-box',
@@ -63,19 +63,18 @@ export function getAnalyzeStepStyles(theme: Theme): AnalyzeStepStyles {
     },
     // The heading's line is 24 px: its baseline sits at y 66 and the subheading's at y 86 (F-13 screens 01 to 11).
     heading: { ...common.sectionTitle, lineHeight: '24px' },
-    subheading: { ...common.secondaryText, mb: '8px' },
+    subheading: { ...common.secondaryText, mb: FIELD_GAP },
     spinner: { color: 'inherit' },
     // The grey box of the privacy notice, 92 px high, with its two lines of text (screen 01, y 100 to 192): the text
     // starts 8 px below the top edge, not centred.
     notice: {
       boxSizing: 'border-box',
       width: '100%',
-      height: 92,
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'flex-start',
       px: '16px',
-      pt: '8px',
+      py: '12px',
       borderRadius: '8px',
       border: `1px solid ${theme.palette.divider}`,
       bgcolor: theme.palette.background.default,
@@ -95,31 +94,16 @@ export function getAnalyzeStepStyles(theme: Theme): AnalyzeStepStyles {
       color: theme.palette.text.primary,
     },
     // The checkbox row sits 16 px under the notice; the label is set beside the 16 px box.
-    checkboxRow: {
-      ml: 0,
-      mr: 0,
-      mt: '16px',
-      alignItems: 'center',
-    },
+    checkboxRow: { ...common.checkboxRow, mt: FIELD_GAP },
     // The 16 px box: unticked it is the grey outline of the screen, ticked it is filled with the primary colour.
-    checkbox: {
-      p: 0,
-      mr: '12px',
-      color: theme.palette.grey[300],
-      '&.Mui-checked': { color: theme.palette.primary.main },
-      '& .MuiSvgIcon-root': { fontSize: 16 },
-    },
-    checkboxLabel: {
-      fontSize: 11,
-      lineHeight: '16px',
-      color: theme.palette.text.primary,
-    },
+    checkbox: common.checkbox,
+    checkboxLabel: common.checkboxLabel,
     // The Analyze button and the reason beside it, 16 px under the checkbox row.
     analyzeRow: {
       display: 'flex',
       alignItems: 'center',
-      gap: '16px',
-      mt: '16px',
+      gap: FIELD_GAP,
+      mt: FIELD_GAP,
     },
     // The 120 x 40 primary button (the shape is shared in common.ts).
     analyzeButton: { ...common.primaryButton, flexShrink: 0, width: 120 },

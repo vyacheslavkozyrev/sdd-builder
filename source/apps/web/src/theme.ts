@@ -8,7 +8,12 @@ import { createTheme } from '@mui/material/styles';
 // colour, so it is exported next to the theme and read by common.ts, which keeps the literal here.
 export const cardShadow = '0 1px 4px rgba(50, 56, 62, 0.12)';
 
+// The font of the UI language (F-00): Inter, bundled with the app at weights 400 and 500 (main.tsx), so no font is
+// fetched from another site; the system sans-serif stands in until it loads. The type scale uses these two weights only.
+export const FONT_FAMILY = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+
 export const theme = createTheme({
+  typography: { fontFamily: FONT_FAMILY },
   palette: {
     // The pale violet fill of the rule tag in the project preview (F-13 screens 01 and 06).
     primary: { main: '#635BFF', light: '#ECF0FF' },

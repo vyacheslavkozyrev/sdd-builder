@@ -350,7 +350,6 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
                 sx={styles.requiredLabel}
                 control={
                   <Checkbox
-                    size="small"
                     checked={item.required}
                     onChange={(event) => {
                       commitRequired(position, item, event.target.checked);
@@ -420,7 +419,6 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
               }}
               control={
                 <Checkbox
-                  size="small"
                   checked={adding.required}
                   onChange={(event) => {
                     const required = event.target.checked;

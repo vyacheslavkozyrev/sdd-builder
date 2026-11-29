@@ -188,8 +188,8 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
             sx={styles.field}
             slotProps={{ htmlInput: { 'aria-describedby': describedBy('description') } }}
           />
+          {refusal('description')}
         </Box>
-        {refusal('description')}
 
         <ArgumentRows
           key={`${flow.id}-arguments`}
@@ -220,8 +220,8 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
               </option>
             ))}
           </TextField>
+          {refusal('model')}
         </Box>
-        {refusal('model')}
 
         <Box sx={styles.group}>
           <Typography component="label" htmlFor="flow-body" sx={styles.fieldLabel}>
@@ -273,6 +273,7 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
           sx={styles.approval}
           control={
             <Checkbox
+              sx={styles.approvalCheckbox}
               checked={flow.approval}
               onChange={(event) => {
                 setApproval(event.target.checked);

@@ -777,14 +777,14 @@ describe('F-11 AC-006 layout points 2 and 3: the cards fill the height and only 
     expect(styles.propertiesCard).not.toHaveProperty('p');
     // The body between the header and the footer holds the one scrolling region, and it does not scroll itself.
     expect(styles.propertiesBody).toMatchObject({ flex: 1, minHeight: 0, overflow: 'hidden' });
-    // The scrolling region carries the 16 px side inset, so the content has a gap before the scrollbar.
-    expect(panel.scroll).toMatchObject({ flex: 1, minHeight: 0, overflowY: 'auto', px: '16px' });
+    // The scrolling region carries the 24 px card inset (F-00, 2026-11-29), so the content has a gap before the scrollbar.
+    expect(panel.scroll).toMatchObject({ flex: 1, minHeight: 0, overflowY: 'auto', px: '24px' });
     // The header and the footer keep their own inset and stay outside the scrolling region.
-    expect(styles.propertiesHeader).toMatchObject({ flexShrink: 0, px: '16px', pt: '16px' });
-    expect(panel.footer).toMatchObject({ flexShrink: 0, px: '16px', pb: '16px' });
+    expect(styles.propertiesHeader).toMatchObject({ flexShrink: 0, px: '24px', pt: '24px' });
+    expect(panel.footer).toMatchObject({ flexShrink: 0, px: '24px', pb: '24px' });
     // The connection panel has the same region: its fields scroll and its footer stays fixed.
-    expect(connection.fields).toMatchObject({ flex: 1, minHeight: 0, overflowY: 'auto', px: '16px' });
-    expect(connection.footer).toMatchObject({ flexShrink: 0, px: '16px', pb: '16px' });
+    expect(connection.fields).toMatchObject({ flex: 1, minHeight: 0, overflowY: 'auto', px: '24px' });
+    expect(connection.footer).toMatchObject({ flexShrink: 0, px: '24px', pb: '24px' });
   });
 
   it('F-11 AC-019 AC-045 a field is 40 px high with its text centred, as screen 01 draws it', () => {
@@ -801,17 +801,17 @@ describe('F-11 AC-006 layout points 2 and 3: the cards fill the height and only 
     expect(panel.fieldLabel).toMatchObject({ lineHeight: '16px', mb: 0 });
   });
 
-  it('F-11 AC-019 AC-045 the next label baseline is 36 px below a field: the groups are 24 px apart, not the label and its field', () => {
-    // 24 px from the field bottom to the next label box, plus the 12 px from the label box top to its baseline.
-    // The 24 px gap belongs to the scroll column, so it does not also apply between a label and its own field.
-    expect(getFlowPanelStyles(theme).scroll).toMatchObject({ gap: '24px' });
+  it('F-11 AC-019 AC-045 the next label is 16 px below a field: the groups are 16 px apart, not the label and its field', () => {
+    // The form rhythm of F-00 (owner decision 2026-11-29): 16 px from a field to the next label. The gap belongs to the
+    // scroll column, so it does not also apply between a label and its own field.
+    expect(getFlowPanelStyles(theme).scroll).toMatchObject({ gap: '16px' });
   });
 
-  it('F-11 AC-019 AC-045 the body box is 80 px high: three 20 px lines and 20 px of padding, 5 px above the first line', () => {
+  it('F-11 AC-019 AC-045 the body box is 80 px high: three 20 px lines and 20 px of padding, 10 px above the first line', () => {
     const body = getFlowPanelStyles(theme).multilineField;
-    expect(body).toMatchObject({ '& .MuiInputBase-root': { p: 0 } });
+    expect(body).toMatchObject({ '& .MuiOutlinedInput-root': expect.objectContaining({ p: 0 }) });
     expect(body).toMatchObject({
-      '& .MuiOutlinedInput-input': expect.objectContaining({ padding: '5px 12px 15px', lineHeight: '20px' }),
+      '& .MuiOutlinedInput-input': expect.objectContaining({ padding: '10px 12px', lineHeight: '20px' }),
     });
   });
 
@@ -819,13 +819,13 @@ describe('F-11 AC-006 layout points 2 and 3: the cards fill the height and only 
     const rows = getRowEditorStyles(theme);
     expect(rows.artifact).not.toHaveProperty('border');
     expect(rows.artifact).toMatchObject({ gap: '16px' });
-    // Within a part the label sits 8 px above its field (its baseline 12 px above), and the help text 8 px below the box.
+    // Within a part the label sits 8 px above its field, and the help text 4 px below the box (the part's 8 px gap less 4).
     expect(rows.artifactPart).toMatchObject({ gap: '8px' });
-    expect(rows.helpText).toMatchObject({ lineHeight: '16px' });
-    // The Template box is 80 px: the outlined root's padding is removed, and the text is 5 px above its first line.
-    expect(rows.multilineInput).toMatchObject({ '& .MuiInputBase-root': { p: 0 } });
+    expect(rows.helpText).toMatchObject({ lineHeight: '16px', mt: '-4px' });
+    // The Template box is 80 px: the outlined root's padding is removed, and the text is 10 px above its first line.
+    expect(rows.multilineInput).toMatchObject({ '& .MuiOutlinedInput-root': expect.objectContaining({ p: 0 }) });
     expect(rows.multilineInput).toMatchObject({
-      '& .MuiOutlinedInput-input': expect.objectContaining({ padding: '5px 12px 15px', lineHeight: '20px' }),
+      '& .MuiOutlinedInput-input': expect.objectContaining({ padding: '10px 12px', lineHeight: '20px' }),
     });
   });
 

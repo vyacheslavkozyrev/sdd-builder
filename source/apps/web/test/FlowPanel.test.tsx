@@ -580,7 +580,7 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     expect(control.nextElementSibling).toBe(document.getElementById('flow-body-counter'));
   });
 
-  it('F-11 (no criterion: Verify device fix 2026-11-24) keeps the optional description error outside the control boxes', () => {
+  it('F-11 (no criterion: Verify device fix 2026-11-24) keeps the optional description error in its field group, under the field', () => {
     const pipelineState = twoFlows();
     const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
       field: 'description',
@@ -592,7 +592,9 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     fireEvent.change(input, { target: { value: 'x'.repeat(1001) } });
     fireEvent.blur(input);
 
-    expect(screen.getByText(reason).parentElement).not.toBe(controlBoxOf(input));
+    // The reason of a field outside a control box is the last child of the field's group, 4 px under the field.
+    expect(screen.getByText(reason).parentElement).toBe(controlBoxOf(input));
+    expect(screen.getByText(reason).previousElementSibling).toBe(input.closest('.MuiTextField-root'));
   });
 });
 

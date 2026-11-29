@@ -81,7 +81,7 @@ export function getMarkViewsStyles(theme: Theme): MarkViewsStyles {
     findingItem: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '2px',
+      gap: '4px',
       minWidth: 0,
     },
     findingKind: {

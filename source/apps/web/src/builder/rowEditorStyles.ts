@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { FIELD_HEIGHT, getCommonStyles } from '../styles/common.js';
+import { FIELD_GAP, FIELD_HEIGHT, LABEL_GAP, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 
 // Style getter for the row and list editors of the builder panels (.claude/rules/web-styling.md). It takes
@@ -71,8 +71,12 @@ export function getRowEditorStyles(theme: Theme): RowEditorStyles {
       boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px',
+      gap: LABEL_GAP,
       minWidth: 0,
+      // A titled list is a section: 8 px more than the 16 px field gap on each side makes the 24 px section gap, and two
+      // lists in a row share one 24 px gap.
+      my: '8px',
+      '& + &': { mt: 0 },
     },
     titleRow: {
       display: 'flex',
@@ -80,7 +84,8 @@ export function getRowEditorStyles(theme: Theme): RowEditorStyles {
       justifyContent: 'space-between',
       height: 28,
     },
-    title: common.sectionTitle,
+    // The list title is a label (F-00 sheet 05: 12 px, weight 500), with its plus at the right.
+    title: common.groupLabel,
     addButton: common.plusMinusButton,
     minusButton: common.plusMinusButton,
     row: {
@@ -95,40 +100,21 @@ export function getRowEditorStyles(theme: Theme): RowEditorStyles {
       gap: '8px',
       minWidth: 0,
     },
-    requiredLabel: {
-      m: 0,
-      gap: '4px',
-      flexShrink: 0,
-    },
-    requiredText: {
-      ...common.secondaryText,
-      whiteSpace: 'nowrap',
-    },
-    requiredCheckbox: {
-      p: '4px',
-    },
+    requiredLabel: { ...common.checkboxRow, flexShrink: 0 },
+    requiredText: { ...common.checkboxLabel, whiteSpace: 'nowrap' },
+    requiredCheckbox: common.checkbox,
     input,
     // The Template box is 80 px as screen 03 draws it: three 20 px lines and 20 px of padding (5 px above the first
     // line, 12 px in from the left), with the outlined root's own padding removed, as the body box has it.
-    multilineInput: {
-      width: '100%',
-      ...common.formField,
-      '& .MuiInputBase-root': {
-        p: 0,
-      },
-      '& .MuiOutlinedInput-input': {
-        ...common.fieldText,
-        boxSizing: 'border-box',
-        padding: '5px 12px 15px',
-      },
-      ...refusedField,
-    },
+    multilineInput: { ...common.textArea, ...refusedField },
     select: {
       ...input,
       '& .MuiNativeSelect-select': {
         ...common.fieldText,
         boxSizing: 'border-box',
         py: 0,
+        // The room for the native select's arrow at the right.
+        pr: '40px',
         lineHeight: `${FIELD_HEIGHT}px`,
       },
     },
@@ -136,24 +122,18 @@ export function getRowEditorStyles(theme: Theme): RowEditorStyles {
       boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px',
+      gap: FIELD_GAP,
       minWidth: 0,
     },
     artifactPart: {
       boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px',
+      gap: LABEL_GAP,
       minWidth: 0,
     },
-    helpText: {
-      ...common.secondaryText,
-      lineHeight: '16px',
-    },
-    refusal: {
-      ...common.secondaryText,
-      color: theme.palette.error.main,
-    },
+    helpText: { ...common.secondaryText, lineHeight: '16px', mt: '-4px' },
+    refusal: common.inlineError,
     control: common.control,
     fieldLabel: {
       ...common.fieldLabel,

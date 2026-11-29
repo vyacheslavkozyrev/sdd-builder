@@ -338,7 +338,7 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     expect(getComputedStyle(control).getPropertyValue('gap')).toBe('4px');
   });
 
-  it('F-11 (no criterion: Verify device fix 2026-11-24) keeps the optional description error outside the control boxes', () => {
+  it('F-11 (no criterion: Verify device fix 2026-11-24) keeps the optional description error in its field group, under the field', () => {
     const saved = pipelineState();
     const reason = parserReason(saved, { field: 'description', value: 'x'.repeat(1001) });
     renderPanel(saved);
@@ -347,7 +347,9 @@ describe('F-11 (no criterion: Verify device fix 2026-11-24) error inside its fie
     fireEvent.change(input, { target: { value: 'x'.repeat(1001) } });
     fireEvent.blur(input);
 
-    expect(screen.getByText(reason).parentElement).not.toBe(controlBoxOf(input));
+    // The reason of a field outside a control box is the last child of the field's group, 4 px under the field.
+    expect(screen.getByText(reason).parentElement).toBe(controlBoxOf(input));
+    expect(screen.getByText(reason).previousElementSibling).toBe(input.closest('.MuiTextField-root'));
   });
 });
 

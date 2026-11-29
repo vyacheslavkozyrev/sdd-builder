@@ -158,7 +158,6 @@ export function getWizardStepperStyles(theme: Theme): WizardStepperStyles {
         ...nodeBase,
         bgcolor: palette.warning.main,
         color: palette.text.primary,
-        fontWeight: 700,
       },
       current: {
         ...nodeBase,

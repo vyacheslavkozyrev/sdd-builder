@@ -23,7 +23,7 @@ export interface CommonStyles {
   readonly formField: StyleObject;
   // The red mark that follows a required field's label.
   readonly requiredMark: StyleObject;
-  // The text inside a field, set on the input element: 13 px, 20 px line, primary text, 16 px side padding.
+  // The text inside a field, set on the input element: 13 px, 20 px line, primary text, 12 px side padding.
   // A field sets its own height and vertical padding.
   readonly fieldText: StyleObject;
   // The amber note box under a field (F-09 screen 03, F-10 screens 03 and 06): a 1 px amber outline,
@@ -32,7 +32,7 @@ export interface CommonStyles {
   // The text of an amber note: 12 px, medium weight, the dark amber text colour.
   readonly warningText: StyleObject;
   // The red box of a review note and of an error (F-13 screens 05, 07 and 09): a pale red fill, 8 px radius, 44 px high
-  // at least, its lines centred with 9 px above and below. A component sets its own margin.
+  // at least, its lines centred with 12 px above and below. A component sets its own margin.
   readonly errorNote: StyleObject;
   // The line of a red box: 11 px, the dark red text colour.
   readonly errorNoteText: StyleObject;
@@ -40,14 +40,14 @@ export interface CommonStyles {
   readonly errorNoteHead: StyleObject;
   // A problem line under the error line of a red box: 12 px, secondary text.
   readonly errorNoteDetail: StyleObject;
-  // The title of a section of a step (Stack, Rule blocks): 14 px, semibold, primary text.
+  // The title of a section of a step (Stack, Rule blocks) and of a panel: 14 px, weight 500, primary text.
   readonly sectionTitle: StyleObject;
-  // The 28 px plus and minus buttons: a primary outline and a primary glyph on white (F-10 and F-11).
+  // The 28 px plus and minus buttons: a 6 px radius, a primary outline and an 18 px primary glyph on white (F-00).
   // The caption does not wrap; the width is at least 28 px.
   readonly plusMinusButton: StyleObject;
   // The confirmation dialog (F-11 screen 04, F-10 remove): a white 400 px card with 24 px padding.
   readonly dialogPaper: StyleObject;
-  // The dialog's title and text, centred.
+  // The dialog's title (H5, 24 px, weight 500) and its muted line (13 px), centred (F-00 sheet 10).
   readonly dialogTitle: StyleObject;
   readonly dialogText: StyleObject;
   // The row of the dialog's two buttons, centred.
@@ -70,19 +70,44 @@ export interface CommonStyles {
   // The caption does not wrap; the width comes from the caption.
   readonly panelDeleteButton: StyleObject;
   // The fields of a properties panel: a column that scrolls inside the panel, the footer stays in view.
-  // It carries the 16 px side inset of the properties card, so its scrollbar sits on the card's edge. A field
-  // group ends 24 px above the next label, so the next label's baseline is 36 px below the field (screen 01):
-  // the label box is 16 px high with its baseline about 4 px above its bottom.
+  // It carries the 24 px side inset of the properties card, so its scrollbar sits on the card's edge. A field
+  // group ends 16 px above the next label (FIELD_GAP).
   readonly panelFields: StyleObject;
-  // One field group: its label and its field, a column with 8 px between them, so the label's baseline sits
-  // 12 px above the field (screen 01). It is a child of panelFields, so the 24 px gap applies between groups only.
+  // One field group: its label and its field, a column with 8 px between them. It is a child of panelFields, so the
+  // 16 px gap applies between groups only.
   readonly fieldGroup: StyleObject;
   // The label of a field inside a field group: the group's gap is the 8 px, so the label has no margin of its own.
   readonly groupLabel: StyleObject;
-  // A field and the reason it was refused, one column with 4 px between them (device fix 2026-11-24), so the reason
-  // sits directly under its field. It is a child of a field group, so the group's gap separates the label from it.
+  // A field and the reason it was refused, one column with 4 px between them, so the reason sits directly under its
+  // field. It is a child of a field group, so the group's gap separates the label from it.
   readonly control: StyleObject;
+  // The checkbox of the UI language (F-00 sheet 04): a 16 px box with no padding of its own and 12 px before its label.
+  readonly checkbox: StyleObject;
+  // The label of a checkbox: 11 px, primary text (F-00 difference 11).
+  readonly checkboxLabel: StyleObject;
+  // The row of a checkbox and its label, with no margin of its own.
+  readonly checkboxRow: StyleObject;
+  // The reason of a refused value under its field: 11 px, the error colour (F-00, inline error).
+  readonly inlineError: StyleObject;
+  // The counter under a text area: 11 px, secondary text, right-aligned (F-00 difference 7).
+  readonly counter: StyleObject;
+  // A multi-line text field: the outline of a field, no padding on the outlined root (MUI adds its own), and the
+  // text padded 10 px and 12 px, so its first line sits where a single-line field's text sits.
+  readonly textArea: StyleObject;
 }
+
+// The vertical rhythm of every form (owner decision 2026-11-29, F-00): a label sits 8 px above its field; a line
+// that belongs to the field (help, counter, note, reason) sits 4 px under it; the next field's label is 16 px under
+// the field and its lines; sections and titled lists are 24 px apart. Cards and panels have a 24 px inset.
+export const LABEL_GAP = '8px';
+export const ATTACHED_GAP = '4px';
+export const FIELD_GAP = '16px';
+export const SECTION_GAP = '24px';
+export const CARD_INSET = '24px';
+// The text inset inside a field (F-00: text 13 px inset 12 px), and the padding of a text area, whose first line
+// sits where a single-line field's text sits.
+export const FIELD_TEXT_INSET = '12px';
+export const TEXT_AREA_PADDING = '10px 12px';
 
 // The height of a single-line field: screens 01, 03 and 05 draw each field 40 px high, with its text centred.
 export const FIELD_HEIGHT = 40;
@@ -144,7 +169,7 @@ export function getCommonStyles(theme: Theme): CommonStyles {
     fontWeight: 500,
     lineHeight: '16px',
     color: theme.palette.text.primary,
-    mb: '8px',
+    mb: LABEL_GAP,
   };
   return {
     card: {
@@ -181,7 +206,7 @@ export function getCommonStyles(theme: Theme): CommonStyles {
     },
     fieldText: {
       boxSizing: 'border-box',
-      px: 2,
+      px: FIELD_TEXT_INSET,
       fontSize: 13,
       lineHeight: '20px',
       color: theme.palette.text.primary,
@@ -190,7 +215,8 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       boxSizing: 'border-box',
       display: 'flex',
       alignItems: 'center',
-      px: 2,
+      px: '16px',
+      py: '8px',
       borderRadius: '6px',
       border: `1px solid ${theme.palette.warning.main}`,
       bgcolor: theme.palette.warning.light,
@@ -209,7 +235,7 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       justifyContent: 'center',
       minHeight: 44,
       px: '16px',
-      py: '9px',
+      py: '12px',
       borderRadius: '8px',
       bgcolor: theme.palette.error.light,
     },
@@ -224,7 +250,7 @@ export function getCommonStyles(theme: Theme): CommonStyles {
     sectionTitle: {
       m: 0,
       fontSize: 14,
-      fontWeight: 600,
+      fontWeight: 500,
       lineHeight: '20px',
       color: theme.palette.text.primary,
     },
@@ -233,9 +259,10 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       height: PLUS_MINUS_SIZE,
       minWidth: PLUS_MINUS_SIZE,
       p: 0,
-      fontSize: 16,
+      fontSize: 18,
+      fontWeight: 500,
       lineHeight: 1,
-      borderRadius: '8px',
+      borderRadius: '6px',
       borderColor: theme.palette.primary.main,
       color: theme.palette.primary.main,
       bgcolor: theme.palette.background.paper,
@@ -245,31 +272,31 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       boxSizing: 'border-box',
       width: DIALOG_WIDTH,
       maxWidth: '100%',
-      p: '24px',
+      p: CARD_INSET,
       borderRadius: '12px',
       bgcolor: theme.palette.background.paper,
     },
     dialogTitle: {
       m: 0,
-      fontSize: 16,
-      fontWeight: 600,
-      lineHeight: '24px',
+      fontSize: 24,
+      fontWeight: 500,
+      lineHeight: '32px',
       color: theme.palette.text.primary,
       textAlign: 'center',
     },
     dialogText: {
       m: 0,
-      fontSize: 12,
+      fontSize: 13,
       lineHeight: '20px',
       color: theme.palette.text.secondary,
-      mt: '8px',
+      mt: LABEL_GAP,
       textAlign: 'center',
     },
     dialogActions: {
       display: 'flex',
       justifyContent: 'center',
-      gap: '16px',
-      mt: '24px',
+      gap: FIELD_GAP,
+      mt: SECTION_GAP,
     },
     dialogCancel: {
       ...outlineButton,
@@ -288,9 +315,9 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       display: 'flex',
       alignItems: 'center',
       gap: '12px',
-      px: '16px',
-      pt: '16px',
-      pb: '16px',
+      px: CARD_INSET,
+      pt: FIELD_GAP,
+      pb: CARD_INSET,
     },
     panelRoot: {
       boxSizing: 'border-box',
@@ -312,21 +339,69 @@ export function getCommonStyles(theme: Theme): CommonStyles {
       overflowY: 'auto',
       display: 'flex',
       flexDirection: 'column',
-      gap: '24px',
-      px: '16px',
+      gap: FIELD_GAP,
+      px: CARD_INSET,
       minWidth: 0,
     },
     fieldGroup: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px',
+      gap: LABEL_GAP,
       minWidth: 0,
     },
     control: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
+      gap: ATTACHED_GAP,
       minWidth: 0,
+    },
+    checkbox: {
+      p: 0,
+      mr: '12px',
+      color: theme.palette.grey[300],
+      '&.Mui-checked': { color: theme.palette.primary.main },
+      '& .MuiSvgIcon-root': { fontSize: 16 },
+    },
+    checkboxLabel: {
+      fontSize: 11,
+      lineHeight: '16px',
+      color: theme.palette.text.primary,
+    },
+    checkboxRow: { m: 0, alignItems: 'center' },
+    inlineError: {
+      m: 0,
+      fontSize: 11,
+      lineHeight: '16px',
+      color: theme.palette.error.main,
+    },
+    counter: {
+      m: 0,
+      fontSize: 11,
+      lineHeight: '16px',
+      color: theme.palette.text.secondary,
+      textAlign: 'right',
+    },
+    textArea: {
+      width: '100%',
+      '& .MuiOutlinedInput-root': {
+        bgcolor: theme.palette.background.paper,
+        borderRadius: '8px',
+        p: 0,
+      },
+      '& .MuiOutlinedInput-notchedOutline': {
+        borderColor: theme.palette.grey[300],
+      },
+      '& .MuiInputBase-input::placeholder': {
+        color: theme.palette.text.secondary,
+        opacity: 1,
+      },
+      '& .MuiOutlinedInput-input': {
+        boxSizing: 'border-box',
+        padding: TEXT_AREA_PADDING,
+        fontSize: 13,
+        lineHeight: '20px',
+        color: theme.palette.text.primary,
+      },
     },
   };
 }

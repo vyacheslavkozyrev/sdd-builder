@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, FIELD_GAP, getCommonStyles } from '../styles/common.js';
 
 // Style getter for the rule list of the technical details step (.claude/rules/web-styling.md). It takes
 // the theme and returns the style objects RuleList and its confirmation dialog pass to `sx`. Colours come
@@ -71,7 +71,7 @@ export function getRuleListStyles(theme: Theme): RuleListStyles {
         color: palette.text.disabled,
       },
     },
-    helpLine: { ...common.secondaryText, mt: '8px' },
+    helpLine: { ...common.secondaryText, mt: ATTACHED_GAP },
     // The list fills the rest of the column and scrolls inside itself; the page does not scroll.
     list: {
       flex: 1,
@@ -79,8 +79,8 @@ export function getRuleListStyles(theme: Theme): RuleListStyles {
       overflowY: 'auto',
       display: 'flex',
       flexDirection: 'column',
-      gap: '12px',
-      mt: '12px',
+      gap: FIELD_GAP,
+      mt: FIELD_GAP,
     },
     emptyTitle: { ...common.fieldLabel, mb: 0 },
     emptyText: { ...common.secondaryText, mt: '4px' },

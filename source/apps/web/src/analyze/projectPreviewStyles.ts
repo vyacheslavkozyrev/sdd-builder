@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, CARD_INSET, FIELD_GAP, SECTION_GAP, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 
 // Style getter for the project preview and its dialog (.claude/rules/web-styling.md). Colours come from the theme's
@@ -45,8 +45,9 @@ export function getProjectPreviewStyles(theme: Theme): ProjectPreviewStyles {
     flex: '1 1 0',
     minHeight: 0,
     overflowY: 'auto',
+    // 16 px and 8 px from the panel's edge, its 1 px border included.
     px: '15px',
-    py: '5px',
+    py: '7px',
     borderRadius: '8px',
     border: `1px solid ${theme.palette.divider}`,
     bgcolor: theme.palette.background.paper,
@@ -62,7 +63,7 @@ export function getProjectPreviewStyles(theme: Theme): ProjectPreviewStyles {
     },
     // The heading's line is 24 px: its baseline sits at y 66 and the count's at y 86 (F-13 screens 01 to 11).
     heading: { ...common.sectionTitle, lineHeight: '24px' },
-    count: { ...common.secondaryText, mb: '12px' },
+    count: { ...common.secondaryText, mb: FIELD_GAP },
     panel,
     list: { m: 0, p: 0, listStyle: 'none' },
     row: (depth, folder) => ({
@@ -95,11 +96,11 @@ export function getProjectPreviewStyles(theme: Theme): ProjectPreviewStyles {
       color: theme.palette.primary.main,
       bgcolor: theme.palette.primary.light,
     },
-    fullTree: { ...common.outlineButton, width: '100%', height: 36, mt: '16px' },
-    generate: { ...common.primaryButton, width: '100%', mt: '24px' },
+    fullTree: { ...common.outlineButton, width: '100%', mt: FIELD_GAP },
+    generate: { ...common.primaryButton, width: '100%', mt: FIELD_GAP },
     status: { boxSizing: 'border-box', flexShrink: 0, height: 28 },
     progress: {
-      mt: '10px',
+      mt: '12px',
       height: 4,
       borderRadius: '2px',
       bgcolor: theme.palette.divider,
@@ -114,15 +115,15 @@ export function getProjectPreviewStyles(theme: Theme): ProjectPreviewStyles {
       boxSizing: 'border-box',
       width: 600,
       maxWidth: '100%',
-      p: '24px',
+      p: CARD_INSET,
       borderRadius: '12px',
       bgcolor: theme.palette.background.paper,
     },
-    dialogTitle: { m: 0, fontSize: 24, fontWeight: 500, lineHeight: '32px', color: theme.palette.text.primary },
-    dialogCount: { ...common.secondaryText, fontSize: 13, mt: '4px' },
+    dialogTitle: { ...common.dialogTitle, textAlign: 'left' },
+    dialogCount: { ...common.secondaryText, fontSize: 13, mt: ATTACHED_GAP },
     // The dialog's list keeps its 440 px and scrolls inside itself: it does not take the page panel's flexible height.
-    dialogPanel: { ...panel, flex: '0 0 auto', minHeight: 'auto', height: 440, mt: '12px' },
-    dialogActions: { display: 'flex', justifyContent: 'flex-end', mt: '16px' },
+    dialogPanel: { ...panel, flex: '0 0 auto', minHeight: 'auto', height: 440, mt: FIELD_GAP },
+    dialogActions: { display: 'flex', justifyContent: 'flex-end', mt: SECTION_GAP },
     close: { ...common.outlineButton, minWidth: 92 },
   };
 }

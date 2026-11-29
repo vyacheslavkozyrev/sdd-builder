@@ -23,7 +23,8 @@ export function getPipelineTabsStyles(theme: Theme): PipelineTabsStyles {
   const closed: StyleObject = {
     height: 32,
     minWidth: 0,
-    px: '13px',
+    // 12 px of text inset inside the tab's 1 px border.
+    px: '11px',
     borderRadius: '8px',
     border: `1px solid ${theme.palette.divider}`,
     bgcolor: theme.palette.background.paper,
@@ -48,8 +49,11 @@ export function getPipelineTabsStyles(theme: Theme): PipelineTabsStyles {
     },
     tab: {
       closed,
+      // The open tab: 13 px, weight 500, white on primary (F-00 difference 17).
       open: {
         ...closed,
+        fontSize: 13,
+        fontWeight: 500,
         border: `1px solid ${theme.palette.primary.main}`,
         bgcolor: theme.palette.primary.main,
         color: theme.palette.background.paper,

@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { FIELD_HEIGHT, getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, CARD_INSET, FIELD_GAP, FIELD_HEIGHT, getCommonStyles } from '../styles/common.js';
 import type { StyleObject } from '../styles/common.js';
 import { getConnectionPanelStyles } from './connectionPanelStyles.js';
 import { getFlowPanelStyles } from './flowPanelStyles.js';
@@ -38,9 +38,10 @@ export function getBlockPanelStyles(theme: Theme): BlockPanelStyles {
       flexShrink: 0,
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
-      px: '16px',
-      pt: '16px',
+      gap: ATTACHED_GAP,
+      px: CARD_INSET,
+      pt: CARD_INSET,
+      pb: FIELD_GAP,
     },
     title: common.sectionTitle,
     subtitle: common.secondaryText,

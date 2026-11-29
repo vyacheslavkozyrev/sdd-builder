@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, CARD_INSET, FIELD_GAP, SECTION_GAP, getCommonStyles } from '../styles/common.js';
 
 // Style getter for the technical details step (.claude/rules/web-styling.md). It takes the theme and
 // returns the style objects TechnicalStep passes to `sx`. Colours come from the theme's palette only.
@@ -28,7 +28,6 @@ export interface TechnicalStepStyles {
 const SINGLE_FIELD_HEIGHT = 40;
 // The number of rows of the architecture field; TechnicalStep renders the field with this many rows.
 export const ARCHITECTURE_ROWS = 5;
-const ARCHITECTURE_PADDING = '10px';
 
 export function getTechnicalStepStyles(theme: Theme): TechnicalStepStyles {
   const common = getCommonStyles(theme);
@@ -40,7 +39,7 @@ export function getTechnicalStepStyles(theme: Theme): TechnicalStepStyles {
       height: '100%',
       display: 'flex',
       flexDirection: 'row',
-      p: 3,
+      p: CARD_INSET,
     },
     // The divider is 1 px at x 772; it is 32 px from the stack column and 15 px from the rule list.
     divider: {
@@ -48,21 +47,22 @@ export function getTechnicalStepStyles(theme: Theme): TechnicalStepStyles {
       flexShrink: 0,
       alignSelf: 'stretch',
       bgcolor: theme.palette.divider,
-      ml: '32px',
-      mr: '15px',
+      // The two sections, Stack and Rule blocks, are 24 px from the line between them.
+      mx: SECTION_GAP,
     },
     column: {
       boxSizing: 'border-box',
       flex: 1,
       minWidth: 0,
     },
-    sectionTitle: { ...common.sectionTitle, mb: '12px' },
+    // As tall as the Rule blocks title row (28 px, its plus button), so the two section titles line up.
+    sectionTitle: { ...common.sectionTitle, lineHeight: '28px', mb: FIELD_GAP },
     // Two 208 px columns with a 16 px gap; a row of fields is 64 px high (label, 8 px, field) and rows sit 8 px apart.
     stackGrid: {
       display: 'grid',
       gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-      columnGap: '16px',
-      rowGap: '8px',
+      columnGap: FIELD_GAP,
+      rowGap: FIELD_GAP,
     },
     stackCell: {
       minWidth: 0,
@@ -84,23 +84,16 @@ export function getTechnicalStepStyles(theme: Theme): TechnicalStepStyles {
     help: common.secondaryText,
     stackHelp: {
       ...common.secondaryText,
-      mt: '8px',
+      mt: ATTACHED_GAP,
     },
     architectureLabel: {
       ...common.fieldLabel,
-      mt: '20px',
+      mt: FIELD_GAP,
     },
-    architectureField: {
-      width: '100%',
-      ...common.formField,
-      '& .MuiInputBase-input': {
-        ...common.fieldText,
-        py: ARCHITECTURE_PADDING,
-      },
-    },
+    architectureField: common.textArea,
     architectureHelp: {
       ...common.secondaryText,
-      mt: '6px',
+      mt: ATTACHED_GAP,
     },
   };
 }

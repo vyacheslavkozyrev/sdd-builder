@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-import { getCommonStyles } from '../styles/common.js';
+import { ATTACHED_GAP, FIELD_GAP, getCommonStyles } from '../styles/common.js';
 
 // Style getter for one rule block of the technical details step (.claude/rules/web-styling.md). It takes
 // the theme and returns the style objects RuleBlock passes to `sx`. Colours come from the theme's palette
@@ -23,8 +23,8 @@ export interface RuleBlockStyles {
 // The name field is 40 px high, as on the stack fields. The remove button is 28 px square.
 const NAME_FIELD_HEIGHT = 40;
 const REMOVE_BUTTON_SIZE = 28;
-const NOTE_HEIGHT = 34;
-const DESCRIPTION_PADDING = '9px';
+// A one-line amber note: a 20 px line with 8 px above and below.
+const NOTE_MIN_HEIGHT = 36;
 
 export function getRuleBlockStyles(theme: Theme): RuleBlockStyles {
   const common = getCommonStyles(theme);
@@ -46,7 +46,7 @@ export function getRuleBlockStyles(theme: Theme): RuleBlockStyles {
       mb: 0,
     },
     removeButton: common.plusMinusButton,
-    nameLabel: { ...common.fieldLabel, mt: '12px' },
+    nameLabel: { ...common.fieldLabel, mt: FIELD_GAP },
     nameField: {
       width: '100%',
       ...common.formField,
@@ -61,25 +61,17 @@ export function getRuleBlockStyles(theme: Theme): RuleBlockStyles {
     },
     fileLine: {
       ...common.secondaryText,
-      mt: '8px',
+      mt: ATTACHED_GAP,
       overflowWrap: 'anywhere',
     },
     // The note that replaces the file line or sits under it: the amber note box of F-09, shared in common.ts.
     noteBox: {
       ...common.warningBox,
-      mt: '8px',
-      minHeight: NOTE_HEIGHT,
-      py: '6px',
+      mt: ATTACHED_GAP,
+      minHeight: NOTE_MIN_HEIGHT,
     },
     noteText: common.warningText,
-    descriptionLabel: { ...common.fieldLabel, mt: '16px' },
-    descriptionField: {
-      width: '100%',
-      ...common.formField,
-      '& .MuiInputBase-input': {
-        ...common.fieldText,
-        py: DESCRIPTION_PADDING,
-      },
-    },
+    descriptionLabel: { ...common.fieldLabel, mt: FIELD_GAP },
+    descriptionField: common.textArea,
   };
 }

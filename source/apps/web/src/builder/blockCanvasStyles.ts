@@ -92,7 +92,8 @@ export function getBlockCanvasStyles(theme: Theme): BlockCanvasStyles {
     },
     errors: {
       position: 'absolute',
-      top: '68px',
+      // 8 px under the toolbox: its 24 px top and 44 px height.
+      top: '76px',
       right: '24px',
       zIndex: 1,
     },
@@ -100,7 +101,7 @@ export function getBlockCanvasStyles(theme: Theme): BlockCanvasStyles {
       ...common.secondaryText,
       position: 'absolute',
       right: '24px',
-      bottom: '20px',
+      bottom: '24px',
       left: '24px',
     },
     empty: {

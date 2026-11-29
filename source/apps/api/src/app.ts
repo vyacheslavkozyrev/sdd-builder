@@ -1,7 +1,9 @@
 // The HTTP application (F-14 AC-005 to AC-012, F-15 AC-001, AC-006 to AC-007, AC-011 to AC-014, AC-019, AC-025 to
 // AC-027, AC-029). It holds the routes and the reply rules. Replies that are not a success carry `{ error }`. The
-// analysis, the generation and the log are injected, so tests can count the model calls with a fake. Each request
-// writes exactly one log line, `route=<route> event=<name> status=<code>`, and no brief, reply or error text.
+// analysis, the generation and the log are injected, so tests can count the model calls with a fake. Each route writes
+// `route=<route> event=<name> status=<code>` and no brief, reply or error text. Both routes share one vocabulary for
+// the refusals and failures: `method-refused` (405), `refused-body` (400) and `failed` (500). A success is `answered`
+// on /analyze and `generated` on /generate.
 
 import type { pipeline } from '@sddbuilder/core';
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
@@ -21,10 +23,10 @@ const INTERNAL_ERROR = { error: 'Internal error' } as const;
 
 // Any method other than POST is refused with 405 and `Allow: POST` before the route reads the body (F-14 AC-010,
 // F-15 AC-025).
-function postOnly(log: (line: string) => void, route: string, event: string): MiddlewareHandler {
+function postOnly(log: (line: string) => void, route: string): MiddlewareHandler {
   return async (c, next) => {
     if (c.req.method !== 'POST') {
-      log(`route=${route} event=${event} status=405`);
+      log(`route=${route} event=method-refused status=405`);
       return c.json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
     }
     await next();
@@ -52,16 +54,16 @@ export function createApp(deps: AppDeps): Hono {
   const { log } = deps;
   const app = new Hono();
 
-  app.use('/analyze', postOnly(log, '/analyze', 'refused'));
+  app.use('/analyze', postOnly(log, '/analyze'));
 
   app.post('/analyze', async (c) => {
     const body = await readBody(c);
     if (body === undefined) {
-      log('route=/analyze event=body-unreadable status=500');
+      log('route=/analyze event=failed status=500');
       return c.json(INTERNAL_ERROR, 500);
     }
     if (!body.ok) {
-      log('route=/analyze event=refused status=400');
+      log('route=/analyze event=refused-body status=400');
       return refuseBody(c, body);
     }
     // One analysis, one model call at most (AC-017). The reply carries the findings and the review, nothing else.
@@ -72,12 +74,12 @@ export function createApp(deps: AppDeps): Hono {
       log('route=/analyze event=answered status=200');
       return c.json({ findings: result.findings, review: result.review }, 200);
     } catch {
-      log('route=/analyze event=analysis-failed status=500');
+      log('route=/analyze event=failed status=500');
       return c.json(INTERNAL_ERROR, 500);
     }
   });
 
-  app.use('/generate', postOnly(log, '/generate', 'method-refused'));
+  app.use('/generate', postOnly(log, '/generate'));
 
   // The reply carries the zip or the problems and nothing else (F-15 AC-029).
   app.post('/generate', async (c) => {

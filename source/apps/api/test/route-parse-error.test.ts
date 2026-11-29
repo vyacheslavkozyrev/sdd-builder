@@ -29,7 +29,7 @@ function appWithLog() {
 
 describe('F-14 AC-018 F-15 AC-027 a parser that throws is answered with the generic 500 and one log line', () => {
   it.each([
-    ['/analyze', 'route=/analyze event=body-unreadable status=500'],
+    ['/analyze', 'route=/analyze event=failed status=500'],
     ['/generate', 'route=/generate event=failed status=500'],
   ])('%s answers 500 Internal error, logs one line and makes no model call', async (route, line) => {
     const { app, lines, calls } = appWithLog();

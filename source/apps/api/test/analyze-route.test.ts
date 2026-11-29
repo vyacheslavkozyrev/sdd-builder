@@ -229,7 +229,7 @@ describe('F-14 route unexpected errors', () => {
     });
     await postConfig(app, successConfig());
 
-    expect(lines).toEqual(['route=/analyze event=analysis-failed status=500']);
+    expect(lines).toEqual(['route=/analyze event=failed status=500']);
     expect(lines.join('\n')).not.toContain(sentinel);
   });
 

@@ -250,19 +250,19 @@ const routeCases: { label: string; status: number; request: RouteRequest; lines:
     label: 'a parse refusal (400)',
     status: 400,
     request: { body: JSON.stringify({ ...routeBody(SENTINEL), schemaVersion: 1 }) },
-    lines: ['route=/analyze event=refused status=400'],
+    lines: ['route=/analyze event=refused-body status=400'],
   },
   {
     label: 'a body that is not JSON (400)',
     status: 400,
     request: { body: `{"idea":"${SENTINEL}` },
-    lines: ['route=/analyze event=refused status=400'],
+    lines: ['route=/analyze event=refused-body status=400'],
   },
   {
     label: 'a method other than POST (405)',
     status: 405,
     request: { method: 'PUT', body: sentinelBody },
-    lines: ['route=/analyze event=refused status=405'],
+    lines: ['route=/analyze event=method-refused status=405'],
   },
   {
     label: 'an error thrown by the analysis (500)',
@@ -273,13 +273,13 @@ const routeCases: { label: string; status: number; request: RouteRequest; lines:
         throw new Error(`analysis broke near ${SENTINEL}`);
       },
     },
-    lines: ['route=/analyze event=analysis-failed status=500'],
+    lines: ['route=/analyze event=failed status=500'],
   },
   {
     label: 'a body that cannot be read (500)',
     status: 500,
     request: { body: unreadableBody },
-    lines: ['route=/analyze event=body-unreadable status=500'],
+    lines: ['route=/analyze event=failed status=500'],
   },
 ];
 

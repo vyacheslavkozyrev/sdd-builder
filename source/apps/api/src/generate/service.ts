@@ -8,14 +8,14 @@
 // API key is configured. The service writes no log line: the route writes the one line of each request.
 
 import { pipeline } from '@sddbuilder/core';
-import type { GenerationReply } from './anthropic.js';
+import type { ModelReply } from '../anthropic/messages.js';
 import { parseReply } from './parse-reply.js';
 import { generationRequest, retryRequest, type GeneratedPlan, type GenerationRequest, type ReplyFinding } from './prompt.js';
 import type { GenerationTemplates } from './load-templates.js';
 import { buildZip } from './zip.js';
 
 export interface GenerationModel {
-  generate(request: GenerationRequest): Promise<GenerationReply>;
+  generate(request: GenerationRequest): Promise<ModelReply>;
 }
 
 export interface GenerationDeps {
@@ -64,7 +64,7 @@ export async function generateProject(
 // One call and its reply. A thrown error from the call is the provider error; the caller decides on a retry. A
 // truncated reply, a reply that is not one JSON object and a reply that fails the check are bad replies.
 async function ask(model: GenerationModel, plan: GeneratedPlan, request: GenerationRequest): Promise<Attempt> {
-  let reply: GenerationReply;
+  let reply: ModelReply;
   try {
     reply = await model.generate(request);
   } catch {

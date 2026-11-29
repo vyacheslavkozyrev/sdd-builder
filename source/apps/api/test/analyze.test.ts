@@ -1,5 +1,6 @@
 import { pipeline } from '@sddbuilder/core';
 import { describe, expect, it } from 'vitest';
+import type { ModelReply } from '../src/anthropic/messages.js';
 import { analyzePipeline, type ReviewModel } from '../src/analyze.js';
 import type { ReviewRequest } from '../src/review/prompt.js';
 import { withSubjects } from './subject.js';
@@ -25,7 +26,7 @@ function configFixture(): pipeline.ProjectConfig {
 }
 
 // A fake model: it records each call and answers with a fixed reply, or throws when asked to.
-function fakeModel(answer: { text?: string; stopReason?: string | null; throws?: string }) {
+function fakeModel(answer: { text?: string; stopReason?: ModelReply['stopReason']; throws?: string }) {
   const calls: ReviewRequest[] = [];
   const model: ReviewModel = {
     review: async (request) => {

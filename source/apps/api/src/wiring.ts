@@ -6,14 +6,15 @@
 import type { AppDeps } from './app.js';
 import type { ReviewModel } from './analyze.js';
 import { analyzePipeline } from './analyze.js';
-import { callGeneration, type GenerationClient } from './generate/anthropic.js';
+import type { MessagesClient } from './anthropic/messages.js';
+import { callGeneration } from './generate/anthropic.js';
 import type { GenerationModel } from './generate/service.js';
 import { generateProject } from './generate/service.js';
 import type { GenerationTemplates } from './generate/load-templates.js';
-import { callReview, type ReviewClient } from './review/anthropic.js';
+import { callReview } from './review/anthropic.js';
 import type { Settings } from './settings.js';
 
-export type ClientFactory = (apiKey: string) => ReviewClient & GenerationClient;
+export type ClientFactory = (apiKey: string) => MessagesClient;
 
 export function buildDeps(
   settings: Settings,
@@ -38,7 +39,7 @@ function startClient(
   settings: Settings,
   clientFactory: ClientFactory,
   log: (line: string) => void,
-): (ReviewClient & GenerationClient) | null {
+): MessagesClient | null {
   if (settings.apiKey === undefined) {
     log('startup review=off generation=off missing=ANTHROPIC_API_KEY');
     return null;

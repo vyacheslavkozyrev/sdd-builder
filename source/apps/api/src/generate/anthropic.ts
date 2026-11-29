@@ -1,33 +1,14 @@
 // The generation call to the Anthropic Messages API (F-15 AC-020, AC-021). One call per attempt, with fixed limits:
-// `max_tokens` 32000 and a 300-second timeout per attempt. The SDK's own retries stay on. The client is passed in, so the
-// call is tested with a fake and no test reaches the network.
+// `max_tokens` 32000 and a 300-second timeout per attempt. The SDK's own retries stay on. The call itself is the shared
+// `sendMessage` (anthropic/messages.ts).
 
-import type Anthropic from '@anthropic-ai/sdk';
+import { sendMessage, type MessageCallParams, type MessagesClient, type ModelReply } from '../anthropic/messages.js';
 import type { GenerationRequest } from './prompt.js';
 
 export const GENERATION_MAX_TOKENS = 32000;
 export const GENERATION_TIMEOUT_MS = 300_000;
 
-export interface GenerationCallParams {
-  readonly body: Anthropic.MessageCreateParamsNonStreaming;
-  readonly options: Anthropic.RequestOptions;
-}
-
-export interface GenerationClient {
-  messages: {
-    create(
-      body: Anthropic.MessageCreateParamsNonStreaming,
-      options?: Anthropic.RequestOptions,
-    ): Promise<Anthropic.Message>;
-  };
-}
-
-export interface GenerationReply {
-  readonly text: string;
-  readonly stopReason: Anthropic.Message['stop_reason'];
-}
-
-export function generationCallParams(model: string, request: GenerationRequest): GenerationCallParams {
+export function generationCallParams(model: string, request: GenerationRequest): MessageCallParams {
   return {
     body: {
       model,
@@ -39,17 +20,11 @@ export function generationCallParams(model: string, request: GenerationRequest):
   };
 }
 
-// Makes one generation call and returns the text of the reply and its stop reason. A thrown error is not caught here:
-// the caller decides what a failed call means.
-export async function callGeneration(
-  client: GenerationClient,
+// Makes one generation call. A thrown error is not caught here: the caller decides what a failed call means.
+export function callGeneration(
+  client: MessagesClient,
   model: string,
   request: GenerationRequest,
-): Promise<GenerationReply> {
-  const { body, options } = generationCallParams(model, request);
-  const message = await client.messages.create(body, options);
-  const text = message.content
-    .flatMap((block) => (block.type === 'text' ? [block.text] : []))
-    .join('');
-  return { text, stopReason: message.stop_reason };
+): Promise<ModelReply> {
+  return sendMessage(client, generationCallParams(model, request));
 }

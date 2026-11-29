@@ -1,7 +1,8 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { pipeline } from '@sddbuilder/core';
 import { describe, expect, it } from 'vitest';
-import { callReview, reviewCallParams, type ReviewClient } from '../src/review/anthropic.js';
+import type { MessagesClient } from '../src/anthropic/messages.js';
+import { callReview, reviewCallParams } from '../src/review/anthropic.js';
 import { REVIEW_PROMPT, reviewRequest } from '../src/review/prompt.js';
 
 const pipelineFixture: pipeline.Pipeline = {
@@ -26,7 +27,7 @@ function configFixture(): pipeline.ProjectConfig {
 // A fake client: it records each call and answers with a fixed message, or throws when asked to.
 function fakeClient(answer: { text?: string; stopReason?: Anthropic.Message['stop_reason']; throws?: string }) {
   const calls: { body: Anthropic.MessageCreateParamsNonStreaming; options: Anthropic.RequestOptions | undefined }[] = [];
-  const client: ReviewClient = {
+  const client: MessagesClient = {
     messages: {
       create: async (body, options) => {
         calls.push({ body, options });

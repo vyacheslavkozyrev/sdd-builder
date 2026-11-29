@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import type { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import type { AnalysisResult } from '../src/analyze.js';
-import type { GenerationReply } from '../src/generate/anthropic.js';
+import type { ModelReply } from '../src/anthropic/messages.js';
 import type { GenerationTemplates } from '../src/generate/load-templates.js';
 import { generateProject, type GenerationModel } from '../src/generate/service.js';
 import { createApp, type AppDeps } from '../src/app.js';
@@ -76,20 +76,20 @@ function plannedPaths(body: Record<string, unknown>): string[] {
 }
 
 // A reply with one text for every planned path, as one JSON object.
-function goodReply(paths: readonly string[]): GenerationReply {
+function goodReply(paths: readonly string[]): ModelReply {
   return {
     text: JSON.stringify(Object.fromEntries(paths.map((path) => [path, 'File text.']))),
     stopReason: 'end_turn',
   };
 }
 
-function badReply(): GenerationReply {
+function badReply(): ModelReply {
   return { text: 'Sorry, here is the project without JSON.', stopReason: 'end_turn' };
 }
 
 // A model fake that counts its calls and answers with the next reply in the list. An Error entry is thrown. A call past
 // the end of the list throws, so a route that makes more calls than planned fails the test.
-function countingModel(answers: readonly (GenerationReply | Error)[]): { model: GenerationModel; calls: { n: number } } {
+function countingModel(answers: readonly (ModelReply | Error)[]): { model: GenerationModel; calls: { n: number } } {
   const calls = { n: 0 };
   const model: GenerationModel = {
     generate: async () => {
@@ -112,7 +112,7 @@ interface Harness {
 
 // The app wired like the route is wired: the real service with a fake model (or no model), and an analysis fake that
 // must never be called on this route.
-function harness(answers: readonly (GenerationReply | Error)[] | null): Harness {
+function harness(answers: readonly (ModelReply | Error)[] | null): Harness {
   const lines: string[] = [];
   const analyze = { n: 0 };
   const counted = answers === null ? null : countingModel(answers);
@@ -340,7 +340,7 @@ describe('F-15 AC-028 nothing is kept between requests', () => {
 
 describe('F-15 AC-029 each request writes one log line with the route, event and status only', () => {
   // Each row: the request body text, the model replies (null for no model), and the one line the request writes.
-  const rows: { name: string; text: string; answers: (GenerationReply | Error)[] | null; line: string }[] = [
+  const rows: { name: string; text: string; answers: (ModelReply | Error)[] | null; line: string }[] = [
     {
       name: 'a zip',
       text: JSON.stringify(bodyFixture()),

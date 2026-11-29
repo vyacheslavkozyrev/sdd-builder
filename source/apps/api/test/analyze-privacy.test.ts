@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { ModelReply } from '../src/anthropic/messages.js';
 import { analyzePipeline, type ReviewModel } from '../src/analyze.js';
 import { createApp, type AppDeps } from '../src/app.js';
 import { withSubjects } from './subject.js';
@@ -43,7 +44,7 @@ function routeBody(idea: string, name = 'Project'): Record<string, unknown> {
 }
 
 // A fake model that answers with a fixed reply, or throws an error with a fixed message.
-function fakeModel(answer: { text?: string; stopReason?: string | null; throws?: string }): ReviewModel {
+function fakeModel(answer: { text?: string; stopReason?: ModelReply['stopReason']; throws?: string }): ReviewModel {
   return {
     review: async () => {
       if (answer.throws !== undefined) throw new Error(answer.throws);

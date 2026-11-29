@@ -3,7 +3,7 @@ import { pipeline } from '@sddbuilder/core';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import type { GenerationTemplates } from '../src/generate/load-templates.js';
-import type { ReviewClient } from '../src/review/anthropic.js';
+import type { MessagesClient } from '../src/anthropic/messages.js';
 import type { Settings } from '../src/settings.js';
 import { buildDeps } from '../src/wiring.js';
 
@@ -28,7 +28,7 @@ function settingsWith(apiKey: string | undefined): Settings {
 function fakeFactory(answer: { throwsSentinel?: boolean } = {}) {
   const keys: string[] = [];
   const calls: { body: Anthropic.MessageCreateParamsNonStreaming; options: Anthropic.RequestOptions | undefined }[] = [];
-  const factory = (apiKey: string): ReviewClient => {
+  const factory = (apiKey: string): MessagesClient => {
     keys.push(apiKey);
     return {
       messages: {

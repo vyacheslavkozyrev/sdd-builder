@@ -1,9 +1,10 @@
 // The HTTP application (F-14 AC-005 to AC-012, F-15 AC-001, AC-006 to AC-007, AC-011 to AC-014, AC-019, AC-025 to
 // AC-027, AC-029). It holds the routes and the reply rules. Replies that are not a success carry `{ error }`. The
-// analysis, the generation and the log are injected, so tests can count the model calls with a fake.
+// analysis, the generation and the log are injected, so tests can count the model calls with a fake. Each request
+// writes exactly one log line, `route=<route> event=<name> status=<code>`, and no brief, reply or error text.
 
 import type { pipeline } from '@sddbuilder/core';
-import { Hono } from 'hono';
+import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import type { AnalysisResult } from './analyze.js';
 import { readProjectConfig, type BodyResult } from './http/body.js';
 import type { GenerationResult } from './generate/service.js';
@@ -14,100 +15,106 @@ export interface AppDeps {
   readonly log: (line: string) => void;
 }
 
+type RefusedBody = Extract<BodyResult, { readonly ok: false }>;
+
+const INTERNAL_ERROR = { error: 'Internal error' } as const;
+
+// Any method other than POST is refused with 405 and `Allow: POST` before the route reads the body (F-14 AC-010,
+// F-15 AC-025).
+function postOnly(log: (line: string) => void, route: string, event: string): MiddlewareHandler {
+  return async (c, next) => {
+    if (c.req.method !== 'POST') {
+      log(`route=${route} event=${event} status=405`);
+      return c.json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+    }
+    await next();
+  };
+}
+
+// The body read and parsed as a project config. A body that cannot be read, or a parse that throws, is an unexpected
+// error and gives `undefined`, so the route answers it with the generic 500 and its own log line.
+async function readBody(c: Context): Promise<BodyResult | undefined> {
+  try {
+    return readProjectConfig(await c.req.text());
+  } catch {
+    return undefined;
+  }
+}
+
+// A body that is not a valid project config: 400 with the error, and the parser's problems when there are any.
+function refuseBody(c: Context, body: RefusedBody) {
+  return body.problems === null
+    ? c.json({ error: body.error }, 400)
+    : c.json({ error: body.error, problems: body.problems }, 400);
+}
+
 export function createApp(deps: AppDeps): Hono {
+  const { log } = deps;
   const app = new Hono();
 
-  // Any method other than POST on /analyze is refused before a route can run.
-  app.use('/analyze', async (c, next) => {
-    if (c.req.method !== 'POST') {
-      deps.log('route=/analyze event=refused status=405');
-      return c.json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
-    }
-    await next();
-  });
+  app.use('/analyze', postOnly(log, '/analyze', 'refused'));
 
   app.post('/analyze', async (c) => {
-    // A body that cannot be read is an unexpected error: logged by its event and status, and answered like a failed
-    // analysis, so that every request on this route writes exactly one log line.
-    let text: string;
-    try {
-      text = await c.req.text();
-    } catch {
-      deps.log('route=/analyze event=body-unreadable status=500');
-      return c.json({ error: 'Internal error' }, 500);
+    const body = await readBody(c);
+    if (body === undefined) {
+      log('route=/analyze event=body-unreadable status=500');
+      return c.json(INTERNAL_ERROR, 500);
     }
-    const body = readProjectConfig(text);
     if (!body.ok) {
-      deps.log('route=/analyze event=refused status=400');
-      return body.problems === null
-        ? c.json({ error: body.error }, 400)
-        : c.json({ error: body.error, problems: body.problems }, 400);
+      log('route=/analyze event=refused status=400');
+      return refuseBody(c, body);
     }
     // One analysis, one model call at most (AC-017). The reply carries the findings and the review, nothing else.
-    // An error that escapes the analysis is logged by its event and status only, and answered with a generic message
-    // so that no part of the error text reaches the client (AC-018, AC-019).
+    // An error that escapes the analysis is answered with a generic message, so no part of its text reaches the
+    // client (AC-018, AC-019).
     try {
       const result = await deps.analyze(body.config);
-      deps.log('route=/analyze event=answered status=200');
+      log('route=/analyze event=answered status=200');
       return c.json({ findings: result.findings, review: result.review }, 200);
     } catch {
-      deps.log('route=/analyze event=analysis-failed status=500');
-      return c.json({ error: 'Internal error' }, 500);
+      log('route=/analyze event=analysis-failed status=500');
+      return c.json(INTERNAL_ERROR, 500);
     }
   });
 
-  // Any method other than POST on /generate is refused before the route can read the body (F-15 AC-025).
-  app.use('/generate', async (c, next) => {
-    if (c.req.method !== 'POST') {
-      deps.log('route=/generate event=method-refused status=405');
-      return c.json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
-    }
-    await next();
-  });
+  app.use('/generate', postOnly(log, '/generate', 'method-refused'));
 
-  // Each request writes exactly one log line: its route, its event and its status (F-15 AC-029). The reply carries
-  // the zip or the problems and nothing else; no reply text, brief text or error text reaches the log or the client.
+  // The reply carries the zip or the problems and nothing else (F-15 AC-029).
   app.post('/generate', async (c) => {
-    // A body that cannot be read or parsed without an error of its own is an unexpected error: it is logged and
-    // answered like a failed generation, so that every request on this route writes exactly one log line.
-    let body: BodyResult;
-    try {
-      body = readProjectConfig(await c.req.text());
-    } catch {
-      deps.log('route=/generate event=failed status=500');
-      return c.json({ error: 'Internal error' }, 500);
+    const body = await readBody(c);
+    if (body === undefined) {
+      log('route=/generate event=failed status=500');
+      return c.json(INTERNAL_ERROR, 500);
     }
     if (!body.ok) {
-      deps.log('route=/generate event=refused-body status=400');
-      return body.problems === null
-        ? c.json({ error: body.error }, 400)
-        : c.json({ error: body.error, problems: body.problems }, 400);
+      log('route=/generate event=refused-body status=400');
+      return refuseBody(c, body);
     }
     let result: GenerationResult;
     try {
       result = await deps.generate(body.config);
     } catch {
-      deps.log('route=/generate event=failed status=500');
-      return c.json({ error: 'Internal error' }, 500);
+      log('route=/generate event=failed status=500');
+      return c.json(INTERNAL_ERROR, 500);
     }
     switch (result.kind) {
       case 'zip':
-        deps.log('route=/generate event=generated status=200');
+        log('route=/generate event=generated status=200');
         return c.body(new Uint8Array(result.bytes), 200, {
           'Content-Type': 'application/zip',
           'Content-Disposition': 'attachment; filename="sddbuilder-project.zip"',
         });
       case 'refused':
-        deps.log('route=/generate event=refused status=422');
+        log('route=/generate event=refused status=422');
         return c.json({ error: 'The project config cannot be generated', problems: result.problems }, 422);
       case 'unavailable':
-        deps.log('route=/generate event=unavailable status=503');
+        log('route=/generate event=unavailable status=503');
         return c.json({ error: 'Generation is not configured' }, 503);
       case 'bad-reply':
-        deps.log('route=/generate event=bad-reply status=502');
+        log('route=/generate event=bad-reply status=502');
         return c.json({ error: 'The generated files did not pass the checks', problems: result.problems }, 502);
       case 'provider-error':
-        deps.log('route=/generate event=provider-error status=502');
+        log('route=/generate event=provider-error status=502');
         return c.json({ error: 'Generation failed' }, 502);
     }
   });

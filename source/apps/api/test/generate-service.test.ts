@@ -1,7 +1,7 @@
 import { pipeline } from '@sddbuilder/core';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import type { GenerationReply } from '../src/generate/anthropic.js';
+import type { ModelReply } from '../src/anthropic/messages.js';
 import type { GenerationTemplates } from '../src/generate/load-templates.js';
 import type { GenerationRequest } from '../src/generate/prompt.js';
 import { generateProject, type GenerationModel, type GenerationResult } from '../src/generate/service.js';
@@ -71,7 +71,7 @@ interface FakeModel extends GenerationModel {
   readonly requests: GenerationRequest[];
 }
 
-function fakeModel(answers: readonly (GenerationReply | Error)[]): FakeModel {
+function fakeModel(answers: readonly (ModelReply | Error)[]): FakeModel {
   const requests: GenerationRequest[] = [];
   return {
     requests,
@@ -85,12 +85,12 @@ function fakeModel(answers: readonly (GenerationReply | Error)[]): FakeModel {
   };
 }
 
-function reply(text: string, stopReason: GenerationReply['stopReason'] = 'end_turn'): GenerationReply {
+function reply(text: string, stopReason: ModelReply['stopReason'] = 'end_turn'): ModelReply {
   return { text, stopReason };
 }
 
 // A reply with one text for every path given, as one JSON object.
-function goodReply(paths: readonly string[], text = 'File text.'): GenerationReply {
+function goodReply(paths: readonly string[], text = 'File text.'): ModelReply {
   return reply(JSON.stringify(Object.fromEntries(paths.map((path) => [path, text]))));
 }
 

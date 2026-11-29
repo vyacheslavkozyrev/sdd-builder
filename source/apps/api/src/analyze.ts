@@ -4,12 +4,13 @@
 // the review `failed` and the findings intact. One review call per analysis, with no retry. The config is only read.
 
 import { pipeline } from '@sddbuilder/core';
+import type { ModelReply } from './anthropic/messages.js';
 import { reviewRequest, type ReviewRequest } from './review/prompt.js';
 
 // The review as the API consumes it: the reply text and its stop reason. `callReview` (review/anthropic.ts) gives this
 // shape when it is wired to the Anthropic client.
 export interface ReviewModel {
-  review(request: ReviewRequest): Promise<{ readonly text: string; readonly stopReason: string | null }>;
+  review(request: ReviewRequest): Promise<ModelReply>;
 }
 
 // A structural or brief finding as the reply carries it (F-16 AC-017). `subject` is the finding's path, the field the
@@ -41,7 +42,7 @@ async function runReview(
 ): Promise<pipeline.ReviewResult> {
   if (model === null) return failedReview();
   const request = reviewRequest(config);
-  let reply: Awaited<ReturnType<ReviewModel['review']>>;
+  let reply: ModelReply;
   try {
     reply = await model.review(request);
   } catch {

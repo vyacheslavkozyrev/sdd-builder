@@ -1,11 +1,11 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
+import type { MessagesClient } from '../src/anthropic/messages.js';
 import {
   callGeneration,
   GENERATION_MAX_TOKENS,
   GENERATION_TIMEOUT_MS,
   generationCallParams,
-  type GenerationClient,
 } from '../src/generate/anthropic.js';
 import type { GenerationRequest } from '../src/generate/prompt.js';
 
@@ -19,7 +19,7 @@ interface RecordedCall {
 // A fake client: it records each call and answers with a fixed message, or throws when asked to.
 function fakeClient(answer: { content?: Anthropic.ContentBlock[]; throws?: string }) {
   const calls: RecordedCall[] = [];
-  const client: GenerationClient = {
+  const client: MessagesClient = {
     messages: {
       create: async (body, options) => {
         calls.push({ body, options });

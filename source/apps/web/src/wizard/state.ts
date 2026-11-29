@@ -2,7 +2,7 @@
 // Pure: no React, no I/O. The values are kept in memory only and are cleared by restart.
 
 import { pipeline as core } from '@sddbuilder/core';
-import { isNextEnabled, isPrevEnabled, type StepNumber } from './steps.js';
+import { isNextEnabled, isPrevEnabled, stepTitle, type StepNumber } from './steps.js';
 import { newId } from '../builder/model.js';
 import { canAddRule } from './technical.js';
 
@@ -60,6 +60,7 @@ export interface WizardState {
 export type WizardAction =
   | { readonly type: 'next' }
   | { readonly type: 'prev' }
+  | { readonly type: 'go'; readonly step: StepNumber }
   | { readonly type: 'restart' }
   | { readonly type: 'setValues'; readonly patch: ProjectValuesPatch }
   | { readonly type: 'add-rule' }
@@ -115,6 +116,10 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
     case 'prev':
       if (!isPrevEnabled(state.step)) return state;
       return { step: PREV_STEP[state.step], values: state.values };
+    case 'go':
+      // A step opened directly: from a finding (F-16 AC-041) or the stepper (F-16 AC-043). The values are kept.
+      stepTitle(action.step);
+      return { step: action.step, values: state.values };
     case 'restart':
       return createInitialWizardState();
     case 'setValues':

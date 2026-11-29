@@ -30,11 +30,14 @@ function isReviewStatus(value: unknown): value is ReviewStatus {
   return REVIEW_STATUSES.some((status) => status === value);
 }
 
+// A finding keeps its path when the reply gives one (a structural or brief finding, F-16 AC-041); a path that is not
+// text refuses the finding.
 function parseFinding(value: unknown): AnalysisFinding | null {
   if (!isRecord(value)) return null;
-  const { severity, subject, message } = value;
+  const { severity, subject, message, path } = value;
   if (!isSeverity(severity) || typeof subject !== 'string' || typeof message !== 'string') return null;
-  return { severity, subject, message };
+  if (path === undefined) return { severity, subject, message };
+  return typeof path === 'string' ? { severity, subject, message, path } : null;
 }
 
 function parseFindings(value: unknown): readonly AnalysisFinding[] | null {

@@ -5,10 +5,12 @@ import type { pipeline as core } from '@sddbuilder/core';
 
 export type FindingSeverity = 'blocker' | 'warning' | 'info';
 
+// `path` is the field a structural or brief finding is about (F-16 AC-040, AC-041); a review finding has none.
 export interface AnalysisFinding {
   readonly severity: FindingSeverity;
   readonly subject: string;
   readonly message: string;
+  readonly path?: string;
 }
 
 // `skipped` is a review that did not run (decision 41); `failed` is a review that ran and did not finish.

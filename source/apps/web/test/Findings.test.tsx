@@ -12,6 +12,7 @@ import {
 } from '../src/analyze/analysisState.js';
 import { Findings, resultLine } from '../src/analyze/Findings.js';
 import { theme } from '../src/theme.js';
+import { valuesWith } from './wizardValues.js';
 
 afterEach(cleanup);
 
@@ -35,7 +36,7 @@ function result(overrides: {
 function view(state: AnalysisState, configKey = KEY, stale = false) {
   return render(
     <ThemeProvider theme={theme}>
-      <Findings state={state} configKey={configKey} stale={stale} />
+      <Findings state={state} configKey={configKey} stale={stale} values={valuesWith('', '')} onOpen={() => {}} />
     </ThemeProvider>,
   );
 }

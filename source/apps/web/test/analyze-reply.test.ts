@@ -149,7 +149,12 @@ describe('F-16 AC-018 parseAnalysisReply reads a 200 reply of the API shape', ()
 
     expect(parsed).not.toBeNull();
     expect(parsed?.findings).toEqual([
-      { severity: 'blocker', subject: 'pipeline.flows.0.blocks.1', message: 'is not reached' },
+      {
+        severity: 'blocker',
+        subject: 'pipeline.flows.0.blocks.1',
+        message: 'is not reached',
+        path: 'pipeline.flows.0.blocks.1',
+      },
     ]);
     expect(parsed?.findings).toHaveLength(SHAPED_REPLY.findings.length);
     expect(parsed?.review).toEqual({
@@ -157,5 +162,18 @@ describe('F-16 AC-018 parseAnalysisReply reads a 200 reply of the API shape', ()
       findings: [{ severity: 'info', subject: 'Stack', message: 'Consider a test runner.' }],
       dropped: 0,
     });
+  });
+});
+
+describe('F-16 AC-041 parseAnalysisReply keeps the path of a finding', () => {
+  it('F-16 AC-041 keeps the path of a structural finding and gives a review finding none', () => {
+    const parsed = parseAnalysisReply(SHAPED_REPLY);
+    expect(parsed?.findings[0]?.path).toBe('pipeline.flows.0.blocks.1');
+    expect(parsed?.review.findings[0]).not.toHaveProperty('path');
+  });
+
+  it('F-16 AC-041 refuses a reply whose finding path is not text (negative case)', () => {
+    const reply = { ...SHAPED_REPLY, findings: [{ severity: 'blocker', subject: 's', message: 'm', path: 3 }] };
+    expect(parseAnalysisReply(reply)).toBeNull();
   });
 });

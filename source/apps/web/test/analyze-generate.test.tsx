@@ -2,7 +2,7 @@
 import { ThemeProvider } from '@mui/material/styles';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AnalyzeStep } from '../src/analyze/AnalyzeStep.js';
+import { SessionAnalyzeStep } from './analyzeSession.js';
 import { buildRequestBody } from '../src/analyze/config.js';
 import { PROJECT_ZIP_NAME, saveFile, type DownloadSeam } from '../src/analyze/download.js';
 import { generateReply } from '../src/analyze/generate.js';
@@ -81,7 +81,7 @@ function recorder(): { save: (blob: Blob, name: string) => void; saved: Saved[] 
 function renderStep(fetchFn: FetchFn, save: (blob: Blob, name: string) => void) {
   return render(
     <ThemeProvider theme={theme}>
-      <AnalyzeStep values={VALUES} templates={TEMPLATES} fetchFn={fetchFn} save={save} />
+      <SessionAnalyzeStep values={VALUES} templates={TEMPLATES} fetchFn={fetchFn} save={save} />
     </ThemeProvider>,
   );
 }

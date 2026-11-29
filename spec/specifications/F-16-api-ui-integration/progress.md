@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | 🔄 In Progress |      | 28 of 31 tasks committed (T027 to T031 added by the UX review, 2026-11-29) |
+| Build    | 🔄 In Progress |      | 29 of 31 tasks committed (T027 to T031 added by the UX review, 2026-11-29) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -55,6 +55,7 @@ _While a task is in flight, this holds its ID and the step reached: `implemented
 | T026 | Generate is enabled when the analysis has no blocker (warnings and info allowed) and the review is ok; still disabled for not run, out of date, a blocker, or a failed or skipped review (AC-034) | Implementer's changes; no separate review round (owner request); tests updated where they expected a warning to disable Generate | task check passed: api 258 of 258, web 2062 of 2062, core 1276 of 1276 |
 | T027 | A failed generation says 'The project could not be generated'; the analysis error keeps its wording (AC-036) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2070 of 2070, core 1282 of 1282 |
 | T028 | New project asks first while the wizard holds a value; the page asks before it is left (AC-037, AC-038) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2077 of 2077, core 1282 of 1282 |
+| T029 | The privacy tick and the analysis are kept across steps; findings name their place and Open goes to it; a reply that finishes after New project is dropped (AC-039 to AC-041) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2109 of 2109, core 1282 of 1282 |
 | T017 to T021 | Every id is a generated GUID (AC-027, AC-028, AC-029): the parser accepts only GUIDs and keeps uniqueness; command and rule file names come from names (blank and clashing names are blockers); rule tags name rule files; the default pipeline has GUIDs; the builder generates ids and shows no id input; the wizard's rule file line uses core's name. One commit by owner approval | Review of the whole change: 1 blocker fixed (rule-block preview crash), 1 warning fixed (agent name message), comments fixed; the wizard rule name warning resolved by owner decision; 2 owner follow-ups recorded (GUIDs shown in process.md and pipeline.md; the 60-character file-name message) | task check passed: api 258 of 258, web 2032 of 2032, core 1272 of 1272 |
 | T002 | Docs: `architecture.md` §1 and §5 name the dev proxy's `/analyze` and `/generate` with the 300-second timeout | 0 warnings; docs only, no test | task check passed: api 251 of 251, web 1916 of 1916, core 1217 of 1217 |
 

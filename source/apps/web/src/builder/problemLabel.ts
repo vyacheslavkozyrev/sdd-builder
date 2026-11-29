@@ -45,8 +45,8 @@ function blockName(block: Block, flow: Flow): string {
 }
 
 // The flow and, when the path names one, the block that a path points at. A path that names no flow of the
-// pipeline has no location in it.
-function locate(
+// pipeline has no location in it. The analyze step uses it to open a finding's place (F-16 AC-041).
+export function locate(
   path: string,
   pipelineState: Pipeline,
 ): { readonly flow: Flow; readonly block: Block | undefined } | undefined {

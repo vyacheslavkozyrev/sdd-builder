@@ -1,5 +1,7 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CssBaseline, ThemeProvider } from '@mui/material';
+import type { FindingTarget } from './analyze/findingPlace.js';
+import { newAnalyzeSession, type AnalyzeSession, type SessionUpdate } from './analyze/session.js';
 import { ConfirmDialog } from './builder/ConfirmDialog.js';
 import { AppFrame } from './layout/AppFrame.js';
 import type { RuleActions } from './wizard/RuleList.js';
@@ -21,6 +23,9 @@ import { theme } from './theme.js';
 // window without a scrollbar (F-07 AC-011).
 // While the wizard holds a value, New project asks first and the page asks the browser's leave-page question before it
 // is closed or reloaded (F-16 AC-037, AC-038); nothing is stored. An empty wizard asks neither.
+// The privacy tick and the last analysis of step 4 are held here, so they outlive the step (F-16 AC-039). Open on a
+// finding goes to its step: on step 1 or 2 the field is focused, on step 3 the flow tab opens with the block selected
+// (F-16 AC-041). The opened place is forgotten on the next move, so Prev and Next open a step as before.
 
 export const NEW_PROJECT_TITLE = 'Start a new project?';
 export const NEW_PROJECT_TEXT = 'Every value of this project is cleared: the brief, the rule blocks and the pipeline.';
@@ -35,6 +40,21 @@ function askBeforeLeaving(event: BeforeUnloadEvent) {
 export function App() {
   const [state, dispatch] = useReducer(wizardReducer, undefined, createInitialWizardState);
   const [confirmingNew, setConfirmingNew] = useState(false);
+  const [session, setSession] = useState<AnalyzeSession>(newAnalyzeSession);
+  const [opened, setOpened] = useState<FindingTarget | undefined>(undefined);
+  // Each project has its own run number. A session change made for an earlier project (an analysis that finishes
+  // after New project) is dropped, so it cannot show in the new one.
+  const [run, setRun] = useState(0);
+  const currentRun = useRef(run);
+  useEffect(() => {
+    currentRun.current = run;
+  }, [run]);
+  const updateSession = useMemo<SessionUpdate>(
+    () => (update) => {
+      if (currentRun.current === run) setSession(update);
+    },
+    [run],
+  );
   const dirty = hasAnyValue(state.values);
   useEffect(() => {
     if (!dirty) return undefined;
@@ -43,6 +63,23 @@ export function App() {
       window.removeEventListener('beforeunload', askBeforeLeaving);
     };
   }, [dirty]);
+  // The field of an opened step 1 or 2 place is focused once the step is drawn.
+  useEffect(() => {
+    if (opened === undefined || opened.step === 3 || opened.step !== state.step) return;
+    document.getElementById(opened.fieldId)?.focus();
+  }, [opened, state.step]);
+
+  const restart = () => {
+    dispatch({ type: 'restart' });
+    setSession(newAnalyzeSession());
+    setOpened(undefined);
+    currentRun.current = run + 1;
+    setRun(run + 1);
+  };
+  const openPlace = (target: FindingTarget) => {
+    dispatch({ type: 'go', step: target.step });
+    setOpened(target);
+  };
   const ruleActions: RuleActions = {
     onAdd: () => {
       dispatch({ type: 'add-rule' });
@@ -61,7 +98,7 @@ export function App() {
         fill={state.step === 3}
         onNewProject={() => {
           if (dirty) setConfirmingNew(true);
-          else dispatch({ type: 'restart' });
+          else restart();
         }}
         stepper={<WizardStepper current={state.step} />}
         navigation={
@@ -69,9 +106,11 @@ export function App() {
             step={state.step}
             onPrev={() => {
               dispatch({ type: 'prev' });
+              setOpened(undefined);
             }}
             onNext={() => {
               dispatch({ type: 'next' });
+              setOpened(undefined);
             }}
           />
         }
@@ -86,6 +125,10 @@ export function App() {
           onPipelineChange={(pipeline) => {
             dispatch({ type: 'set-pipeline', pipeline });
           }}
+          session={session}
+          onSessionChange={updateSession}
+          onOpen={openPlace}
+          pipelineFocus={opened?.step === 3 ? opened : undefined}
         />
       </AppFrame>
       <ConfirmDialog
@@ -98,7 +141,7 @@ export function App() {
         }}
         onConfirm={() => {
           setConfirmingNew(false);
-          dispatch({ type: 'restart' });
+          restart();
         }}
       />
     </ThemeProvider>

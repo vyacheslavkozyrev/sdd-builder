@@ -1,7 +1,9 @@
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Button, Typography, useTheme } from '@mui/material';
 import type { AnalysisFinding, AnalysisResult, AnalysisState, FindingSeverity } from './analysisState.js';
 import { isGreen } from './analysisState.js';
+import { findingPlace, type FindingPlace, type FindingTarget } from './findingPlace.js';
 import { getFindingsStyles } from './findingsStyles.js';
+import type { WizardValues } from '../wizard/state.js';
 import { errorMessage, problemLines, type FailedOutcome } from './reply.js';
 
 // The findings of the last analysis, the review note, the error box and the result line (F-13 AC-007 to AC-011,
@@ -74,9 +76,20 @@ export interface FindingsProps {
   readonly configKey: string;
   // True when the analysis ran on another configuration (AC-018, AC-019). Its findings are then shown as not current.
   readonly stale: boolean;
+  // The wizard values, to name each finding's place (F-16 AC-040).
+  readonly values: WizardValues;
+  // Opens the place of a structural or brief finding (F-16 AC-041).
+  readonly onOpen: (target: FindingTarget) => void;
 }
 
-export function Findings({ state, configKey, stale }: FindingsProps) {
+// The place of a finding: from its path for a structural or brief finding, or its subject for a review finding, which
+// has no place to open (F-16 AC-040, AC-041).
+function placeOf(finding: AnalysisFinding, values: WizardValues): FindingPlace {
+  if (finding.path === undefined) return { name: finding.subject, message: finding.message, target: undefined };
+  return findingPlace(finding.path, finding.message, values);
+}
+
+export function Findings({ state, configKey, stale, values, onOpen }: FindingsProps) {
   const styles = getFindingsStyles(useTheme());
 
   if (state.kind === 'pending') return null;
@@ -134,21 +147,38 @@ export function Findings({ state, configKey, stale }: FindingsProps) {
         {stale ? EARLIER_RESULT : 'Findings'}
       </Typography>
       <Box component="ul" sx={styles.list}>
-        {allFindings(result).map((finding, index) => (
-          <Box component="li" key={index} sx={styles.row}>
-            <Box sx={styles.rowHead}>
-              <Box component="span" sx={styles.pills[finding.severity]}>
-                {SEVERITY_LABELS[finding.severity]}
+        {allFindings(result).map((finding, index) => {
+          const place = placeOf(finding, values);
+          const { target } = place;
+          return (
+            <Box component="li" key={index} sx={styles.row}>
+              <Box sx={styles.rowHead}>
+                <Box component="span" sx={styles.pills[finding.severity]}>
+                  {SEVERITY_LABELS[finding.severity]}
+                </Box>
+                <Typography component="p" sx={styles.subject(stale)}>
+                  {place.name}
+                </Typography>
+                {target === undefined ? null : (
+                  <Button
+                    variant="text"
+                    size="small"
+                    aria-label={`Open ${place.name}`}
+                    onClick={() => {
+                      onOpen(target);
+                    }}
+                    sx={styles.open}
+                  >
+                    Open
+                  </Button>
+                )}
               </Box>
-              <Typography component="p" sx={styles.subject(stale)}>
-                {finding.subject}
+              <Typography component="p" sx={styles.message(stale)}>
+                {place.message}
               </Typography>
             </Box>
-            <Typography component="p" sx={styles.message(stale)}>
-              {finding.message}
-            </Typography>
-          </Box>
-        ))}
+          );
+        })}
       </Box>
       {line === null ? null : (
         <Typography component="p" sx={styles.result(line.green)}>

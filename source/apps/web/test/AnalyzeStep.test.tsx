@@ -2,7 +2,7 @@
 import { ThemeProvider } from '@mui/material/styles';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AnalyzeStep } from '../src/analyze/AnalyzeStep.js';
+import { SessionAnalyzeStep } from './analyzeSession.js';
 import { buildRequestBody } from '../src/analyze/config.js';
 import type { FetchFn } from '../src/analyze/request.js';
 import { loadGenerationTemplates } from '../src/analyze/templates.js';
@@ -53,7 +53,7 @@ function deferred(): { fetchFn: FetchFn; calls: Call[]; finish: (response: Respo
 function step(values: WizardValues, fetchFn: FetchFn) {
   return (
     <ThemeProvider theme={theme}>
-      <AnalyzeStep values={values} templates={TEMPLATES} fetchFn={fetchFn} />
+      <SessionAnalyzeStep values={values} templates={TEMPLATES} fetchFn={fetchFn} />
     </ThemeProvider>
   );
 }

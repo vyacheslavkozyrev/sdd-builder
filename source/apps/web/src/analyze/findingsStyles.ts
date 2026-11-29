@@ -25,6 +25,8 @@ export interface FindingsStyles {
   readonly pills: Record<FindingSeverity, SxProps<Theme>>;
   readonly subject: (stale: boolean) => SxProps<Theme>;
   readonly message: (stale: boolean) => SxProps<Theme>;
+  // The Open control at the end of a row head (F-16 AC-041): a small text button pushed to the right.
+  readonly open: SxProps<Theme>;
   // The result line under the rows: secondary text, or the success text on a green result.
   readonly result: (green: boolean) => SxProps<Theme>;
   // The line that says no analysis has run yet (F-13 screens 01 and 02): secondary text under the Analyze button.
@@ -126,6 +128,7 @@ export function getFindingsStyles(theme: Theme): FindingsStyles {
     },
     subject: (stale) => (stale ? { ...subjectShape, ...greyed } : subjectShape),
     message: (stale) => (stale ? { ...messageShape, ...greyed } : messageShape),
+    open: { ml: 'auto', minWidth: 0, px: '8px', py: 0, fontSize: 12, lineHeight: '20px', textTransform: 'none' },
     result: (green) => ({
       ...common.secondaryText,
       mt: '14px',

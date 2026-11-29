@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { newAnalyzeSession } from '../src/analyze/session.js';
 import { StepBody } from '../src/wizard/StepBody.js';
 import type { RuleActions } from '../src/wizard/RuleList.js';
 import type { StepNumber } from '../src/wizard/steps.js';
@@ -21,6 +22,10 @@ function markup(step: StepNumber, values: WizardValues = EMPTY_VALUES): string {
       onChange={() => {}}
       ruleActions={NO_RULE_ACTIONS}
       onPipelineChange={() => {}}
+      session={newAnalyzeSession()}
+      onSessionChange={() => {}}
+      onOpen={() => {}}
+      pipelineFocus={undefined}
     />,
   );
 }

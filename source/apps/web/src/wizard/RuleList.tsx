@@ -53,6 +53,7 @@ export function RuleList({ rules, actions }: RuleListProps) {
             </Box>
           )}
           <Button
+            id="rule-add"
             variant="outlined"
             aria-label="Add rule block"
             disabled={!addAllowed}

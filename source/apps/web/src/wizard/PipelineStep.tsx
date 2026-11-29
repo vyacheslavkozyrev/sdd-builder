@@ -121,30 +121,53 @@ interface PropertiesHeader {
   readonly subtitle: string;
 }
 
+// The flow tab and the block the step opens on, when the user opened a finding's place (F-16 AC-041). A flow or block
+// that is no longer in the pipeline is ignored, and the step opens on the Pipeline tab.
+export interface PipelineFocus {
+  readonly flowId?: string;
+  readonly blockId?: string;
+}
+
 export interface PipelineStepProps {
   readonly values: WizardValues;
   readonly onPipelineChange: (pipeline: Pipeline) => void;
+  readonly focus?: PipelineFocus | undefined;
+}
+
+function initialPanel(pipelineState: Pipeline, focus: PipelineFocus | undefined): PanelState {
+  const flowId = focus?.flowId;
+  if (flowId === undefined || !pipelineState.flows.some((flow) => flow.id === flowId)) return INITIAL_PANEL;
+  return { tab: { kind: 'flow', id: flowId }, selection: PIPELINE_SELECTION };
+}
+
+function initialBlockSelections(pipelineState: Pipeline, focus: PipelineFocus | undefined): BlockSelections {
+  const flow = pipelineState.flows.find((candidate) => candidate.id === focus?.flowId);
+  const blockId = focus?.blockId;
+  if (flow === undefined || blockId === undefined || !flow.blocks.some((block) => block.id === blockId)) return {};
+  return { [flow.id]: { kind: 'block', blockId } };
 }
 
 // The step gives its lists the pipeline it holds now (F-16 AC-023), set after each render, so a list that unmounts in the
 // same step as a delete does not write back the pipeline it last rendered.
-export function PipelineStep({ values, onPipelineChange }: PipelineStepProps) {
+export function PipelineStep({ values, onPipelineChange, focus }: PipelineStepProps) {
   const latestPipeline = useRef(values.pipeline);
   useLayoutEffect(() => {
     latestPipeline.current = values.pipeline;
   });
   return (
     <CurrentPipelineContext.Provider value={latestPipeline}>
-      <PipelineStepView values={values} onPipelineChange={onPipelineChange} />
+      <PipelineStepView values={values} onPipelineChange={onPipelineChange} focus={focus} />
     </CurrentPipelineContext.Provider>
   );
 }
 
-function PipelineStepView({ values, onPipelineChange }: PipelineStepProps) {
+function PipelineStepView({ values, onPipelineChange, focus }: PipelineStepProps) {
   const styles = getPipelineStepStyles(useTheme());
   const pipelineState = values.pipeline;
-  const [panel, setPanel] = useState<PanelState>(INITIAL_PANEL);
-  const [blockSelections, setBlockSelections] = useState<BlockSelections>({});
+  const [panel, setPanel] = useState<PanelState>(() => initialPanel(pipelineState, focus));
+  const [blockSelections, setBlockSelections] = useState<BlockSelections>(() =>
+    initialBlockSelections(pipelineState, focus),
+  );
   const rules = useMemo(() => builderRules(values.rules), [values.rules]);
   const marks = useMemo(() => structureMarks(pipelineState, rules), [pipelineState, rules]);
   const blockedFlowIds = useMemo(() => marks.blockedFlowIds, [marks]);

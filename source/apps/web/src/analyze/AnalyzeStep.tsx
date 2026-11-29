@@ -13,6 +13,8 @@ import { buildProjectConfig, buildRequestBody } from './config.js';
 import { saveFile, PROJECT_ZIP_NAME } from './download.js';
 import { generateReply, type GenerateState } from './generate.js';
 import { Findings } from './Findings.js';
+import type { FindingTarget } from './findingPlace.js';
+import type { AnalyzeSession, SessionUpdate } from './session.js';
 import { getAnalyzeStepStyles } from './analyzeStepStyles.js';
 import { PrivacyNotice } from './PrivacyNotice.js';
 import { ProjectPreview } from './ProjectPreview.js';
@@ -22,14 +24,13 @@ import { projectTree } from './tree.js';
 import type { WizardValues } from '../wizard/state.js';
 
 // Step 4, the Analyze column and the project preview (F-13 AC-003, AC-005, AC-006, AC-014, AC-018, AC-019, AC-020).
-// The step holds the privacy tick and the analysis state in memory and nothing else: no browser storage and no log.
+// The privacy tick and the analysis state are the app's (F-16 AC-039), in memory only: no browser storage and no log.
 // Analyze sends one POST /analyze with the configuration built from the wizard values, and the outcome is stored with
 // the configuration key it ran on. Generate and download sends one POST /generate with the same configuration and saves
 // the zip; its pending state locks the step (screen 08). The views take the state as it is.
 
 type Templates = Parameters<typeof projectTree>[1];
 
-const NOT_RUN: AnalysisState = { kind: 'not-run' };
 const GENERATE_IDLE: GenerateState = { kind: 'idle' };
 const GENERATE_PENDING: GenerateState = { kind: 'pending' };
 const SUBHEADING = 'Checks the brief and the pipeline. Run it again after each change.';
@@ -48,16 +49,34 @@ function outcomeState(key: string, outcome: RequestOutcome): AnalysisState {
 export interface AnalyzeStepProps {
   readonly values: WizardValues;
   readonly templates: Templates;
+  // The privacy tick and the last analysis, held by the app so they outlive the step (F-16 AC-039).
+  readonly session: AnalyzeSession;
+  readonly onSessionChange: SessionUpdate;
+  // Opens the place a finding names (F-16 AC-041).
+  readonly onOpen: (target: FindingTarget) => void;
   // The request function; the browser's fetch unless a test passes a fake.
   readonly fetchFn?: FetchFn;
   // Saves the zip; the browser's download unless a test passes a fake.
   readonly save?: (blob: Blob, name: string) => void;
 }
 
-export function AnalyzeStep({ values, templates, fetchFn = browserFetch, save = saveFile }: AnalyzeStepProps) {
+export function AnalyzeStep({
+  values,
+  templates,
+  session,
+  onSessionChange,
+  onOpen,
+  fetchFn = browserFetch,
+  save = saveFile,
+}: AnalyzeStepProps) {
   const styles = getAnalyzeStepStyles(useTheme());
-  const [ticked, setTicked] = useState(false);
-  const [state, setState] = useState<AnalysisState>(NOT_RUN);
+  const { ticked, analysis: state } = session;
+  const setState = (analysis: AnalysisState) => {
+    onSessionChange((current) => ({ ...current, analysis }));
+  };
+  const setTicked = (next: boolean) => {
+    onSessionChange((current) => ({ ...current, ticked: next }));
+  };
   const [generation, setGeneration] = useState<GenerateState>(GENERATE_IDLE);
   // Set while a request is in flight. It is read and written in the same tick as the click, so a second click
   // before the pending state renders still sends no request.
@@ -126,7 +145,7 @@ export function AnalyzeStep({ values, templates, fetchFn = browserFetch, save = 
               void analyze();
             }}
           />
-          <Findings state={state} configKey={key} stale={isOutOfDate(state, key)} />
+          <Findings state={state} configKey={key} stale={isOutOfDate(state, key)} values={values} onOpen={onOpen} />
         </Box>
         <Box sx={styles.previewColumn}>
           <ProjectPreview

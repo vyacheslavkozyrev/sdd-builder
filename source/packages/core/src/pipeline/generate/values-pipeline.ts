@@ -1,4 +1,5 @@
 import type { Flow, Pipeline } from '../model.js';
+import { flowFileName } from './flow-file.js';
 import { flowChain } from './mermaid.js';
 import {
   argumentsText,
@@ -52,6 +53,6 @@ function flowSteps(chain: readonly Flow[]): string[] {
 }
 
 function flowStep(flow: Flow): string {
-  const head = `Flow \`${flow.id}\``;
+  const head = `Run \`/${flowFileName(flow)}\``;
   return flow.description ? `${head}: ${inlineText(flow.description)}` : `${head}.`;
 }

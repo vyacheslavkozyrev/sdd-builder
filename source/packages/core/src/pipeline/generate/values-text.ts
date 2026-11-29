@@ -17,10 +17,12 @@ export function inlineText(text: string): string {
   return text.replace(/\s*[\r\n]+\s*/g, ' ').trim();
 }
 
+// An argument as the generated files name it: its name (the hint the user typed) and whether it is required. The id is
+// a GUID the user never sees, so it is not written (F-16 AC-027).
 export function describeArgument(arg: Argument): string {
   const kind = arg.required ? 'required' : 'optional';
-  const hint = inlineText(arg.hint);
-  return hint === '' ? `\`${arg.id}\` (${kind})` : `\`${arg.id}\` (${kind}, ${hint})`;
+  const name = inlineText(arg.hint);
+  return `\`${name === '' ? 'unnamed argument' : name}\` (${kind})`;
 }
 
 export function describeArguments(args: readonly Argument[]): string {

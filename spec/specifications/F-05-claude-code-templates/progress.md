@@ -148,6 +148,13 @@ Open limit (not a gap, not a test defect): **AC-033.** A flow with approval off 
 
 ## Amendments
 
+```
+### Amendment — 2026-11-29 (lead review: generated files name flows and arguments, not GUIDs)
+**Changed**: stories.md AC-001, AC-002 and AC-008. The pipeline steps name each flow by its command (Run `/<flow file name>`), the process list shows the command after the flow name, and an argument is written by its name (its hint) and its required flag. The GUID ids are not written. templates/README.md updated.
+**Reason**: since every id is a GUID (F-16 AC-027), the generated files showed GUIDs the user never sees.
+**Impact**: the tests that pinned the id form changed with it.
+```
+
 ### Amendment — 2026-11-19
 **Changed**: The earlier F-05 build (tasks T001 to T013, verified 2026-11-17) is replaced. Its layouts were removed by the reset in commit `9c86eb5`, and its task log, deferred findings and test results were cleared here at Plan approval. They remain in git history before commit `bc8f671`.
 **Reason**: The pipeline schema changed (decision 38, `spec/documents/pipeline-schema.md`): Approval and Check blocks, connection labels and gates between flows were removed. The earlier stories and plan described that model.

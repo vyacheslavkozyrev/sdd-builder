@@ -28,7 +28,7 @@ Flow command (`flow` layout):
 | `flowDescription` | the flow's description, standing alone under `## Purpose`; empty if none |
 | `flowRuleTags` | the file names of the flow's rule tags (each rule's file name without `.md`, F-16 AC-029), comma-separated in their order; `none` if there are none |
 | `flowBody` | the paragraph of the flow's body, under `## Context`, with its line breaks; empty when the body is blank or missing |
-| `flowArguments` | one line per argument; `No arguments` when there are none |
+| `flowArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
 | `flowArtifacts` | each artifact as a level 3 heading with its label and its template text; `No artifacts` when the flow has none |
 | `flowSteps` | every block of the flow's route, in walk order: the Start first, the End last; one numbered line per block, a Condition with its true and false routes as sub-lines |
 | `flowConditions` | one numbered rule per Condition, with its true and false routes as sub-lines |
@@ -44,8 +44,8 @@ Pipeline command (`pipeline` layout):
 | `pipelineModel` | the frontmatter line `model: …`; empty if none |
 | `pipelineTools` | the frontmatter line `tools: …`, the list quoted when YAML would break on a tool name; empty if none |
 | `pipelineBody` | the paragraph of the pipeline's body, under `## Purpose`; empty when the body is blank or missing |
-| `pipelineArguments` | one line per argument; `No arguments` when there are none |
-| `pipelineFlows` | one numbered line per flow, in the order of the `next` links from the first flow, with its id and, when it has one, its description; a flow with approval on is followed by its own numbered line that stops for the person (the last flow's line says the approval is at the end of the process) |
+| `pipelineArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
+| `pipelineFlows` | one numbered line per flow, in the order of the `next` links from the first flow, with its command (Run `/<flow file name>`) and, when it has one, its description; a flow with approval on is followed by its own numbered line that stops for the person (the last flow's line says the approval is at the end of the process) |
 
 Agent file (`agent` layout):
 
@@ -57,7 +57,7 @@ Agent file (`agent` layout):
 | `agentModel` | the frontmatter line `model: …`; empty if none |
 | `agentTools` | the frontmatter line `tools: …`, the list quoted when YAML would break on a tool name; empty if none |
 | `agentBody` | the `## Instructions` heading and the paragraph of the agent's body; empty when the body is blank or missing |
-| `agentArguments` | one line per argument; `No arguments` when there are none |
+| `agentArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
 | `agentRuleTags` | the file names of the agent's rule tags (each rule's file name without `.md`), comma-separated in their order, under `## Rule tags`; `none` if there are none |
 
 Rule file (`rule` layout):
@@ -71,7 +71,7 @@ Base files (base layouts, listed in `source/templates/base/manifest.json`, which
 
 | Name | Content |
 |---|---|
-| `processFlows` | one bullet per flow, in the order of the `next` links: its name and id, then its description and its approval sentence on the same line, then its conditions and retry routes indented under `Conditions:` |
+| `processFlows` | one bullet per flow, in the order of the `next` links: its name and its command (`/<flow file name>`), then its description and its approval sentence on the same line, then its conditions and retry routes indented under `Conditions:` |
 | `commandList` | one bullet per command file: `pipeline.md` and then one file per flow |
 | `agentList` | one bullet per Agent block: its agent file and its description if it has one |
 | `ruleList` | one bullet per rule: its rule file and its title |

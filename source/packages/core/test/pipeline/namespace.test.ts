@@ -41,6 +41,7 @@ function exportedNames(file: string): string[] {
 }
 
 const PIPELINE_VALUES = [
+  'FILE_NAME_MAX',
   'analyzeBrief',
   'analyzeStructure',
   'checkReply',

@@ -89,7 +89,7 @@ describe('F-04 AC-012 the flow id and the other flow values fill the placeholder
         { index: 1, id: '7c92b76d-ad71-5b3d-84d4-0b2e296f755a', required: false, hint: '' },
       ],
     };
-    expect(flowValues(withArgs)['flowArguments']).toBe('\n- `a56aab15-5743-5847-9b77-b39b2124c91b` (required, F-XX)\n- `7c92b76d-ad71-5b3d-84d4-0b2e296f755a` (optional)');
+    expect(flowValues(withArgs)['flowArguments']).toBe('\n- `F-XX` (required)\n- `unnamed argument` (optional)');
   });
 });
 
@@ -276,7 +276,7 @@ describe('F-04 AC-015 the steps list the blocks of the walk, the Start first and
       '\n' +
       [
         '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `a56aab15-5743-5847-9b77-b39b2124c91b` (required, F-XX), `7c92b76d-ad71-5b3d-84d4-0b2e296f755a` (optional): Runs draft.',
+        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX` (required), `unnamed argument` (optional): Runs draft.',
         '3. End the flow, producing the artifact `out.md`.',
       ].join('\n'),
     );
@@ -427,7 +427,7 @@ describe('F-04 AC-040 a line break in a description or a hint does not split a n
       '\n' +
       [
         '1. Start the flow.',
-        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `a56aab15-5743-5847-9b77-b39b2124c91b` (required, F-XX now): Runs the draft.',
+        '2. Run the agent `.claude/agents/draft-agent.md` with the arguments `F-XX now` (required): Runs the draft.',
         '3. Check to pass: Is it met?',
         '   - True: go to the end of the flow',
         '   - False: stop and ask the person what to do: "The check did not pass: Is it met? What should happen next?"',
@@ -446,7 +446,7 @@ describe('F-04 AC-040 a line break in a description or a hint does not split a n
 
   it('writes a flow argument hint with a line break on one line', () => {
     const flow = { ...fixtureFlow(), arguments: [{ index: 0, id: '7c92b76d-ad71-5b3d-84d4-0b2e296f755a', required: false, hint: 'a\nb' }] };
-    expect(flowValues(flow)['flowArguments']).toBe('\n- `7c92b76d-ad71-5b3d-84d4-0b2e296f755a` (optional, a b)');
+    expect(flowValues(flow)['flowArguments']).toBe('\n- `a b` (optional)');
   });
 });
 
@@ -478,7 +478,7 @@ describe('F-05 AC-006 the flow body is a paragraph with its line breaks kept', (
 });
 
 describe('F-05 AC-008 each flow argument is written on its own line, or No arguments', () => {
-  it('F-05 AC-008 writes each argument on its own line with its id, its required mark and its hint', () => {
+  it('F-05 AC-008 writes each argument on its own line with its name and its required mark', () => {
     const flow = {
       ...fixtureFlow(),
       arguments: [
@@ -490,9 +490,9 @@ describe('F-05 AC-008 each flow argument is written on its own line, or No argum
     expect(flowValues(flow)['flowArguments']).toBe(
       [
         '',
-        '- `a56aab15-5743-5847-9b77-b39b2124c91b` (required, F-XX)',
-        '- `7c92b76d-ad71-5b3d-84d4-0b2e296f755a` (optional, A short note)',
-        '- `983b8888-e2ea-5d09-8a48-51a72711e112` (optional)',
+        '- `F-XX` (required)',
+        '- `A short note` (optional)',
+        '- `unnamed argument` (optional)',
       ].join('\n'),
     );
   });

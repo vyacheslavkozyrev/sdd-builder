@@ -331,6 +331,7 @@ The rules marked **(38)** and **(39)** are the rules of the flow model (decision
 - **(F-16, AC-014)** A flow whose name gives an empty command file name (no letter or digit) is a blocker at the flow's name. A blank name is already refused by the flow-name rule, so it is not reported twice.
 - **(F-16, AC-015)** Two flows whose names give the same command file name is a blocker at the later flow's name, since one path would be written twice.
 - **(F-16, AC-029)** A rule whose title gives an empty rule file name (no letter or digit) is a blocker at the rule's title. Two rules whose titles give the same rule file name are a blocker at the later rule's title, since one path would be written twice.
+- **(F-16, AC-035)** A flow name or a rule title whose file name is longer than 60 characters (`FILE_NAME_MAX`) is a blocker at that name or title. The wizard's rule-name limit is the same constant.
 
 **Block model (in use until the parser plan):**
 - The pipeline model has no blocks of its own (decision 30): its Start is the Start of the first flow, in pipeline order. Each flow has exactly one Start and at least one End. The pipeline has at least one flow.

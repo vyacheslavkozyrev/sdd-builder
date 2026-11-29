@@ -85,10 +85,11 @@ describe('F-16 AC-013 the command file takes the flow name', () => {
     expect(commandPaths(config)).toEqual(['.claude/commands/specify.md']);
   });
 
-  it('F-16 AC-013 keeps the flow id in the content, while the file takes the name', () => {
+  it('F-16 AC-013 names the flow command in the content, as its file is named, and no id', () => {
     const config = withFlow((flow) => ({ ...flow, id: 'f14b9683-609b-53f1-a92d-72cf9fb32c69', name: 'Review code' }));
     expect(commandPaths(config)).toEqual(['.claude/commands/review-code.md']);
-    expect(baseValues(config)['processFlows']).toContain('Review code (`f14b9683-609b-53f1-a92d-72cf9fb32c69`)');
+    expect(baseValues(config)['processFlows']).toContain('Review code (`/review-code`)');
+    expect(baseValues(config)['processFlows']).not.toContain('f14b9683-609b-53f1-a92d-72cf9fb32c69');
     expect(configProblems(config)).toEqual([]);
   });
 });
@@ -262,5 +263,37 @@ describe('F-16 AC-029 two rule blocks with the same file name are a blocker', ()
   it('F-16 AC-029 gives the clash for each later rule with the same file name', () => {
     const paths = analyzeStructure(withRuleTitles('Style', 'style', 'STYLE')).filter((f) => f.rule === 'rule-file-clash').map((f) => f.path);
     expect(paths).toEqual(['rules.1.title', 'rules.2.title']);
+  });
+});
+
+describe('F-16 AC-035 a command or rule file name is at most 60 characters', () => {
+  const sixty = 'a'.repeat(60);
+  const sixtyOne = 'a'.repeat(61);
+
+  it('F-16 AC-035 accepts a flow name that gives a file name of 60 characters', () => {
+    const config = withFlow((flow) => ({ ...flow, name: sixty }));
+    expect(blockersOf(analyzeStructure(config), 'command-file-length')).toEqual([]);
+  });
+
+  it('F-16 AC-035 refuses a flow name that gives a file name of 61 characters, at the flow name', () => {
+    const config = withFlow((flow) => ({ ...flow, name: sixtyOne }));
+    expect(blockersOf(analyzeStructure(config), 'command-file-length')).toEqual([
+      expect.objectContaining({ severity: 'blocker', path: 'pipeline.flows.0.name' }),
+    ]);
+    expect(configProblems(config).map((problem) => problem.rule)).toContain('command-file-length');
+  });
+
+  it('F-16 AC-035 counts the file name, not the typed name: punctuation that collapses keeps a long name valid', () => {
+    const config = withFlow((flow) => ({ ...flow, name: `${sixty}!!!` }));
+    expect(blockersOf(analyzeStructure(config), 'command-file-length')).toEqual([]);
+  });
+
+  it('F-16 AC-035 accepts a rule title of 60 characters and refuses one of 61, at the title', () => {
+    expect(blockersOf(analyzeStructure(withRuleTitles(sixty)), 'rule-file-length')).toEqual([]);
+    const config = withRuleTitles(sixtyOne);
+    expect(blockersOf(analyzeStructure(config), 'rule-file-length')).toEqual([
+      expect.objectContaining({ severity: 'blocker', path: 'rules.0.title' }),
+    ]);
+    expect(configProblems(config).map((problem) => problem.rule)).toContain('rule-file-length');
   });
 });

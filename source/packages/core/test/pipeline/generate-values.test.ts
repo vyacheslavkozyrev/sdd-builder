@@ -57,7 +57,7 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
       arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject'), argument(1, '80398aba-a45b-51b8-971a-54782c4bdfde', false)],
     });
     expect(pipelineValues(withArgs)['pipelineArguments']).toBe(
-      '\n- `ccc656eb-7dbe-5012-9af8-c2559c43ae31` (required, the subject)\n- `80398aba-a45b-51b8-971a-54782c4bdfde` (optional)',
+      '\n- `the subject` (required)\n- `unnamed argument` (optional)',
     );
   });
 
@@ -69,9 +69,9 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
       ],
     });
     expect(pipelineValues(pipeline)['pipelineFlows']).toBe(
-      '\n1. Flow `fc358416-c66a-5fef-9c5e-a282b75cbd92`: Plans the work.' +
+      '\n1. Run `/fc358416-c66a-5fef-9c5e-a282b75cbd92`: Plans the work.' +
         "\n2. Stop and wait for the person's approval before the next flow." +
-        '\n3. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
+        '\n3. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
     );
   });
 
@@ -83,15 +83,15 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
       ],
     });
     expect(pipelineValues(pipeline)['pipelineFlows']).toBe(
-      '\n1. Flow `fc358416-c66a-5fef-9c5e-a282b75cbd92`: Plans the work.' +
+      '\n1. Run `/fc358416-c66a-5fef-9c5e-a282b75cbd92`: Plans the work.' +
         "\n2. Stop and wait for the person's approval before the next flow." +
-        '\n3. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
+        '\n3. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
     );
   });
 
   it('leaves the description out of a flow line when the flow has none', () => {
     const pipeline = pipelineWith({ flows: [flow({ id: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' })] });
-    expect(pipelineValues(pipeline)['pipelineFlows']).toBe('\n1. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.');
+    expect(pipelineValues(pipeline)['pipelineFlows']).toBe('\n1. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.');
   });
 
   it('gives an empty flow list when the pipeline has no flows', () => {
@@ -107,7 +107,7 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
     const values = pipelineValues(pipeline);
     expect(values['pipelineName']).toBe('Build pipeline');
     expect(values['pipelineDescription']).toBe('One flow that builds.');
-    expect(values['pipelineFlows']).toBe('\n1. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`: Builds it.');
+    expect(values['pipelineFlows']).toBe('\n1. Run `/ea365500-e6ec-5064-90ea-fb6cc4bb49d6`: Builds it.');
   });
 
   it('F-04 AC-039 gives the model and tools frontmatter lines only when the pipeline sets them', () => {
@@ -177,7 +177,7 @@ describe('F-04 AC-017 the pipeline command values name the arguments and list th
     const values = pipelineValues(pipeline);
     expect(
       renderLayout('Args:{{pipelineArguments}}\nFlows:{{pipelineFlows}}', values, '.claude/commands/pipeline.md'),
-    ).toBe('Args:\nNo arguments\nFlows:\n1. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.');
+    ).toBe('Args:\nNo arguments\nFlows:\n1. Run `/build`.');
   });
 });
 
@@ -211,7 +211,7 @@ describe('F-04 AC-003 the agent values name the file and carry the optional line
   it('gives one line per argument with its required mark and hint, or No arguments when there are none, as the flow layout does', () => {
     expect(agentValues(agent())['agentArguments']).toBe('\nNo arguments');
     const values = agentValues(agent({ arguments: [argument(0, 'ccc656eb-7dbe-5012-9af8-c2559c43ae31', true, 'the subject')] }));
-    expect(values['agentArguments']).toBe('\n- `ccc656eb-7dbe-5012-9af8-c2559c43ae31` (required, the subject)');
+    expect(values['agentArguments']).toBe('\n- `the subject` (required)');
   });
 
   it('fills a frontmatter layout so that the optional lines follow the description on their own lines', () => {

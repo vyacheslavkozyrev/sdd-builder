@@ -8,6 +8,7 @@ import type { BaseTemplate, GenerationTemplates } from '../../src/pipeline/gener
 import type { AgentBlock, Block, ConditionBlock, Flow } from '../../src/pipeline/model.js';
 import { validConfig } from './analyze-fixture.js';
 import { readLayout } from './layouts-loader.js';
+import { flowFileName } from '../../src/pipeline/generate/flow-file.js';
 
 const MANIFEST_PATH = 'base/manifest.json';
 const PROCESS_MD = 'spec/documents/process.md';
@@ -144,7 +145,7 @@ describe('F-05 layouts: the base manifest lists process.md', () => {
     const text = processOf(validConfig());
     expect(text.startsWith('# Process\n')).toBe(true);
     expect(text).not.toContain('{{');
-    expect(text).toContain(`- Build (\`${validConfig().pipeline.flows[0]?.id}\`): `);
+    expect(text).toContain('- Build (`/build`): ');
     expect(text.endsWith('```\n')).toBe(true);
   });
 
@@ -159,10 +160,10 @@ describe('F-05 layouts: the base manifest lists process.md', () => {
 describe('F-05 layouts: process.md lists each flow once, in order, with its approval sentence', () => {
   it('F-05 AC-029 lists each flow of the default pipeline once, in the order of the next links', () => {
     const config = defaultConfig();
-    const ids = flowChain(config.pipeline.flows).map((flow) => flow.id);
+    const commands = flowChain(config.pipeline.flows).map((flow) => `/${flowFileName(flow)}`);
     const lines = processLines(processOf(config));
     const listed = lines.map((line) => /\(`([^`]+)`\)/.exec(line)?.[1] ?? '');
-    expect(listed).toEqual(ids);
+    expect(listed).toEqual(commands);
     expect(new Set(listed).size).toBe(listed.length);
   });
 
@@ -186,7 +187,7 @@ describe('F-05 layouts: process.md lists each flow once, in order, with its appr
       ...base,
       pipeline: { ...base.pipeline, flows: [{ ...flow, approval: true, description: 'Builds the project.' }] },
     };
-    expect(processLines(processOf(config))).toEqual([`- Build (\`${flow.id}\`): Builds the project. ${STOPS}`]);
+    expect(processLines(processOf(config))).toEqual([`- Build (\`/build\`): Builds the project. ${STOPS}`]);
   });
 
   it('F-05 AC-029 writes the conditions and the retry route of a flow as text under its line', () => {

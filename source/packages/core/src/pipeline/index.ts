@@ -10,6 +10,7 @@ export type { Finding, ReviewEntry, ReviewResult, Severity } from './analyze/ind
 export { checkReview } from './analyze/index.js';
 export { flowArrowOrder } from './flow-order.js';
 export { flowFileName } from './generate/flow-file.js';
+export { FILE_NAME_MAX } from './generate/file-name.js';
 export { ruleFileName } from './generate/rule-file.js';
 export { configProblems } from './generate/refuse.js';
 export { planGeneration } from './generate/plan.js';

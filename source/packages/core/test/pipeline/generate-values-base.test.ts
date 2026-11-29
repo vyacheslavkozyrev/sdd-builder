@@ -70,13 +70,13 @@ const RULES: readonly Rule[] = [
 ];
 
 describe('F-04 AC-037 the process list has one line per flow in pipeline order', () => {
-  it('lists each flow by its name and id, with its description when it has one', () => {
+  it('lists each flow by its name and its command, with its description when it has one', () => {
     const config = configWith(
       linked([flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 'Builds the project.', ['builder']), flowWith('b856df1d-a407-5fdf-9694-e743d3a9770a', undefined, ['tester'])]),
       [],
     );
     expect(baseValues(config)['processFlows']).toBe(
-      `\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): Builds the project. ${DOES_NOT_STOP}\n- test (\`b856df1d-a407-5fdf-9694-e743d3a9770a\`): ${DOES_NOT_STOP}`,
+      `\n- build (\`/build\`): Builds the project. ${DOES_NOT_STOP}\n- test (\`/test\`): ${DOES_NOT_STOP}`,
     );
   });
 
@@ -84,7 +84,7 @@ describe('F-04 AC-037 the process list has one line per flow in pipeline order',
     const test = { ...flowWith('b856df1d-a407-5fdf-9694-e743d3a9770a', undefined, []), next: 'ea365500-e6ec-5064-90ea-fb6cc4bb49d6' };
     const config = configWith([flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', undefined, []), test], []);
     expect(baseValues(config)['processFlows']).toBe(
-      `\n- test (\`b856df1d-a407-5fdf-9694-e743d3a9770a\`): ${DOES_NOT_STOP}\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}`,
+      `\n- test (\`/test\`): ${DOES_NOT_STOP}\n- build (\`/build\`): ${DOES_NOT_STOP}`,
     );
   });
 });
@@ -95,7 +95,7 @@ describe('F-05 AC-029 the process list lists each flow once, in the order of the
     const build = { ...flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', undefined, []), next: 'b856df1d-a407-5fdf-9694-e743d3a9770a' };
     const config = configWith([flowWith('b856df1d-a407-5fdf-9694-e743d3a9770a', undefined, []), build], []);
     expect(baseValues(config)['processFlows']).toBe(
-      `\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}\n- test (\`b856df1d-a407-5fdf-9694-e743d3a9770a\`): ${DOES_NOT_STOP}`,
+      `\n- build (\`/build\`): ${DOES_NOT_STOP}\n- test (\`/test\`): ${DOES_NOT_STOP}`,
     );
   });
 
@@ -106,28 +106,28 @@ describe('F-05 AC-029 the process list lists each flow once, in the order of the
     const lines = baseValues(configWith([head, build, test], []))['processFlows']?.split('\n') ?? [];
     expect(lines).toEqual([
       '',
-      `- head (\`5325268c-4ed0-50ab-a5cb-c195679ff445\`): ${DOES_NOT_STOP}`,
-      `- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}`,
-      `- test (\`b856df1d-a407-5fdf-9694-e743d3a9770a\`): ${DOES_NOT_STOP}`,
+      `- head (\`/head\`): ${DOES_NOT_STOP}`,
+      `- build (\`/build\`): ${DOES_NOT_STOP}`,
+      `- test (\`/test\`): ${DOES_NOT_STOP}`,
     ]);
   });
 
   it('gives the stop sentence of a flow with approval on, the same sentence the pipeline command writes', () => {
     const flow = { ...flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 'Builds the project.', []), approval: true };
     const config = configWith([flow], []);
-    expect(baseValues(config)['processFlows']).toBe(`\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): Builds the project. ${STOPS}`);
+    expect(baseValues(config)['processFlows']).toBe(`\n- build (\`/build\`): Builds the project. ${STOPS}`);
     expect(pipelineValues(config.pipeline)['pipelineFlows']).toContain(PIPELINE_STOP_LAST);
   });
 
   it('gives the does-not-stop sentence of a flow with approval off, as the pipeline command writes it', () => {
     const config = configWith([flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', undefined, [])], []);
-    expect(baseValues(config)['processFlows']).toBe(`\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}`);
+    expect(baseValues(config)['processFlows']).toBe(`\n- build (\`/build\`): ${DOES_NOT_STOP}`);
     expect(pipelineValues(config.pipeline)['pipelineFlows']).not.toContain(PIPELINE_STOP);
   });
 
   it('gives the stop sentence after the item text of a flow with approval on and no description', () => {
     const flow = { ...flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', undefined, []), approval: true };
-    expect(baseValues(configWith([flow], []))['processFlows']).toBe(`\n- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${STOPS}`);
+    expect(baseValues(configWith([flow], []))['processFlows']).toBe(`\n- build (\`/build\`): ${STOPS}`);
   });
 
   it('gives the conditions and the retry routes of a flow as text under its item', () => {
@@ -149,7 +149,7 @@ describe('F-05 AC-029 the process list lists each flow once, in the order of the
     expect(baseValues(configWith([flow], []))['processFlows']).toBe(
       [
         '',
-        `- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}`,
+        `- build (\`/build\`): ${DOES_NOT_STOP}`,
         '  Conditions:',
         '  1. Is the build green?',
         '     - True: go to the end of the flow',
@@ -180,9 +180,9 @@ describe('F-05 AC-029 the process list lists each flow once, in the order of the
     );
   });
 
-  it('names the flow by its name, and keeps its id in backticks', () => {
+  it('names the flow by its name, with its command in backticks', () => {
     const flow = { ...flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', undefined, []), name: 'Build now' };
-    expect(baseValues(configWith([flow], []))['processFlows']).toBe(`\n- Build now (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): ${DOES_NOT_STOP}`);
+    expect(baseValues(configWith([flow], []))['processFlows']).toBe(`\n- Build now (\`/build-now\`): ${DOES_NOT_STOP}`);
   });
 });
 
@@ -249,7 +249,7 @@ describe('F-04 AC-037 each list is empty when it has no item, and the lists hold
   it('keeps a description with a line break on one item line', () => {
     const config = configWith([flowWith('ea365500-e6ec-5064-90ea-fb6cc4bb49d6', 'Builds\nthe project.', [])], []);
     const lines = baseValues(config)['processFlows']?.split('\n') ?? [];
-    expect(lines).toEqual(['', `- build (\`ea365500-e6ec-5064-90ea-fb6cc4bb49d6\`): Builds the project. ${DOES_NOT_STOP}`]);
+    expect(lines).toEqual(['', `- build (\`/build\`): Builds the project. ${DOES_NOT_STOP}`]);
   });
 });
 

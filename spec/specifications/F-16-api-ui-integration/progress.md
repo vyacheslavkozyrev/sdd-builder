@@ -223,6 +223,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ## Amendments
 
 ```
+### Amendment — 2026-11-29 (lead review: one 60-character file-name limit)
+**Changed**: stories.md gains US-018 (AC-035, R-16-19). Core's analysis refuses a command or rule file name over 60 characters (`FILE_NAME_MAX`); the wizard's limit (F-10 AC-017) reads the same constant.
+**Reason**: only the wizard enforced the limit, so a long flow name passed the analysis.
+**Impact**: none on existing pipelines with short names.
+```
+
+```
 ### Amendment — 2026-11-26 (owner: Generate enabled with warnings; blockers and review failures still disable it)
 **Changed**: stories.md gains US-017 (AC-034, R-16-18); plan.md gains T026. This supersedes F-13 AC-015 and AC-025 (green needs no warning) for the Generate gate only; the review-failed rule of decision 41 stays.
 **Reason**: the owner wants Generate when the analysis has no blocker.

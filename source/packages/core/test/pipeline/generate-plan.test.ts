@@ -280,7 +280,7 @@ describe('F-04 AC-038 planning renders each base layout with the base values', (
     const plan = planOf(config, templates);
 
     expect(fileAt(plan, 'CLAUDE.md').layout).toBe(
-      'Process:\n- build (`ea365500-e6ec-5064-90ea-fb6cc4bb49d6`): The process does not stop at the end of this flow.' +
+      'Process:\n- build (`/build`): The process does not stop at the end of this flow.' +
         '\nCommands:\n- `.claude/commands/pipeline.md`\n- `.claude/commands/build.md`' +
         '\nAgents:\n- `.claude/agents/build-agent.md`: Builds the project.' +
         '\nRules:\n- `.claude/rules/alpha.md`: Alpha\n- `.claude/rules/beta.md`: Beta',
@@ -318,7 +318,7 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
         },
         {
           path: '.claude/commands/pipeline.md',
-          layout: 'Pipeline Build pipeline:\n1. Flow `ea365500-e6ec-5064-90ea-fb6cc4bb49d6`.',
+          layout: 'Pipeline Build pipeline:\n1. Run `/build`.',
           description: '',
           ruleTags: [],
         },

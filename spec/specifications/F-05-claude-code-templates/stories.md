@@ -39,8 +39,8 @@ Every automated test names the feature and criterion it covers (`F-05 AC-003`).
 
 #### Acceptance Criteria
 
-- [ ] AC-001 `[auto]`: The pipeline command is written to `.claude/commands/pipeline.md`, and its arguments are the pipeline's arguments, each with its id, its required flag and its hint.
-- [ ] AC-002 `[auto]`: The command lists every flow of the pipeline as a numbered step, in the order of the `next` links from the first flow, and names each flow by its id.
+- [ ] AC-001 `[auto]`: The pipeline command is written to `.claude/commands/pipeline.md`, and its arguments are the pipeline's arguments, each with its name (the hint the user typed) and its required flag; the GUID id is not written (amended 2026-11-29).
+- [ ] AC-002 `[auto]`: The command lists every flow of the pipeline as a numbered step, in the order of the `next` links from the first flow, and names each flow by its command, `/<flow file name>` (amended 2026-11-29; the GUID id is not written).
 - [ ] AC-003 `[auto]`: A flow with approval on adds a step after it that stops the run and waits for the person's approval; a flow with approval off adds no such step.
 - [ ] AC-004 `[auto]`: A pipeline with one flow writes one flow step, no approval step if approval is off, and does not fail.
 - [ ] AC-005 `[auto]`: The pipeline command writes its model and tools in the frontmatter only when they are set (as AC-018 and AC-019 do for agents), and its body under Purpose only when it has one.
@@ -57,7 +57,7 @@ Every automated test names the feature and criterion it covers (`F-05 AC-003`).
 
 - [ ] AC-006 `[auto]`: Each flow is written to `.claude/commands/<flow-id>.md`, with its name as the title, its description under Purpose and its body as a Context section, with the line breaks of the body kept.
 - [ ] AC-007 `[auto]`: The rule tags of a flow are written as one comma-separated list in their order, and `none` when the flow has none.
-- [ ] AC-008 `[auto]`: Each argument of the flow is written on its own line with its id, whether it is required, and its hint; a flow with no arguments writes `No arguments`.
+- [ ] AC-008 `[auto]`: Each argument of the flow is written on its own line with its name (the hint the user typed) and whether it is required (amended 2026-11-29; the GUID id is not written); a flow with no arguments writes `No arguments`.
 - [ ] AC-009 `[auto]`: Each artifact of the flow is written with its label and its template text; a flow with no artifacts writes `No artifacts`.
 - [ ] AC-010 `[auto]`: The steps follow the route from the Start block to the End block: one numbered step for each block on the route, Start first and End last, with no block written twice.
 - [ ] AC-011 `[auto]`: An Agent step names the agent file `.claude/agents/<name>.md` and gives the agent's description.

@@ -280,6 +280,20 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-018: A file name is at most 60 characters (lead review, 2026-11-29)
+
+**As a** user
+**I want to** be told in the analysis when a flow name or a rule title gives a file name that is too long
+**So that** the wizard and the analysis apply the same limit
+
+**Requirements:** R-16-19
+
+#### Acceptance Criteria
+
+- [ ] AC-035 `[auto]`: a flow name or a rule title whose file name (F-16 AC-013, AC-029) is longer than 60 characters is a blocker at that name or title, and generation refuses it; the wizard's rule-name limit is the same constant.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -301,4 +315,5 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-16 — 'none' is not an artifact | AC-032 |
 | R-16-17 — the Project files dialog shows its full list | AC-033 |
 | R-16-18 — Generate is enabled unless there is a blocker | AC-034 |
+| R-16-19 — a file name is at most 60 characters | AC-035 |
 | R-16-7 — the flow body accepts typing | AC-020 |

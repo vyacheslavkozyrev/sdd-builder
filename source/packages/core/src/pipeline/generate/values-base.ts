@@ -35,13 +35,13 @@ export function baseValues(config: ProjectConfig): Record<string, string> {
 const STOPS_AT_FLOW = 'The process stops for a person at the end of this flow.';
 const DOES_NOT_STOP_AT_FLOW = 'The process does not stop at the end of this flow.';
 
-// One flow of the process list (F-05, AC-029): a bullet with its name and id, then its description and its approval
+// One flow of the process list (F-05, AC-029): a bullet with its name and its command, then its description and its approval
 // sentence on the same line, and its conditions and retry routes under it, indented. The names, the description and
 // the conditions are the text the flow command uses (`flowValues`).
 function processItem(flow: Flow, rules: readonly Rule[]): string {
   const values = flowValues(flow, rules);
   const text = (name: string): string => values[name] ?? '';
-  const label = `${text('flowName')} (\`${flow.id}\`)`;
+  const label = `${text('flowName')} (\`/${flowFileName(flow)}\`)`;
   const approval = flow.approval ? STOPS_AT_FLOW : DOES_NOT_STOP_AT_FLOW;
   const summary = [text('flowDescription'), approval].filter((part) => part !== '').join(' ');
   const conditions = text('flowConditions') === '' ? [] : text('flowConditions').slice(1).split('\n');

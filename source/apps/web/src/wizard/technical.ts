@@ -10,7 +10,8 @@ import { codePointCount } from './project.js';
 export const ARCHITECTURE_LIMIT = 5000;
 export const RULE_DESCRIPTION_LIMIT = 1000;
 export const RULE_LIMIT = 60;
-export const RULE_ID_MAX_LENGTH = 60;
+// The longest rule file name: core's limit (F-16 AC-035), which the analysis also checks.
+export const RULE_ID_MAX_LENGTH = pipeline.FILE_NAME_MAX;
 
 // The file name of a rule name, without the `.md`: core's rule (F-16 AC-029), read through the pipeline
 // namespace. Core reads only the title, so the other fields of the rule are placeholders. A name with no
@@ -27,8 +28,8 @@ export function ruleFileLine(name: string): string {
 export type RuleIdProblem = 'none' | 'no-letter-or-digit' | 'too-long';
 
 // Why the file name of a name is refused in the wizard. The checks run in this order, and the first one that
-// fails is the problem. The no-letter check is the analysis blocker too (F-16 AC-029); the wizard keeps the
-// block, and the analysis reports it (F-14). A name with no letter or digit has no file name.
+// fails is the problem. Both checks are analysis blockers too (F-16 AC-029, AC-035); the wizard keeps the block,
+// and the analysis reports it (F-14). A name with no letter or digit has no file name.
 export function ruleIdProblem(name: string): RuleIdProblem {
   const id = ruleId(name);
   if (id === '') return 'no-letter-or-digit';

@@ -61,18 +61,18 @@ export function AgentPanel({ pipelineState, rules, flow, block, onChange, findin
   const shownText = (field: TextFieldName): string => state.drafts[field] ?? block[field] ?? '';
 
   // Settles one edit of `field`. An accepted edit reports the new pipeline and clears the field's refusal. A refused
-  // empty required text keeps its draft under the reason; any other refused text drops the draft, so the saved value shows again.
+  // empty required text keeps its draft under the reason; any other refused text drops the draft, so the saved value shows
+  // again under its reason.
   function settle(field: FieldName, result: PanelResult, typed?: string) {
     const emptyTyped = typed !== undefined && isEmptyText(typed);
     const drafts = { ...state.drafts };
     if (isTextField(field)) {
       drafts[field] = result.ok || emptyTyped ? typed : undefined;
     }
-    // Every text field of the Agent is required: a refused text with content shows no error and reverts to the saved
-    // value, and a refused empty text keeps its draft under the parser's reason (device fix 2026-11-24).
+    // Every text field of the Agent is required: a refused text with content reverts to the saved value and shows the
+    // parser's reason (F-16 AC-042), and a refused empty text keeps its draft under the reason (device fix 2026-11-24).
     const refusals = { ...state.refusals };
-    const hidden = isTextField(field) && typed !== undefined && !emptyTyped;
-    refusals[field] = result.ok || hidden ? undefined : result.reason;
+    refusals[field] = result.ok ? undefined : result.reason;
     if (result.ok) {
       onChange(result.pipeline);
     }
@@ -102,9 +102,10 @@ export function AgentPanel({ pipelineState, rules, flow, block, onChange, findin
     settle('name', editAgentField(pipelineState, rules, flow.id, block.id, { field: 'name', value: held }), held);
   }
 
-  // The key press check of a required text (device fix 2026-11-24): its error is the parser's reason for an empty value
-  // while the text is empty, and nothing once text is typed.
+  // The key press check of a required text (device fix 2026-11-24): while the text is empty its error is the parser's
+  // reason for an empty value. Text with content keeps the reason of its last edit (F-16 AC-042).
   function checkText(field: TextFieldName, text: string) {
+    if (!isEmptyText(text)) return;
     const refusals = { ...state.refusals };
     refusals[field] = emptyReasonOf(text, () =>
       refusalOf(editAgentField(pipelineState, rules, flow.id, block.id, { field, value: '' })),

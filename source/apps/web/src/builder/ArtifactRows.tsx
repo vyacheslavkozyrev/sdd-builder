@@ -159,7 +159,7 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
   }
 
   // Sends one field to the parser. An unchanged value is not sent. A refused empty label keeps its text under the
-  // parser's reason; a refused label with text reverts to the saved label with no error (device fix 2026-11-24).
+  // parser's reason; a refused label with text reverts to the saved label and shows the reason (F-16 AC-042).
   function commitField(position: number, field: ArtifactField, value: string) {
     if (value === artifactAt(pipelineState, flowId, position)[field]) return;
     const result = editFlowArtifact(pipelineState, rules, flowId, position, { field, value });
@@ -172,7 +172,7 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
       setRefused((current) => ({
         position,
         target: 'label',
-        reason: isEmptyText(value) ? result.reason : undefined,
+        reason: result.reason,
         attempt: isEmptyText(value) ? attemptOf(current, position) : attemptOf(current, position) + 1,
       }));
       return;
@@ -180,8 +180,8 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
     refuse(position, field, result.reason);
   }
 
-  // Sends the new group to the parser. A blank label discards the group, and so does a refused label with text, which
-  // reverts to nothing saved (device fix 2026-11-24). A refused template keeps the group with its reason.
+  // Sends the new group to the parser. A blank label discards the group. A refused label or template keeps the group
+  // open with its reason, and nothing is saved (F-16 AC-042).
   function commitNew(draft: ArtifactRow) {
     if (draft.label.trim() === '') {
       setAdding(undefined);
@@ -190,10 +190,6 @@ export function ArtifactRows({ flowId, pipelineState, rules, onChange }: Artifac
     const result = addFlowArtifact(pipelineState, rules, flowId, draft);
     if (result.ok) {
       onChange(result.pipeline);
-      setAdding(undefined);
-      return;
-    }
-    if (result.field === 'label') {
       setAdding(undefined);
       return;
     }

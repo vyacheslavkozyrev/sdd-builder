@@ -71,8 +71,7 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
 
   // Settles one edit of `field`. An accepted edit reports the new pipeline and clears the field's refusal. A refused
   // empty text keeps its draft, so the field stays empty under its error; any other refused text drops the draft and
-  // the saved value shows again. The name is required, so it shows a refusal only while its text is empty (device
-  // fix 2026-11-24).
+  // the saved value shows again, with the parser's reason beneath it (F-16 AC-042).
   function settle(field: PipelineField, result: PipelineFieldResult, typed?: string) {
     const emptyTyped = typed !== undefined && isEmptyText(typed);
     const drafts = { ...state.drafts };
@@ -80,17 +79,17 @@ export function PipelinePanel({ pipelineState, rules, onChange }: PipelinePanelP
       drafts[field] = result.ok || emptyTyped ? typed : undefined;
     }
     const refusals = { ...state.refusals };
-    const hidden = field === 'name' && typed !== undefined && !emptyTyped;
-    refusals[field] = result.ok || hidden ? undefined : result.reason;
+    refusals[field] = result.ok ? undefined : result.reason;
     if (result.ok) {
       onChange(result.pipeline);
     }
     setState({ drafts, refusals });
   }
 
-  // The key press check of the name (device fix 2026-11-24): its error is the parser's reason for an empty value while
-  // the text is empty, and nothing once text is typed.
+  // The key press check of the name (device fix 2026-11-24): while the text is empty its error is the parser's reason
+  // for an empty value. Text with content keeps the reason of its last edit, so a refused name shows why (F-16 AC-042).
   function checkName(text: string) {
+    if (!isEmptyText(text)) return;
     const refusals = { ...state.refusals };
     refusals.name = emptyReasonOf(text, () =>
       refusalOf(editPipelineField(pipelineState, rules, { field: 'name', value: '' })),

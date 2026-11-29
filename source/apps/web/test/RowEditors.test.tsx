@@ -318,7 +318,7 @@ describe('F-11 AC-024 flow argument rows', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('F-11 AC-024 a name with no letter or digit typed into a saved row is not saved, and the saved name returns with no error shown', () => {
+  it('F-11 AC-024 F-16 AC-042 a name with no letter or digit typed into a saved row is not saved; the saved name returns with the reason', () => {
     const pipelineState = withArguments(
       { id: 'f6e48fc8-29f2-5a26-9b01-9d90e8d52038', required: false, hint: 'Alpha' },
       { id: 'a0c3aad4-8765-5b23-8df5-7c03d481233c', required: false, hint: 'Beta' },
@@ -328,7 +328,7 @@ describe('F-11 AC-024 flow argument rows', () => {
 
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Argument 2 name')).toHaveProperty('value', 'Beta');
-    expect(screen.queryByText('Needs a letter or digit.')).toBeNull();
+    expect(screen.getByText('Needs a letter or digit.')).toBeTruthy();
   });
 
   it('F-11 AC-024 removes one row on its own and leaves the others', () => {
@@ -782,7 +782,7 @@ describe('F-11 AC-025 outcome artifacts', () => {
     expect(screen.queryByRole('group', { name: 'New artifact' })).toBeNull();
   });
 
-  it('F-11 AC-025 a new label the parser refuses is discarded with no error shown, since it reverts to the saved list', () => {
+  it('F-11 AC-025 F-16 AC-042 a new label the parser refuses keeps the group open with the reason, and saves nothing', () => {
     const { onChange } = renderArtifacts(basePipeline());
     fireEvent.click(screen.getByRole('button', { name: 'Add artifact' }));
     fireEvent.change(addGroup().getByLabelText('Label'), { target: { value: 'plan.md' } });
@@ -795,8 +795,8 @@ describe('F-11 AC-025 outcome artifacts', () => {
     });
     if (result.ok) throw new Error('the parser accepted a repeated label');
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole('group', { name: 'New artifact' })).toBeNull();
-    expect(screen.queryByText(result.reason)).toBeNull();
+    expect(screen.getByRole('group', { name: 'New artifact' })).toBeTruthy();
+    expect(screen.getByText(result.reason)).toBeTruthy();
   });
 
   it('F-11 AC-025 a new template of 5001 characters is refused on save and the reason shows beneath its box', () => {

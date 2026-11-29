@@ -408,3 +408,20 @@ describe('F-16 AC-025 the pipeline text fields can be typed into while a flow ha
     expect(screen.getByText(reason).id).toBe('pipeline-name-refusal');
   });
 });
+
+describe('F-16 AC-042 a refused pipeline name with content shows its reason', () => {
+  it('F-16 AC-042 keeps the saved name and shows the reason, also after the key press', () => {
+    const saved = pipelineState();
+    const longName = 'n'.repeat(101);
+    const reason = parserReason(saved, { field: 'name', value: longName });
+    const { onChange } = renderPanel(saved);
+    const input = screen.getByLabelText('Name');
+
+    fireEvent.change(input, { target: { value: longName } });
+    fireEvent.keyUp(input, { key: 'n' });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText(reason)).toBeTruthy();
+    expect(input).toHaveProperty('value', 'SDD process');
+  });
+});

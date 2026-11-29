@@ -76,22 +76,22 @@ export function ConditionPanel({
   // the draft, so the saved value shows again.
   function settle(field: ConditionTextField, result: ConditionFieldResult, typed: string) {
     // The description is required (device fix 2026-11-24): an empty one keeps its draft under the error, and a refused
-    // text with content reverts with no error. The round limit keeps its own draft rule.
+    // text with content reverts and shows its reason (F-16 AC-042). The round limit keeps its own draft rule.
     const emptyTyped = field === 'description' && isEmptyText(typed);
     const drafts = { ...state.drafts };
     drafts[field] = result.ok || emptyTyped ? typed : undefined;
     const refusals = { ...state.refusals };
-    const hidden = field === 'description' && !isEmptyText(typed);
-    refusals[field] = result.ok || hidden ? undefined : result.reason;
+    refusals[field] = result.ok ? undefined : result.reason;
     if (result.ok) {
       onChange(result.pipeline);
     }
     setEdits({ target, drafts, refusals });
   }
 
-  // The key press check of the description (device fix 2026-11-24): its error is the parser's reason for an empty value
-  // while the text is empty, and nothing once text is typed.
+  // The key press check of the description (device fix 2026-11-24): while the text is empty its error is the parser's
+  // reason for an empty value. Text with content keeps the reason of its last edit (F-16 AC-042).
   function checkDescription(text: string) {
+    if (!isEmptyText(text)) return;
     const refusals = { ...state.refusals };
     refusals.description = emptyReasonOf(text, () =>
       refusalOf(editConditionDescription(pipelineState, rules, flow.id, block.id, '')),

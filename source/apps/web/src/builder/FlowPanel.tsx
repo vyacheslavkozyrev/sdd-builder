@@ -20,9 +20,8 @@ import { isEmptyText, keyUpText, refusalOf } from './requiredText.js';
 //
 // Each edit goes through the parser's field rules (fields.ts). An accepted edit is reported to the
 // caller as the new pipeline. A refused edit keeps the saved value in the field and shows the parser's reason
-// beneath it. The required name (device fix 2026-11-24) shows the reason only while it is empty; a refused name with
-// content returns to the saved value with no error. The body shows the parser's reason for every refusal, the blank
-// reason and the limit (F-16 AC-020), and a refused body returns to the saved value. A text field keeps what was typed
+// beneath it. A refused text with content returns to the saved value and shows the parser's reason (F-16 AC-042), and
+// an empty required text keeps its draft under the blank reason (device fix 2026-11-24). A text field keeps what was typed
 // while the edit is accepted, because a name is trimmed when it is saved.
 //
 // The footer holds Delete flow (AC-019, AC-029). It asks first; only Confirm removes the flow, through
@@ -79,8 +78,7 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
 
   // Settles one edit of `field`. An accepted edit reports the new pipeline and clears the field's refusal. A refused
   // empty text keeps its draft, so the field stays empty under its error; any other refused text drops the draft and
-  // the saved value shows again. A refused name with content shows no reason (device fix 2026-11-24); a body shows
-  // its reason (F-16 AC-020).
+  // the saved value shows again, with the parser's reason beneath it (F-16 AC-020, AC-042).
   function settle(field: FieldName, result: RowResult, typed?: string) {
     const emptyTyped = typed !== undefined && isEmptyText(typed);
     const drafts = { ...state.drafts };
@@ -88,8 +86,7 @@ export function FlowPanel({ pipelineState, rules, flow, onChange, onDelete }: Fl
       drafts[field] = result.ok || emptyTyped ? typed : undefined;
     }
     const refusals = { ...state.refusals };
-    const hidden = field === 'name' && typed !== undefined && !emptyTyped;
-    refusals[field] = result.ok || hidden ? undefined : result.reason;
+    refusals[field] = result.ok ? undefined : result.reason;
     if (result.ok) {
       onChange(result.pipeline);
     }

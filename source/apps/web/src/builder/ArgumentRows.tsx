@@ -247,8 +247,8 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
     );
   }
 
-  // Sends a saved row with the values given. An accepted row is saved. A refused name with text reverts to the saved name, with
-  // no error. An empty name keeps its text beneath the reason. A refused flag keeps the row and shows its reason.
+  // Sends a saved row with the values given. An accepted row is saved. A refused name with text reverts to the saved name and
+  // shows the reason (F-16 AC-042). An empty name keeps its text beneath the reason. A refused flag keeps the row and shows its reason.
   // Only the refused row is drawn again, so the field the user moved to keeps its focus.
   function saveRow(position: number, row: ArgumentRow, byText: boolean) {
     const result =
@@ -266,7 +266,7 @@ export function ArgumentRows({ target, pipelineState, rules, onChange }: TargetL
       setRefused((current) => ({ position, reason: result.reason, attempt: attemptOf(current, position) }));
       return;
     }
-    setRefused((current) => ({ position, reason: undefined, attempt: attemptOf(current, position) + 1 }));
+    setRefused((current) => ({ position, reason: result.reason, attempt: attemptOf(current, position) + 1 }));
   }
 
   // The key press check of a saved name (device fix 2026-11-24). The row keeps its count, so its text is not drawn again.

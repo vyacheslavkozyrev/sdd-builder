@@ -189,30 +189,33 @@ describe('F-12 AC-023 Agent name', () => {
     expect(agentOf(saved, 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0').name).toBe('writer');
   });
 
-  it('F-12 AC-023 refuses a name that another Agent has with no error shown, and keeps the saved name', () => {
-    const { onChange } = renderPanel(planPipeline());
+  it('F-12 AC-023 F-16 AC-042 refuses a name that another Agent has, keeps the saved name and shows the reason', () => {
+    const pipelineState = planPipeline();
+    const { onChange } = renderPanel(pipelineState);
+    const typed = '1954b5cf-b131-5509-9c06-eb5b22e8aaad';
+    const reason = parserReason(pipelineState, { field: 'name', value: typed });
 
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: '1954b5cf-b131-5509-9c06-eb5b22e8aaad' } });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: typed } });
     fireEvent.blur(screen.getByLabelText('Name'));
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText('Another Agent already has this name.')).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'planner');
-    expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBeNull();
+    expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe('block-agent-name-refusal');
   });
 
-  it('F-12 AC-023 refuses a name that another Agent has once it is trimmed, and keeps the saved name', () => {
+  it('F-12 AC-023 F-16 AC-042 refuses a name that another Agent has once it is trimmed, and shows the reason', () => {
     const { onChange } = renderPanel(planPipeline());
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  reviewer ' } });
     fireEvent.blur(screen.getByLabelText('Name'));
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText('Another Agent already has this name.')).toBeNull();
+    expect(screen.getByText('Another Agent already has this name.')).toBeTruthy();
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'planner');
   });
 
-  it('F-12 AC-023 refuses a name that is not file-safe with no error shown, and keeps the saved name', () => {
+  it('F-12 AC-023 F-16 AC-042 refuses a name that is not file-safe, keeps the saved name and shows the reason', () => {
     const pipelineState = planPipeline();
     const { onChange } = renderPanel(pipelineState);
     const reason = parserReason(pipelineState, { field: 'name', value: 'plan/ner' });
@@ -221,7 +224,7 @@ describe('F-12 AC-023 Agent name', () => {
     fireEvent.blur(screen.getByLabelText('Name'));
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'planner');
   });
 
@@ -326,18 +329,18 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) Agent name', () => {
     expect(screen.getByLabelText('Name')).toHaveProperty('value', '');
   });
 
-  it('F-12 (no criterion: Verify device fix 2026-11-24) shows no error for a refused name with text, and the next valid name is saved', () => {
+  it('F-16 AC-042 shows the reason for a refused name with text, and the next valid name is saved and clears it', () => {
     const { onChange } = renderPanel(planPipeline());
     const input = screen.getByLabelText('Name');
 
     fireEvent.change(input, { target: { value: 'plan/ner' } });
     fireEvent.blur(input);
-    expect(screen.queryByText(/must be an id/)).toBeNull();
-    expect(input.getAttribute('aria-describedby')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe('block-agent-name-refusal');
 
     fireEvent.change(input, { target: { value: 's' } });
     fireEvent.blur(input);
 
+    expect(input.getAttribute('aria-describedby')).toBeNull();
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(agentOf(onChange.mock.calls[0]?.[0] as Pipeline, 'f09bba4a-ce3a-507e-9c22-6f1aa828c2a0').name).toBe('s');
   });
@@ -385,7 +388,7 @@ describe('F-12 AC-024 Agent description', () => {
     expect(screen.getByLabelText('Description')).toHaveProperty('value', '   ');
   });
 
-  it('F-12 AC-024 refuses a description of 1001 characters with no error shown, and keeps the saved value', () => {
+  it('F-12 AC-024 F-16 AC-042 refuses a description of 1001 characters, keeps the saved value and shows the reason', () => {
     const pipelineState = planPipeline();
     const { onChange } = renderPanel(pipelineState);
     const longText = 'd'.repeat(1001);
@@ -394,7 +397,7 @@ describe('F-12 AC-024 Agent description', () => {
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: longText } });
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(screen.getByLabelText('Description')).toHaveProperty('value', 'Writes the plan from the brief.');
   });
 
@@ -459,7 +462,7 @@ describe('F-12 AC-028 Agent body', () => {
     expect(screen.getByLabelText('Body · required')).toHaveProperty('value', '');
   });
 
-  it('F-12 AC-028 refuses a body of 1001 code points with no error shown, and keeps the saved body', () => {
+  it('F-12 AC-028 F-16 AC-042 refuses a body of 1001 code points, keeps the saved body and shows the reason', () => {
     const pipelineState = planPipeline();
     const { onChange } = renderPanel(pipelineState);
     const longBody = 'b'.repeat(1001);
@@ -468,7 +471,7 @@ describe('F-12 AC-028 Agent body', () => {
     fireEvent.change(screen.getByLabelText('Body · required'), { target: { value: longBody } });
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(screen.getByLabelText('Body · required')).toHaveProperty('value', 'Reads the brief and writes plan.md.');
     expect(document.getElementById('block-agent-body-counter')?.textContent).toBe('35 / 1000 characters');
   });
@@ -505,7 +508,7 @@ describe('F-12 AC-028 Agent body', () => {
     expect(document.getElementById('block-agent-body-counter')?.textContent).toBe('1000 / 1000 characters');
   });
 
-  it('F-12 AC-028 refuses 1001 astral code points with no error shown, and keeps the saved body', () => {
+  it('F-12 AC-028 F-16 AC-042 refuses 1001 astral code points, keeps the saved body and shows the reason', () => {
     const pipelineState = planPipeline();
     const { onChange } = renderPanel(pipelineState);
     const body = '\u{1F600}'.repeat(1001);
@@ -514,7 +517,7 @@ describe('F-12 AC-028 Agent body', () => {
     fireEvent.change(screen.getByLabelText('Body · required'), { target: { value: body } });
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(document.getElementById('block-agent-body-counter')?.textContent).toBe('35 / 1000 characters');
   });
 });
@@ -1230,6 +1233,30 @@ describe('F-12 (no criterion: Verify device fix 2026-11-24) required Agent text 
     fireEvent.change(input, { target: { value: 'x' } });
     fireEvent.keyUp(input, { key: 'x' });
     expect(screen.queryByText(result.reason)).toBeNull();
+  });
+});
+
+describe('F-16 AC-042 a refused Condition description with content shows its reason', () => {
+  it('F-16 AC-042 keeps the reason after the key press that typed the refused text', () => {
+    const pipelineState = conditionPipeline();
+    const longText = 'c'.repeat(1001);
+    const result = editConditionDescription(
+      pipelineState,
+      [],
+      'ea3211a4-b64b-5204-9451-6fe12fd7c655',
+      '8f16ac90-f4a1-5d2b-95fa-129518a01467',
+      longText,
+    );
+    if (result.ok) throw new Error('the parser accepted a description of 1001 characters');
+    const { onChange } = renderCondition(pipelineState, '8f16ac90-f4a1-5d2b-95fa-129518a01467');
+    const input = screen.getByLabelText('What it checks');
+
+    fireEvent.change(input, { target: { value: longText } });
+    fireEvent.keyUp(input, { key: 'c' });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText(result.reason).id).toBe('block-condition-description-refusal');
+    expect(input).toHaveProperty('value', 'The reviewer approves');
   });
 });
 

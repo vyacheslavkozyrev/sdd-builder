@@ -135,7 +135,7 @@ describe('F-11 AC-020 name', () => {
     expect(screen.getByLabelText('Name')).toHaveProperty('value', '   ');
   });
 
-  it('F-11 AC-020 refuses a name that another flow has with no error shown, and keeps the saved name', () => {
+  it('F-11 AC-020 F-16 AC-042 refuses a name that another flow has, keeps the saved name and shows the reason', () => {
     const pipelineState = twoFlows();
     const reason = parserReason(pipelineState, 'ea3211a4-b64b-5204-9451-6fe12fd7c655', {
       field: 'name',
@@ -146,7 +146,7 @@ describe('F-11 AC-020 name', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Build' } });
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByText(reason)).toBeTruthy();
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Plan');
   });
 });

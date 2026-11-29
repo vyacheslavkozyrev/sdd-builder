@@ -14,7 +14,7 @@ The layout is the same on every screen (F-07, approved 2026-11-20): a white **le
 
 **1.1 Left panel** (full height, x 0–260, white, with a 1 px border on its right edge)
 - Top: the logo mark (a 24 × 24 px rounded square in the primary colour) and the wordmark **SDDBuilder**, in one row.
-- **New project** (secondary button, the width of the panel) opens the wizard at step 1 and starts over at once. The Demo button is not in the MVP; presentation mode and demo are post-MVP (F-23 in `features.md`).
+- **New project** (secondary button, the width of the panel) opens the wizard at step 1 and starts over. While the wizard holds any value it asks first ("Start a new project?", Cancel or Start new project), and the page asks the browser's leave-page question before it is closed or reloaded (F-16 AC-037, AC-038); an empty wizard starts over at once. The Demo button is not in the MVP; presentation mode and demo are post-MVP (F-23 in `features.md`).
 - **Wizard stepper** (F-08), under New project: the four steps in order, vertical, each with its title. The steps are **not clickable**; navigation is by Prev and Next only. A step is **done** (a green check mark and a green title), **current** (a violet number with a soft ring and a violet title) or **to do** (an outlined grey number and a grey title).
 - At the foot of the panel: **Prev** and **Next**, side by side, each with its word inside. **Prev** is disabled on step 1. **Next** is shown on every step and disabled on step 4 (step 4 has no next step); a disabled button keeps its place.
 

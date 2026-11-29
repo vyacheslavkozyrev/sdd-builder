@@ -84,6 +84,18 @@ function emptyValues(): WizardValues {
   return { name: '', idea: '', stack: emptyStack(), architecture: '', rules: [], pipeline: emptyPipelineValue() };
 }
 
+// Whether the wizard holds any value the user entered (F-16 AC-037, AC-038): a text that is not blank, a rule block,
+// or a pipeline that differs from the empty one in any field. An empty wizard has nothing to lose, so New project and
+// leaving the page ask nothing.
+export function hasAnyValue(values: WizardValues): boolean {
+  const texts = [values.name, values.idea, values.architecture, ...Object.values(values.stack)];
+  return (
+    texts.some((text) => text.trim() !== '') ||
+    values.rules.length > 0 ||
+    JSON.stringify(values.pipeline) !== JSON.stringify(emptyPipelineValue())
+  );
+}
+
 export function createInitialWizardState(): WizardState {
   return { step: 1, values: emptyValues() };
 }

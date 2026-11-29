@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { App } from '../src/App.js';
+import { App, NEW_PROJECT_CONFIRM, NEW_PROJECT_TITLE } from '../src/App.js';
 
 // Markup checks render the application as static HTML. The wiring checks click the real
 // buttons in jsdom, so the App's reducer runs for real: a wrong dispatch fails them.
@@ -160,12 +160,97 @@ describe('F-08 AC-006 Next is wired to the reducer', () => {
     expect(screen.getByRole('img', { name: `${next}: current step` })).toBeTruthy();
   });
 
-  it('F-08 AC-006 clicking Next on step 1 marks Project as done', () => {
+  it('F-08 AC-006 clicking Next on step 1 marks Project as done', async () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(screen.getByRole('img', { name: 'Project: done' })).toBeTruthy();
+  });
+});
+
+// Presses New project and confirms it: a wizard that holds a value asks first (F-16 AC-037).
+// The dialog hides the page from the accessibility tree until its close transition ends, so this waits for it.
+async function startNewProject(): Promise<void> {
+  fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+  fireEvent.click(screen.getByRole('button', { name: NEW_PROJECT_CONFIRM }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+}
+
+describe('F-16 AC-037 New project asks first while the wizard holds a value', () => {
+  it('F-16 AC-037 Cancel keeps every value and the step', async () => {
+    render(<App />);
+    fireEvent.change(nameField(), { target: { value: 'Tracker' } });
+    clickNext();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    expect(screen.getByRole('dialog', { name: NEW_PROJECT_TITLE })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    expect(screen.getByRole('img', { name: 'Technical details: current step' })).toBeTruthy();
+    clickPrev();
+    expect(nameField().value).toBe('Tracker');
+  });
+
+  it('F-16 AC-037 Start new project clears the wizard', async () => {
+    render(<App />);
+    fireEvent.change(nameField(), { target: { value: 'Tracker' } });
+    clickNext();
+
+    await startNewProject();
+
+    expect(screen.getByRole('img', { name: 'Project: current step' })).toBeTruthy();
+    expect(nameField().value).toBe('');
+  });
+
+  it('F-16 AC-037 an empty wizard restarts at once, with no question', () => {
+    render(<App />);
+    clickNext();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Project: current step' })).toBeTruthy();
+  });
+
+  it('F-16 AC-037 a name of spaces alone is not a value', () => {
+    render(<App />);
+    fireEvent.change(nameField(), { target: { value: '   ' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('F-16 AC-038 the page asks before it is left while the wizard holds a value', () => {
+  function leave(): Event {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event;
+  }
+
+  it('F-16 AC-038 an empty wizard lets the page go', () => {
+    render(<App />);
+    expect(leave().defaultPrevented).toBe(false);
+  });
+
+  it('F-16 AC-038 a typed value makes the page ask', () => {
+    render(<App />);
+    fireEvent.change(nameField(), { target: { value: 'Tracker' } });
+    expect(leave().defaultPrevented).toBe(true);
+  });
+
+  it('F-16 AC-038 New project removes the question again', async () => {
+    render(<App />);
+    fireEvent.change(nameField(), { target: { value: 'Tracker' } });
+    await startNewProject();
+    expect(leave().defaultPrevented).toBe(false);
   });
 });
 
@@ -269,27 +354,27 @@ describe('F-09 AC-013 name and idea are kept across steps', () => {
 });
 
 describe('F-09 AC-014 New project clears the name and the idea', () => {
-  it('F-09 AC-014 shows the name and the idea empty again after New project', () => {
+  it('F-09 AC-014 shows the name and the idea empty again after New project', async () => {
     render(<App />);
     fireEvent.change(nameField(), { target: { value: 'Tracker' } });
     fireEvent.change(ideaField(), { target: { value: 'Hourly work log' } });
     clickNext();
 
-    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    await startNewProject();
 
     expect(screen.getByRole('img', { name: 'Project: current step' })).toBeTruthy();
     expect(nameField().value).toBe('');
     expect(ideaField().value).toBe('');
   });
 
-  it('F-09 AC-014 negative case: no value of the earlier project remains after New project from step 4', () => {
+  it('F-09 AC-014 negative case: no value of the earlier project remains after New project from step 4', async () => {
     render(<App />);
     fireEvent.change(nameField(), { target: { value: 'Tracker' } });
     clickNext();
     clickNext();
     clickNext();
 
-    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    await startNewProject();
 
     expect(nameField().value).not.toBe('Tracker');
     expect(nameField().value).toBe('');
@@ -502,12 +587,12 @@ describe('F-10 AC-022 step 2 values are kept through the app', () => {
 });
 
 describe('F-10 AC-023 New project clears the step 2 values through the app', () => {
-  it('F-10 AC-023 shows the stack, the architecture and the rule list empty after New project', () => {
+  it('F-10 AC-023 shows the stack, the architecture and the rule list empty after New project', async () => {
     render(<App />);
     fillStep2();
     clickNextNTimes(2);
 
-    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    await startNewProject();
     expect(screen.getByRole('img', { name: 'Project: current step' })).toBeTruthy();
     clickNext();
 
@@ -518,10 +603,10 @@ describe('F-10 AC-023 New project clears the step 2 values through the app', () 
     expect(document.getElementById('rule-name-1')).toBeNull();
   });
 
-  it('F-10 AC-023 negative case: no value of the earlier project remains on step 2 after New project', () => {
+  it('F-10 AC-023 negative case: no value of the earlier project remains on step 2 after New project', async () => {
     render(<App />);
     fillStep2();
-    fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+    await startNewProject();
     clickNext();
 
     expect(screen.queryByDisplayValue('TypeScript')).toBeNull();

@@ -733,3 +733,34 @@ describe('F-02 AC-019 AC-045 AC-059 a block link after a refused block is report
     ]);
   });
 });
+
+describe('F-16 AC-047 a route where two branches join is a forward route', () => {
+  // The first Condition's false route and the second Condition's true route both lead to the third Condition.
+  const joined = (secondTrue: Route): Block[] => [
+    start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'c3250c18-d047-5f77-9456-b24446aad79a'),
+    condition(
+      'c3250c18-d047-5f77-9456-b24446aad79a',
+      { to: 'fdac7165-b540-5201-bca7-029a056ea40e' },
+      { to: '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11' },
+    ),
+    agent('fdac7165-b540-5201-bca7-029a056ea40e', '7e1d3a2c-1f4b-5c8e-9a6d-2b3c4d5e6f70'),
+    condition('7e1d3a2c-1f4b-5c8e-9a6d-2b3c4d5e6f70', secondTrue, STOP),
+    condition('0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11', { to: 'c6aa4797-99c3-5de1-a1c5-ff4762474687' }, STOP),
+    end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+  ];
+
+  it('F-16 AC-047 accepts the second true route to the block the first false route also reaches', () => {
+    const blocks = joined({ to: '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11' });
+    expect(checkBlockLinks(config(flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', blocks)))).toEqual([]);
+  });
+
+  it('F-16 AC-047 still refuses a true route that closes a loop (negative case)', () => {
+    const blocks = joined({ to: 'c3250c18-d047-5f77-9456-b24446aad79a' });
+    expect(checkBlockLinks(config(flow('fc358416-c66a-5fef-9c5e-a282b75cbd92', blocks)))).toEqual([
+      {
+        path: 'pipeline.flows.0.blocks.3.true.to',
+        message: 'must name a later block of this flow, got c3250c18-d047-5f77-9456-b24446aad79a',
+      },
+    ]);
+  });
+});

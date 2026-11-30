@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 32 of 32 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29) |
+| Build    | ✅ Complete |      | 33 of 33 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29, T033 on 2026-11-30) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -59,6 +59,7 @@ _While a task is in flight, this holds its ID and the step reached: `implemented
 | T030 | A refused text with content still reverts and now shows the parser's reason (pipeline, flow, Agent, Condition, argument, artifact); a refused new artifact label keeps its group open (AC-042) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2111 of 2111, core 1282 of 1282 |
 | T031 | Every step other than the current one opens on click (non-linear stepper); a step before the current one with a blank required value or a pipeline blocker shows needs attention; Next stays enabled (AC-043, AC-044) | Inline UX-review fix; reviewed in the session | task check passed: api 262 of 262, web 2123 of 2123, core 1282 of 1282 |
 | T032 | Owner bug: a Condition's true route to an End added before it is accepted; every End is last in the arrow order and unlinked chains keep their direction (AC-045, AC-046) | Inline fix; reviewed in the session | task check passed: api 262 of 262, web 2126 of 2126, core 1284 of 1284 |
+| T033 | A route where two branches join is a forward route: the arrow order is a forward order, reached blocks first (AC-047) | Inline fix; reviewed in the session | task check passed: api 262 of 262, web 2127 of 2127, core 1289 of 1289 |
 | T017 to T021 | Every id is a generated GUID (AC-027, AC-028, AC-029): the parser accepts only GUIDs and keeps uniqueness; command and rule file names come from names (blank and clashing names are blockers); rule tags name rule files; the default pipeline has GUIDs; the builder generates ids and shows no id input; the wizard's rule file line uses core's name. One commit by owner approval | Review of the whole change: 1 blocker fixed (rule-block preview crash), 1 warning fixed (agent name message), comments fixed; the wizard rule name warning resolved by owner decision; 2 owner follow-ups recorded (GUIDs shown in process.md and pipeline.md; the 60-character file-name message) | task check passed: api 258 of 258, web 2032 of 2032, core 1272 of 1272 |
 | T002 | Docs: `architecture.md` §1 and §5 name the dev proxy's `/analyze` and `/generate` with the 300-second timeout | 0 warnings; docs only, no test | task check passed: api 251 of 251, web 1916 of 1916, core 1217 of 1217 |
 
@@ -227,6 +228,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-30 (a route where two branches join is refused)
+**Changed**: stories.md gains US-025 (AC-047, R-16-26); plan.md gains T033. The arrow order is a forward order (pipeline-schema.md, ui.md).
+**Reason**: found while checking an owner report: the breadth-first walk placed a block two branches lead to before the second branch's Condition, so its forward route was refused by the builder and by the API.
+**Impact**: Build reopens for T033; Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-29 (owner bug: a true route to an End is refused as a return)

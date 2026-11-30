@@ -172,6 +172,61 @@ describe('F-12 AC-016 the arrow order of a flow starts at the Start', () => {
       ],
     ],
     [
+      'F-16 AC-047 where two branches join, the joined block comes after every block that leads to it',
+      [
+        start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'c3250c18-d047-5f77-9456-b24446aad79a'),
+        condition(
+          'c3250c18-d047-5f77-9456-b24446aad79a',
+          { to: 'fdac7165-b540-5201-bca7-029a056ea40e' },
+          { to: '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11' },
+        ),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', '7e1d3a2c-1f4b-5c8e-9a6d-2b3c4d5e6f70'),
+        condition('7e1d3a2c-1f4b-5c8e-9a6d-2b3c4d5e6f70', { to: '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11' }, STOP),
+        condition('0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11', { to: 'c6aa4797-99c3-5de1-a1c5-ff4762474687' }, STOP),
+        end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+      ],
+      [
+        'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
+        'c3250c18-d047-5f77-9456-b24446aad79a',
+        'fdac7165-b540-5201-bca7-029a056ea40e',
+        '7e1d3a2c-1f4b-5c8e-9a6d-2b3c4d5e6f70',
+        '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11',
+        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
+      ],
+    ],
+    [
+      'F-16 AC-047 a return with a roundLimit does not count: the Agent it returns to stays before the Condition',
+      [
+        start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'fdac7165-b540-5201-bca7-029a056ea40e'),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', 'c3250c18-d047-5f77-9456-b24446aad79a'),
+        condition(
+          'c3250c18-d047-5f77-9456-b24446aad79a',
+          { to: 'c6aa4797-99c3-5de1-a1c5-ff4762474687' },
+          { to: 'fdac7165-b540-5201-bca7-029a056ea40e', roundLimit: 3 },
+        ),
+        end('c6aa4797-99c3-5de1-a1c5-ff4762474687'),
+      ],
+      [
+        'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
+        'fdac7165-b540-5201-bca7-029a056ea40e',
+        'c3250c18-d047-5f77-9456-b24446aad79a',
+        'c6aa4797-99c3-5de1-a1c5-ff4762474687',
+      ],
+    ],
+    [
+      'F-16 AC-047 a block no arrow from Start reaches stays after the blocks it links to',
+      [
+        start('aaa4a9fb-6e34-59bf-ab3d-968d23868808', 'fdac7165-b540-5201-bca7-029a056ea40e'),
+        agent('fdac7165-b540-5201-bca7-029a056ea40e', ''),
+        agent('2cb36792-5a03-58cf-a718-bba6be0b9122', 'fdac7165-b540-5201-bca7-029a056ea40e'),
+      ],
+      [
+        'aaa4a9fb-6e34-59bf-ab3d-968d23868808',
+        'fdac7165-b540-5201-bca7-029a056ea40e',
+        '2cb36792-5a03-58cf-a718-bba6be0b9122',
+      ],
+    ],
+    [
       'a flow with no Start keeps the list order',
       [
         agent('fdac7165-b540-5201-bca7-029a056ea40e', '2cb36792-5a03-58cf-a718-bba6be0b9122'),

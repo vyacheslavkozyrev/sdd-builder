@@ -9,7 +9,7 @@ import type { Block, ConditionBlock, Flow, Problem, ProjectConfig, Route } from 
 // earlier one) is refused, and a return is only a condition's false route with a roundLimit (AC-054, AC-060).
 // A route `to` names a block of the same flow: a plain route (`{to}`) names a later block of the flow,
 // and a route with a `roundLimit` names an earlier agent of the flow (a return). "Later" and "earlier" are the
-// arrow order from Start, with the End counted as a block (flowArrowOrder), not the list order. A reference to a block
+// arrow order (flowArrowOrder: a forward order from Start with every End last), not the list order. A reference to a block
 // of another flow, or to an id that is no block, is refused at the path of the reference. Returns the
 // problems in document order; an empty list means every reference is valid. Routes that did not parse
 // are not seen here.

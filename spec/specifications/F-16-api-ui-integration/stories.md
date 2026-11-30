@@ -383,6 +383,20 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-025: A route where two branches join is a forward route (2026-11-30)
+
+**As a** user
+**I want to** link a Condition's route to a block that another branch already reaches
+**So that** a flow whose branches join is accepted by the builder and by the API
+
+**Requirements:** R-16-26
+
+#### Acceptance Criteria
+
+- [ ] AC-047 `[auto]`: the arrow order of a flow is a forward order: each block comes after every block whose forward arrow (a `next`, or a route without a `roundLimit`) leads to it, among the blocks reached from Start, then among the blocks not reached. A route to a block that another branch also reaches is accepted, in the builder and by the API; a route that closes a loop is still refused, and a block no arrow from Start reaches still comes after the blocks it links to.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -412,3 +426,4 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-23 — a refused text shows its reason | AC-042 |
 | R-16-24 — the stepper moves and shows what needs attention | AC-043, AC-044 |
 | R-16-25 — a link to an unreached block or an End is forward | AC-045, AC-046 |
+| R-16-26 — a route where two branches join is forward | AC-047 |

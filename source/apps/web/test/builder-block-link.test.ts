@@ -394,3 +394,27 @@ describe('F-12 AC-012 linkBlocks programmer errors throw', () => {
     ).toThrow(/has no next output/);
   });
 });
+
+describe('F-16 AC-047 a link where two branches join is a forward link', () => {
+  it('F-16 AC-047 links the second true route to the Condition the first false route already reaches', () => {
+    const flow = flowWith([
+      start('s1', '41c27e6a-36d4-5f15-bbb3-31419251d0ef'),
+      condition(
+        '41c27e6a-36d4-5f15-bbb3-31419251d0ef',
+        { to: 'cc968016-8ddb-5a20-94ad-2b6f1f4b5fac' },
+        { to: '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11' },
+      ),
+      agent('cc968016-8ddb-5a20-94ad-2b6f1f4b5fac', '68c39d16-f241-5c87-ba5b-396054d60783'),
+      condition('68c39d16-f241-5c87-ba5b-396054d60783', { to: '' }, { stop: true }),
+      condition('0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11', { to: 'dc76d30c-c949-5210-9231-2848444c3d42' }, { stop: true }),
+      end('dc76d30c-c949-5210-9231-2848444c3d42'),
+    ]);
+    const result = linkBlocks(
+      flow,
+      '68c39d16-f241-5c87-ba5b-396054d60783',
+      'true',
+      '0d1b5ae4-6d0b-5a33-9f3b-4f6f0e6c5a11',
+    );
+    expect(result.ok).toBe(true);
+  });
+});

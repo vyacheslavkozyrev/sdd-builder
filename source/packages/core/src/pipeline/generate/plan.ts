@@ -1,6 +1,7 @@
 import type { Finding } from '../analyze/index.js';
 import type { ProjectConfig, Rule, RuleTag } from '../model.js';
 import { listFiles, type ListedFile } from './file-list.js';
+import { processOf, type PlannedProcess } from './process.js';
 import { renderLayout } from './render.js';
 import { configProblems } from './refuse.js';
 import type { GenerationTemplates } from './templates.js';
@@ -18,6 +19,8 @@ import { ruleFileOf } from './values-text.js';
 // is added, and neither input is changed.
 // The plan also carries the brief of the project (F-16, AC-048): its name, idea, architecture and stack, each '' when
 // the config has none, so the model writes every file for this project and not for a generic one.
+// It carries the process too (F-16, AC-052): the pipeline, its flows in run order with their steps, and the rules, so
+// every file the model writes agrees with the whole process.
 // A config with a blocker (AC-019 to AC-023) is refused before anything is planned: no file is listed and no layout is
 // rendered, and the result carries the blockers of the analysis in its order (AC-020).
 
@@ -51,6 +54,7 @@ export interface PlannedBrief {
 
 export interface GeneratedPlan {
   readonly brief: PlannedBrief;
+  readonly process: PlannedProcess;
   readonly files: readonly PlannedFile[];
 }
 
@@ -63,6 +67,7 @@ export function planGeneration(config: ProjectConfig, templates: GenerationTempl
   return {
     ok: true,
     brief: briefOf(config),
+    process: processOf(config),
     files: listFiles(config, templates).map((file) => planFile(file, config, templates)),
   };
 }

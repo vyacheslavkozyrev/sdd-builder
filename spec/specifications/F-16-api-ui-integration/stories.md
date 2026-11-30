@@ -416,6 +416,25 @@ Owner decisions (2026-11-30): the model expands the idea and the architecture un
 
 ---
 
+### US-027: Every generated file extends what I entered (owner review, 2026-11-30)
+
+**As a** user
+**I want to** get files that the model wrote from my input and extended: the process from my pipeline, the commands and agents from that process, the rules from my rules and architecture
+**So that** the project's files agree with each other and with the process I designed, and nothing in them comes from SDDBuilder's own process
+
+**Requirements:** R-16-28
+
+Owner decisions (2026-11-30): the model gets the brief and the whole pipeline for every file, in one call; in `process.md` the flows, conditions, routes and approvals stay as code writes them and the model adds prose; the spec templates follow the user's pipeline; the output gains a feature list written from the idea.
+
+#### Acceptance Criteria
+
+- [ ] AC-052 `[auto]`: the generation plan carries the process: the pipeline's name, description, body and arguments; each flow in the order of the run (its name, command, description, body, approval, arguments, rule files and the numbered steps of its command); and each rule (its file, title and text). The generation request sends the brief, then the process, then the files. The prompt tells the model that every file agrees with the process, that a command file's Context says what the flow does in this project, what it reads and produces and what comes before and after it, and that an agent file's instructions are concrete for the project's stack and its place in the process.
+- [ ] AC-053 `[auto]`: a planned file carries the texts that code writes and the model keeps as they are: the flow list and the diagram of `process.md`, the stack list of `architecture.md` and `CLAUDE.md`, the steps of a command and the flow list of the pipeline command. A reply that lacks one of them (line ends and trailing spaces aside) fails the reply check, and the prompt says so. `process.md` gains the heading "What each flow does", and its description asks the model, for each flow, what it is for in this project, what it reads and produces, and which agent does the work.
+- [ ] AC-054 `[auto]`: the spec templates follow the pipeline. The Phase Status of `progress.md` has one row per flow in the order of the run, and a flow with approval on says it stops for approval; there are no fixed Research, UX, Plan or Verify rows. `plan.md` and `progress.md` hold no fixed text of another process (no "implement → review → test → commit", no `implemented`, `reviewed` or `tested` steps); their descriptions tell the model to describe a task and its steps from the flows of the process.
+- [ ] AC-055 `[auto]`: the output has `spec/documents/features.md` with the headings Features and Order; its description asks the model for one feature per main feature of the idea (F-01, F-02 …) with its name, what it does and what it depends on, and for the order to build them in. `CLAUDE.md` links to it, and the stories template names it as the place of the feature entry.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -447,3 +466,4 @@ Owner decisions (2026-11-30): the model expands the idea and the architecture un
 | R-16-25 — a link to an unreached block or an End is forward | AC-045, AC-046 |
 | R-16-26 — a route where two branches join is forward | AC-047 |
 | R-16-27 — the generated project is written from the brief | AC-048, AC-049, AC-050, AC-051 |
+| R-16-28 — every generated file extends the user's input | AC-052, AC-053, AC-054, AC-055 |

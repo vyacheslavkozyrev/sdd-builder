@@ -69,7 +69,7 @@ function configWith(flows: readonly Flow[], rules: readonly Rule[]): ProjectConf
 function planOf(config: ProjectConfig, templates: GenerationTemplates): GeneratedPlan {
   const result = planGeneration(config, templates);
   if (!result.ok) throw new Error(`the config has ${result.problems.length} blocker(s)`);
-  return { brief: result.brief, files: result.files };
+  return { brief: result.brief, process: result.process, files: result.files };
 }
 
 // The brief of a config that has no name, idea, architecture or stack.
@@ -347,6 +347,26 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
     const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], []);
     const expected: GeneratedPlan = {
       brief: EMPTY_BRIEF,
+      process: {
+        name: 'Build pipeline',
+        description: 'One flow that builds the project.',
+        body: '',
+        arguments: [],
+        flows: [
+          {
+            name: 'build',
+            command: '/build',
+            description: '',
+            body: 'Runs the build agent.',
+            approval: false,
+            arguments: [],
+            ruleFiles: [],
+            steps:
+              '1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
+          },
+        ],
+        rules: [],
+      },
       files: [
         {
           path: '.claude/agents/build-agent.md',
@@ -421,5 +441,80 @@ describe('F-16 AC-048 the plan carries the brief of the project', () => {
     const result = planGeneration(config, TEMPLATES);
     expect(result.ok).toBe(false);
     expect(result).not.toHaveProperty('brief');
+  });
+});
+
+describe('F-16 AC-052 the plan carries the process of the project', () => {
+  // The id of the Alpha rule of RULES.
+  const ALPHA_ID = 'e93a0c3f-4b53-5b4b-b2a8-02bc3303e29a';
+
+  function processConfig(): ProjectConfig {
+    const build = flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6');
+    const test = flowOf('b856df1d-a407-5fdf-9694-e743d3a9770a');
+    const flows: Flow[] = [
+      {
+        ...build,
+        description: 'Builds it.',
+        body: 'Build body.',
+        approval: true,
+        ruleTags: [{ ruleId: ALPHA_ID, index: 0 }],
+      },
+      { ...test, arguments: [{ index: 0, id: 'a1', required: false, hint: 'F-XX' }] },
+    ];
+    const base = configWith(flows, RULES);
+    return {
+      ...base,
+      pipeline: {
+        ...base.pipeline,
+        description: 'The process.',
+        body: 'Pipeline body.',
+        arguments: [{ index: 0, id: 'a0', required: true, hint: 'F-XX' }],
+      },
+    };
+  }
+
+  it('F-16 AC-052 gives the pipeline, its flows in run order with their steps, and the rules', () => {
+    const process = planOf(processConfig(), TEMPLATES).process;
+    expect(process.name).toBe('Build pipeline');
+    expect(process.description).toBe('The process.');
+    expect(process.body).toBe('Pipeline body.');
+    expect(process.arguments).toEqual(['`F-XX` (required)']);
+    expect(process.flows.map((flow) => flow.command)).toEqual(['/build', '/test']);
+    expect(process.flows[0]).toEqual({
+      name: 'build',
+      command: '/build',
+      description: 'Builds it.',
+      body: 'Build body.',
+      approval: true,
+      arguments: [],
+      ruleFiles: ['.claude/rules/alpha.md'],
+      steps:
+        '1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
+    });
+    expect(process.flows[1]?.arguments).toEqual(['`F-XX` (optional)']);
+    expect(process.flows[1]?.approval).toBe(false);
+    expect(process.rules).toEqual([
+      { file: '.claude/rules/alpha.md', title: 'Alpha', text: 'First rule.' },
+      { file: '.claude/rules/beta.md', title: 'Beta', text: 'Second rule.' },
+    ]);
+  });
+
+  it('F-16 AC-052 lists the flows in the order of their next links, not the list order', () => {
+    const config = processConfig();
+    const [first, second] = config.pipeline.flows;
+    if (first === undefined || second === undefined) throw new Error('the fixture has two flows');
+    const reversed: ProjectConfig = { ...config, pipeline: { ...config.pipeline, flows: [second, first] } };
+    expect(planOf(reversed, TEMPLATES).process.flows.map((flow) => flow.name)).toEqual(['build', 'test']);
+  });
+
+  it('F-16 AC-052 names no block or rule by its id (negative case)', () => {
+    const text = JSON.stringify(planOf(processConfig(), TEMPLATES).process);
+    expect(text).not.toContain('ea365500-e6ec-5064-90ea-fb6cc4bb49d6');
+    expect(text).not.toContain(ALPHA_ID);
+  });
+
+  it('F-16 AC-052 refuses a config with a blocker without a process (negative case)', () => {
+    const config: ProjectConfig = { ...validConfig(), pipeline: { ...validConfig().pipeline, flows: [] } };
+    expect(planGeneration(config, TEMPLATES)).not.toHaveProperty('process');
   });
 });

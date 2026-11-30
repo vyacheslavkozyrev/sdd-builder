@@ -1,6 +1,6 @@
-// The generation request (F-15 AC-015, AC-017; F-16 AC-048). The prompt is fixed and lives here, in the API, so that
-// core only plans the files and checks the reply. The content is the plan as JSON: the brief of the project, then each
-// planned file in plan order, with the keys in a fixed order, so the same plan always gives the same text. A retry adds the findings of the failed reply to the prompt
+// The generation request (F-15 AC-015, AC-017; F-16 AC-048, AC-052). The prompt is fixed and lives here, in the API, so
+// that core only plans the files and checks the reply. The content is the plan as JSON: the brief of the project, then
+// its process, then each planned file in plan order, with the keys in a fixed order, so the same plan always gives the same text. A retry adds the findings of the failed reply to the prompt
 // and nothing else of that reply.
 
 import type { pipeline } from '@sddbuilder/core';
@@ -9,18 +9,29 @@ import type { pipeline } from '@sddbuilder/core';
 // pipeline index, and that index is pinned by an F-02 test.
 export type GeneratedPlan = Omit<Extract<ReturnType<typeof pipeline.planGeneration>, { ok: true }>, 'ok'>;
 type PlannedBrief = GeneratedPlan['brief'];
+type PlannedProcess = GeneratedPlan['process'];
 export type ReplyFinding = ReturnType<typeof pipeline.checkReply>[number];
 
 export const GENERATION_PROMPT = [
   'You write the files of a Claude Code project framework from a spec-driven development process.',
-  'The input is one JSON object with two keys. "brief" describes the project: its "name", its "idea", its',
+  'The input is one JSON object with three keys. "brief" describes the project: its "name", its "idea", its',
   '"architecture" and its "stack" (language, framework, platform, build tool and test framework); a value is empty when',
-  'the brief does not give it. "files" is a list of the files to write, in order. Each file has',
+  'the brief does not give it. "process" is the spec-driven process the project follows, from its pipeline: its "name",',
+  '"description", "body" and "arguments"; its "flows" in the order they run, each with its "name", its "command", its',
+  '"description", its "body", whether it stops for the person\'s "approval" at its end, its "arguments", its "ruleFiles"',
+  'and its numbered "steps"; and its "rules", each with its "file", "title" and "text". "files" is a list of the files to',
+  'write, in order. Each file has',
   '"path" (the file path), "layout" (the template the file follows, with its values filled in), "description" (what',
   'the file is for, from the process; empty when it has none) and "ruleTags" (the project rules that apply to the file).',
   'Write the text of every file in the list, following its layout and its description and keeping to the rules it names.',
   'Write every file for this project: use the brief, and name its stack where a file builds, tests or runs the',
   'project. Add no fact about the project that the brief does not support.',
+  'Every file agrees with the process: the same flows in the same order, the same steps, checks, routes and approvals.',
+  'A command file (a path under .claude/commands/) is the flow of its name. Under Context, say what the flow does in',
+  'this project, what it reads and what it produces, and which flow comes before it and after it in the process.',
+  'An agent file (a path under .claude/agents/) is the agent block of its name. Write its instructions as concrete steps',
+  "for this project and its stack, from the agent's body and description and from its place in the steps of its flow,",
+  'and keep to the rule files it names.',
   'A rule file (a path under .claude/rules/) turns the rule in its description into a working rule for this project.',
   'Under Scope, say where the rule applies in this project. Under Rules, write each point of the rule as a concrete,',
   "checkable instruction for the brief's stack, one bullet each. Under Examples, give a short example of following the",
@@ -55,7 +66,7 @@ function oneLine(text: string): string {
   return JSON.stringify(text).slice(1, -1);
 }
 
-// The keys are written in the order given here: brief, then files. The brief has name, idea, architecture and stack
+// The keys are written in the order given here: brief, then process, then files. The brief has name, idea, architecture and stack
 // (language, framework, platform, buildTool, testFramework); a file has path, layout, description and ruleTags; a rule
 // tag has ruleFile then index.
 function planContent(plan: GeneratedPlan): string {
@@ -66,7 +77,7 @@ function planContent(plan: GeneratedPlan): string {
     description: file.description,
     ruleTags: file.ruleTags.map((tag) => ({ ruleFile: tag.ruleFile, index: tag.index })),
   }));
-  return JSON.stringify({ brief, files }, null, 2);
+  return JSON.stringify({ brief, process: processContent(plan.process), files }, null, 2);
 }
 
 function briefContent(brief: PlannedBrief): PlannedBrief {
@@ -82,5 +93,27 @@ function briefContent(brief: PlannedBrief): PlannedBrief {
       buildTool: stack.buildTool,
       testFramework: stack.testFramework,
     },
+  };
+}
+
+// The process has name, description, body, arguments, flows and rules; a flow has name, command, description, body,
+// approval, arguments, ruleFiles and steps; a rule has file, title and text.
+function processContent(process: PlannedProcess): PlannedProcess {
+  return {
+    name: process.name,
+    description: process.description,
+    body: process.body,
+    arguments: [...process.arguments],
+    flows: process.flows.map((flow) => ({
+      name: flow.name,
+      command: flow.command,
+      description: flow.description,
+      body: flow.body,
+      approval: flow.approval,
+      arguments: [...flow.arguments],
+      ruleFiles: [...flow.ruleFiles],
+      steps: flow.steps,
+    })),
+    rules: process.rules.map((rule) => ({ file: rule.file, title: rule.title, text: rule.text })),
   };
 }

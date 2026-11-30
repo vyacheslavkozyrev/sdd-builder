@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 36 of 36 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29, T033 to T036 on 2026-11-30) |
+| Build    | 🔄 In Progress |      | 36 of 40 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29, T033 to T040 on 2026-11-30) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -231,6 +231,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-30 (owner review: every generated file extends the user's input)
+**Changed**: stories.md gains US-027 (AC-052 to AC-055, R-16-28); plan.md gains T037 to T040. The model gets the whole process; code-written facts are checked in the reply; `process.md` gains prose per flow; the spec templates follow the user's pipeline; the output gains `spec/documents/features.md` (architecture.md §3, templates/README.md).
+**Reason**: the owner reviewed a generated project: generation must take the user's input and extend it with the model. The process, commands and agents mostly repeated the typed text, `progress.md` and `plan.md` carried SDDBuilder's own process (Research, UX, Verify; implement → review → test → commit), and the writer agent named a feature list the output did not have.
+**Impact**: Build reopens for T037 to T040; Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-30 (owner review of a generated project: the brief is not used)

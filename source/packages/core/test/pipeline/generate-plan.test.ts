@@ -247,7 +247,10 @@ describe('F-04 AC-011 each planned file has its rendered layout, description and
     expect(noDescription.description).toBe('');
     expect(noDescription.ruleTags).toEqual([]);
 
-    for (const path of ['.claude/commands/pipeline.md', 'CLAUDE.md', '.claude/rules/alpha.md']) {
+    // F-16 AC-051: a rule file's description is its typed rule.
+    expect(fileAt(plan, '.claude/rules/alpha.md').description).toBe('First rule.');
+
+    for (const path of ['.claude/commands/pipeline.md', 'CLAUDE.md']) {
       const file = fileAt(plan, path);
       expect(file.description).toBe('');
       expect(file.ruleTags).toEqual([]);

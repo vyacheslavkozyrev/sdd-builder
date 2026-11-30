@@ -1,1 +1,7 @@
-# {{ruleTitle}}{{ruleText}}
+# {{ruleTitle}}
+
+## Scope
+
+## Rules
+
+## Examples

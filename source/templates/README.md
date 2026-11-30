@@ -67,6 +67,8 @@ Rule file (`rule` layout):
 | `ruleTitle` | the rule's title, in the level 1 heading (inline) |
 | `ruleText` | the paragraph of the rule, under the heading, with its line breaks; empty when the text is missing or blank |
 
+The default rule layout uses only `ruleTitle`, with the headings Scope, Rules and Examples (F-16 AC-051). The typed rule goes to the model as the file's description, and the model expands it under those headings, keeping every point of it; `ruleText` stays available to a layout that copies the rule as typed.
+
 Base files (base layouts, listed in `source/templates/base/manifest.json`, which gives each base layout's output path):
 
 | Name | Content |

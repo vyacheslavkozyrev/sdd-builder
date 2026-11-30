@@ -106,7 +106,8 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
         plannedTags(source.block.ruleTags, config.rules),
       );
     case 'rule':
-      return planned(file.path, renderLayout(templates.rule, ruleValues(source.rule), file.path), '', []);
+      // The typed rule is the description: the model expands it under the headings of the layout (F-16, AC-051).
+      return planned(file.path, renderLayout(templates.rule, ruleValues(source.rule), file.path), source.rule.text, []);
   }
 }
 

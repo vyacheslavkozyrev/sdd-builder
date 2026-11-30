@@ -132,6 +132,18 @@ describe('F-16 AC-048 the generation request carries the brief', () => {
   });
 });
 
+describe('F-16 AC-051 the prompt says how a rule file is written', () => {
+  it('F-16 AC-051 asks for a working rule under Scope, Rules and Examples that keeps every point of the typed rule', () => {
+    expect(GENERATION_PROMPT).toContain(
+      'A rule file (a path under .claude/rules/) turns the rule in its description into a working rule for this project.',
+    );
+    expect(GENERATION_PROMPT).toContain('Under Scope,');
+    expect(GENERATION_PROMPT).toContain('Under Rules, write each point of the rule as a concrete,');
+    expect(GENERATION_PROMPT).toContain('Under Examples,');
+    expect(GENERATION_PROMPT).toContain('Keep every point of the rule and add nothing that');
+  });
+});
+
 describe('F-15 AC-017 retry request', () => {
   const findings: ReplyFinding[] = [
     { path: 'CLAUDE.md', message: 'the text is empty' },

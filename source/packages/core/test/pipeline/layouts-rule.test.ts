@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProjectConfig, Rule } from '../../src/pipeline/model.js';
 import { planGeneration } from '../../src/pipeline/generate/plan.js';
 import { listFiles } from '../../src/pipeline/generate/file-list.js';
+import { checkReply } from '../../src/pipeline/generate/reply-check.js';
 import type { GenerationTemplates } from '../../src/pipeline/generate/templates.js';
 import { validConfig } from './analyze-fixture.js';
 import { readLayout } from './layouts-loader.js';
@@ -27,7 +28,7 @@ function configWithRules(rules: readonly Rule[]): ProjectConfig {
 }
 
 describe('F-05 layouts: the rule file layout', () => {
-  it('F-05 AC-024 writes each rule to .claude/rules/<title name>.md, named from its title and not its id (F-16 AC-029), with its title as the heading and its text as the body', () => {
+  it('F-05 AC-024 F-16 AC-051 writes each rule to .claude/rules/<title name>.md, named from its title and not its id (F-16 AC-029), with its title and the Scope, Rules and Examples headings', () => {
     const files = planGeneration(
       configWithRules([
         ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', 'Write short sentences.'),
@@ -39,12 +40,12 @@ describe('F-05 layouts: the rule file layout', () => {
     const rules = files.files.filter((file) => file.path.startsWith('.claude/rules/'));
     expect(rules.map((file) => file.path)).toEqual(['.claude/rules/safety.md', '.claude/rules/style.md']);
     expect(rules.map((file) => file.layout)).toEqual([
-      '# Safety\n\nNever print secrets.\n',
-      '# Style\n\nWrite short sentences.\n',
+      '# Safety\n\n## Scope\n\n## Rules\n\n## Examples\n',
+      '# Style\n\n## Scope\n\n## Rules\n\n## Examples\n',
     ]);
   });
 
-  it('F-05 AC-024 keeps the line breaks of the text as given, with blank lines and list lines', () => {
+  it('F-16 AC-051 gives the typed rule as the description, with its line breaks, and does not copy it into the layout', () => {
     const text = 'First line.\nSecond line.\n\n- item one\n- item two';
     const files = planGeneration(
       configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', text)]),
@@ -52,37 +53,31 @@ describe('F-05 layouts: the rule file layout', () => {
     );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
-    expect(file?.layout).toBe(`# Style\n\n${text}\n`);
+    expect(file?.description).toBe(text);
+    expect(file?.layout).not.toContain('First line.');
   });
 
-  it('F-05 AC-024 writes the heading alone, with no blank line after it, when the rule has no text', () => {
+  it('F-16 AC-051 gives an empty description for a rule with no text (negative case)', () => {
     const files = planGeneration(
       configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '')]),
       TEMPLATES,
     );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
-    expect(file?.layout).toBe('# Style\n');
+    expect(file?.description).toBe('');
+    expect(file?.layout).toBe('# Style\n\n## Scope\n\n## Rules\n\n## Examples\n');
   });
 
-  it('F-05 AC-024 ends the file with one newline when the text ends with line breaks or spaces', () => {
+  it('F-16 AC-051 a reply that only repeats the typed rule fails the reply check', () => {
     const files = planGeneration(
-      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', 'Write short sentences.\n\n  \n')]),
+      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', 'Write short sentences.')]),
       TEMPLATES,
     );
     if (!files.ok) throw new Error('the fixture config must plan');
     const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
-    expect(file?.layout).toBe('# Style\n\nWrite short sentences.\n');
-  });
-
-  it('F-05 AC-024 writes the heading alone when the text holds only blank lines', () => {
-    const files = planGeneration(
-      configWithRules([ruleOf(0, '8f99cc27-78ab-5895-8637-5c13d7429593', 'Style', '\n \n\t\n')]),
-      TEMPLATES,
-    );
-    if (!files.ok) throw new Error('the fixture config must plan');
-    const file = files.files.find((planned) => planned.path === '.claude/rules/style.md');
-    expect(file?.layout).toBe('# Style\n');
+    if (file === undefined) throw new Error('the plan has no rule file');
+    const findings = checkReply({ files: [file] }, new Map([[file.path, '# Style\n\nWrite short sentences.\n']]));
+    expect(findings.map((finding) => finding.path)).toEqual([file.path, file.path, file.path]);
   });
 
   it('F-05 AC-025 plans no file under .claude/rules/ for a configuration with no rules, and does not fail', () => {

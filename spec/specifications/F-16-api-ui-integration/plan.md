@@ -65,7 +65,7 @@ Paths are relative to the repository root. Web tests live in `source/apps/web/te
 - [x] T033 [Core] [Web] A route where two branches join was refused as "earlier": the breadth-first walk placed the joined block before the second branch's Condition. `packages/core/src/pipeline/flow-order.ts` orders the blocks reached from Start, then the rest, so each comes after the blocks whose forward arrows lead to it (a return with a roundLimit does not count). Tests `F-16 AC-047` in core `flow-order`, `block-links` and web `builder-block-link`. Covers AC-047
 - [x] T034 [Core] [API] The plan carries the brief (`PlannedBrief` in `generate/plan.ts`); `checkReply` takes only the files; the generation request sends the brief before the files and the prompt grounds every file in it (`apps/api/src/generate/prompt.ts`). Tests `F-16 AC-048`. Covers AC-048
 - [x] T035 [Templates] [Core] [API] [Web] `spec/documents/idea.md` and `spec/documents/architecture.md` base layouts with fixed headings; the manifest gives each base file an optional description, read by the API and the web loaders; a `stackList` and `projectName` base value; `CLAUDE.md` gains a Project section. Tests `F-16 AC-049`, `F-16 AC-050`. Covers AC-049, AC-050
-- [ ] T036 [Templates] [Core] [API] The rule layout has the Scope, Rules and Examples headings; a rule file's description is the typed rule; the prompt says how a rule file is written. Tests `F-16 AC-051`. Covers AC-051
+- [x] T036 [Templates] [Core] [API] The rule layout has the Scope, Rules and Examples headings; a rule file's description is the typed rule; the prompt says how a rule file is written. Tests `F-16 AC-051`. Covers AC-051
 
 ## Rationale
 

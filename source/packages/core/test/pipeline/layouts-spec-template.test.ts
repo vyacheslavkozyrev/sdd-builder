@@ -93,9 +93,9 @@ describe('F-05 layouts: the base manifest lists the three spec template files', 
   it('F-05 AC-026 lists each spec template file after process.md with its layout base/spec-template/<file>', () => {
     const manifest = readManifest();
     const index = manifest.findIndex((entry) => entry.path === SPEC_TEMPLATE[0]?.path);
-    expect(manifest[index - 1]).toEqual({ path: 'spec/documents/process.md', layout: 'base/process.md' });
+    expect(manifest[index - 1]).toMatchObject({ path: 'spec/documents/process.md', layout: 'base/process.md' });
     SPEC_TEMPLATE.forEach((expected, offset) => {
-      expect(manifest[index + offset]).toEqual({ path: expected.path, layout: expected.layout });
+      expect(manifest[index + offset]).toMatchObject({ path: expected.path, layout: expected.layout });
     });
   });
 

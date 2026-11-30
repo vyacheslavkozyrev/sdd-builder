@@ -4,7 +4,7 @@ import type { GeneratedPlan, PlannedFile } from '../../src/pipeline/generate/pla
 import { checkReply } from '../../src/pipeline/generate/reply-check.js';
 
 function file(path: string, layout = `layout of ${path}`): PlannedFile {
-  return { path, layout, description: '', ruleTags: [] };
+  return { path, layout, description: '', ruleTags: [], fixed: [] };
 }
 
 const DOC_LAYOUT = '# Project\n\n## Goal\n\nText.\n\n### Detail\n\n## Rules\n';
@@ -147,5 +147,32 @@ describe('F-04 reply check of the text', () => {
     expect(second).toEqual(first);
     expect(PLAN).toEqual(planBefore);
     expect(reply).toEqual(replyBefore);
+  });
+});
+
+describe('F-16 AC-053 the reply keeps the texts code writes from the input', () => {
+  const STEPS = '1. Start the flow.\n2. Run the agent `.claude/agents/writer.md`.\n3. End the flow.';
+  const PLANNED: Pick<GeneratedPlan, 'files'> = {
+    files: [{ ...file('.claude/commands/specify.md', '# specify\n\n## Steps\n' + STEPS), fixed: [STEPS] }],
+  };
+
+  it('F-16 AC-053 accepts a reply that keeps the fixed text, whatever its line ends and trailing spaces', () => {
+    const text = '# specify\r\n\r\nWhat the flow does.\r\n\r\n## Steps\r\n' + STEPS.replace(/\n/g, '  \r\n');
+    expect(checkReply(PLANNED, new Map([['.claude/commands/specify.md', text]]))).toEqual([]);
+  });
+
+  it('F-16 AC-053 refuses a reply that rewrites the fixed text, naming its first line (negative case)', () => {
+    const text = '# specify\n\n## Steps\n1. Start.\n2. Run the writer.\n3. End the flow.';
+    expect(checkReply(PLANNED, new Map([['.claude/commands/specify.md', text]]))).toEqual([
+      {
+        path: '.claude/commands/specify.md',
+        message: 'is missing the text written from the input that starts "1. Start the flow."',
+      },
+    ]);
+  });
+
+  it('F-16 AC-053 refuses a reply that drops a line of the fixed text (negative case)', () => {
+    const text = '# specify\n\n## Steps\n1. Start the flow.\n3. End the flow.';
+    expect(checkReply(PLANNED, new Map([['.claude/commands/specify.md', text]]))).toHaveLength(1);
   });
 });

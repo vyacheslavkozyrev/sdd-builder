@@ -129,8 +129,33 @@ describe('F-16 AC-050 CLAUDE.md names the project, its documents and its stack',
     expect(fileOf(config, 'CLAUDE.md').layout).toContain('Project name: Unnamed project.');
     expect(fileOf(config, IDEA_MD).layout.startsWith('# Unnamed project\n')).toBe(true);
   });
+});
 
-  it('F-16 AC-050 the other base files have no description', () => {
-    expect(fileOf(BRIEF, 'spec/documents/process.md').description).toBe('');
+describe('F-16 AC-053 process.md keeps the facts of the pipeline and adds what each flow does', () => {
+  const PROCESS_MD = 'spec/documents/process.md';
+
+  it('F-16 AC-053 has the heading "What each flow does" and a description that asks for one paragraph per flow', () => {
+    const file = fileOf(BRIEF, PROCESS_MD);
+    expect(file.layout.split('\n')).toContain('## What each flow does');
+    expect(file.description).toContain('Keep the flow list and the diagram as they are.');
+    expect(file.description).toContain('one short paragraph per flow');
+    expect(file.description).toContain('what it reads and what it produces, which agent does the work');
+  });
+
+  it('F-16 AC-053 carries the flow list and the diagram as fixed texts, and a reply without them fails', () => {
+    const file = fileOf(BRIEF, PROCESS_MD);
+    expect(file.fixed).toHaveLength(2);
+    file.fixed.forEach((fixed) => expect(file.layout).toContain(fixed));
+    const kept = file.layout.replace('## What each flow does', '## What each flow does\n\n**/build** builds it.');
+    expect(checkReply({ files: [file] }, new Map([[PROCESS_MD, kept]]))).toEqual([]);
+    const rewritten = file.fixed.reduce((text, fixed) => text.replace(fixed, 'The flows run in order.'), kept);
+    expect(checkReply({ files: [file] }, new Map([[PROCESS_MD, rewritten]]))).toHaveLength(2);
+  });
+
+  it('F-16 AC-053 the stack list of architecture.md and CLAUDE.md is a fixed text', () => {
+    const stack =
+      '- Language: Swift\n- Framework: SwiftUI\n- Platform: iOS\n- Build tool: xcodebuild\n- Test framework: XCTest';
+    expect(fileOf(BRIEF, ARCHITECTURE_MD).fixed).toEqual([stack]);
+    expect(fileOf(BRIEF, 'CLAUDE.md').fixed).toEqual([stack]);
   });
 });

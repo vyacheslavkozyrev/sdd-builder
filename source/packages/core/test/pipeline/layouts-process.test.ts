@@ -155,7 +155,7 @@ describe('F-05 layouts: the base manifest lists process.md', () => {
     const manifest = readManifest();
     const index = manifest.findIndex((entry) => entry.path === PROCESS_MD);
     expect(manifest[index - 1]).toMatchObject({ path: 'CLAUDE.md', layout: 'base/CLAUDE.md' });
-    expect(manifest[index]).toEqual({ path: PROCESS_MD, layout: 'base/process.md' });
+    expect(manifest[index]).toMatchObject({ path: PROCESS_MD, layout: 'base/process.md' });
   });
 
   it('F-05 AC-026 renders process.md from its layout and the values of a fixture, with no placeholder left', () => {

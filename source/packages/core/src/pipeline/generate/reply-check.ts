@@ -46,7 +46,8 @@ export function checkReply(plan: Pick<GeneratedPlan, 'files'>, reply: ReadonlyMa
 }
 
 // The findings of one planned file's value: a value that is not a string, an empty text, or else a placeholder left in
-// it, a Markdown heading of the layout that the text lacks, or a reference to SDDBuilder's own files.
+// it, a Markdown heading of the layout that the text lacks, a fixed text it lacks (F-16, AC-053), or a reference to
+// SDDBuilder's own files.
 function textFindings(file: PlannedFile, text: unknown): ReplyFinding[] {
   const path = file.path;
   if (typeof text !== 'string') return [{ path, message: 'is not a string' }];
@@ -54,6 +55,7 @@ function textFindings(file: PlannedFile, text: unknown): ReplyFinding[] {
   const findings: ReplyFinding[] = [];
   if (PLACEHOLDER.test(text)) findings.push({ path, message: 'holds a {{...}} placeholder' });
   if (path.endsWith('.md')) findings.push(...headingFindings(file, text));
+  findings.push(...fixedFindings(file, text));
   for (const { term, pattern } of OWN_REFERENCES) {
     if (pattern.test(text)) findings.push({ path, message: `refers to SDDBuilder's own files ("${term}")` });
   }
@@ -67,4 +69,24 @@ function headingFindings(file: PlannedFile, text: string): ReplyFinding[] {
     .map((heading) => heading.trimEnd())
     .filter((heading) => !lines.includes(heading))
     .map((heading) => ({ path: file.path, message: `is missing the heading "${heading}"` }));
+}
+
+// Each fixed text of the file must appear in the text as written, line for line (F-16, AC-053). Line ends and the spaces
+// at the end of a line do not count. A finding names the first line of the missing text.
+function fixedFindings(file: PlannedFile, text: string): ReplyFinding[] {
+  const reply = normalized(text);
+  return file.fixed
+    .filter((fixed) => !reply.includes(normalized(fixed)))
+    .map((fixed) => ({
+      path: file.path,
+      message: `is missing the text written from the input that starts "${normalized(fixed).split('\n')[0] ?? ''}"`,
+    }));
+}
+
+function normalized(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .trim();
 }

@@ -1,6 +1,6 @@
 [
   {"path": "CLAUDE.md", "layout": "base/CLAUDE.md", "description": "The project instructions Claude Code reads first. Under Project, start with a short summary of the project (two to four sentences: what it is, who it is for and what it does), from the brief's idea, then keep the links and the stack."},
-  {"path": "spec/documents/process.md", "layout": "base/process.md"},
+  {"path": "spec/documents/process.md", "layout": "base/process.md", "description": "The process of the project, from its pipeline. Keep the flow list and the diagram as they are. Under What each flow does, write one short paragraph per flow, in the order of the run, headed by the flow's command in bold: what the flow is for in this project, what it reads and what it produces, which agent does the work, and what happens when a check fails."},
   {"path": "spec/specifications/F-00-template/stories.md", "layout": "base/spec-template/stories.md"},
   {"path": "spec/specifications/F-00-template/plan.md", "layout": "base/spec-template/plan.md"},
   {"path": "spec/specifications/F-00-template/progress.md", "layout": "base/spec-template/progress.md"},

@@ -81,7 +81,9 @@ Base files (base layouts, listed in `source/templates/base/manifest.json`, which
 | `projectName` | the project's name from the brief (inline; `Unnamed project` when the brief has none), in the headings of `idea.md` and `architecture.md` and in the Project section of `CLAUDE.md` |
 | `stackList` | one bullet per stack part the brief gives (`- Language: Swift`, then framework, platform, build tool and test framework), in that order; a blank part is left out |
 
-A manifest entry may also have a `description`: what the model writes in that file, sent with the file as its description (F-16 AC-049 and AC-050). `CLAUDE.md`, `idea.md` and `architecture.md` have one; the other base files have none. The model writes the sections of `idea.md` and `architecture.md` from the brief, under the headings of their layouts.
+A manifest entry may also have a `description`: what the model writes in that file, sent with the file as its description (F-16 AC-049, AC-050 and AC-053). `CLAUDE.md`, `process.md`, `idea.md` and `architecture.md` have one; the other base files have none. In `process.md` the model writes one paragraph per flow under What each flow does.
+
+The values of `processFlows`, `processDiagram`, `stackList`, `flowSteps` and `pipelineFlows` are facts of the user's input written by code. They go to the model as the file's fixed texts, and a reply that does not keep each of them as written fails the check (F-16 AC-053). A custom layout that uses one of them gets the same check. The model writes the sections of `idea.md` and `architecture.md` from the brief, under the headings of their layouts.
 
 `processDiagram` is the Mermaid flowchart of the process, written alone on its line inside the `mermaid` fence in `process.md`. The first line is `flowchart`, then one node per flow in `next` order (ids `F1`, `F2` and so on, labelled with the flow's name, with ` approval` at the end of the label when approval is on), then one unlabelled edge per `next` link. A line break in a flow name becomes a space, and a double quote, a square bracket, a brace, a pipe or a hash is written as a Mermaid entity code. Conditions and retry routes are not drawn.
 

@@ -10,6 +10,8 @@ Run `/pipeline` to run the whole process. It runs the flows in order. A flow tha
 
 The flows in order. Each item gives the flow's name and id, its description, and whether the process stops for a person at the end of the flow. The conditions of a flow and their routes are listed under it.{{processFlows}}
 
+## What each flow does
+
 ## Diagram
 
 The diagram shows the same flows in the same order, with the links between them. A flow marked approval stops for the person's approval at its end.

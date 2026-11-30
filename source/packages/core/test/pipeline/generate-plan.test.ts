@@ -373,6 +373,7 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
           layout: 'Agent build-agent',
           description: 'Builds the project.',
           ruleTags: [],
+          fixed: [],
         },
         {
           path: '.claude/commands/build.md',
@@ -380,14 +381,18 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
             'Flow ea365500-e6ec-5064-90ea-fb6cc4bb49d6:\n1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
           description: '',
           ruleTags: [],
+          fixed: [
+            '1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
+          ],
         },
         {
           path: '.claude/commands/pipeline.md',
           layout: 'Pipeline Build pipeline:\n1. Run `/build`.',
           description: '',
           ruleTags: [],
+          fixed: ['1. Run `/build`.'],
         },
-        { path: 'CLAUDE.md', layout: 'Project instructions.', description: '', ruleTags: [] },
+        { path: 'CLAUDE.md', layout: 'Project instructions.', description: '', ruleTags: [], fixed: [] },
       ],
     };
 
@@ -516,5 +521,46 @@ describe('F-16 AC-052 the plan carries the process of the project', () => {
   it('F-16 AC-052 refuses a config with a blocker without a process (negative case)', () => {
     const config: ProjectConfig = { ...validConfig(), pipeline: { ...validConfig().pipeline, flows: [] } };
     expect(planGeneration(config, TEMPLATES)).not.toHaveProperty('process');
+  });
+});
+
+describe('F-16 AC-053 a planned file carries the texts code writes from the input', () => {
+  const FIXED_TEMPLATES: GenerationTemplates = {
+    ...TEMPLATES,
+    base: [
+      { path: 'CLAUDE.md', layout: 'Stack:{{stackList}}\n\nNo list here.' },
+      {
+        path: 'spec/documents/process.md',
+        layout: '## Diagram\n\n```mermaid\n{{processDiagram}}\n```\n\n## Flows{{processFlows}}',
+      },
+    ],
+  };
+
+  function fixedOf(plan: GeneratedPlan, path: string): readonly string[] {
+    return fileAt(plan, path).fixed;
+  }
+
+  it('F-16 AC-053 gives the stack list, the process flows and diagram, the steps and the pipeline flows', () => {
+    const config: ProjectConfig = {
+      ...configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], []),
+      stack: { language: 'Swift', testFramework: 'XCTest' },
+    };
+    const plan = planOf(config, FIXED_TEMPLATES);
+    expect(fixedOf(plan, 'CLAUDE.md')).toEqual(['- Language: Swift\n- Test framework: XCTest']);
+    const process = fixedOf(plan, 'spec/documents/process.md');
+    expect(process).toHaveLength(2);
+    expect(process[0]).toMatch(/^flowchart/);
+    expect(process[1]).toMatch(/^- build \(`\/build`\)/);
+    expect(fixedOf(plan, '.claude/commands/build.md')).toEqual([
+      '1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
+    ]);
+    expect(fixedOf(plan, '.claude/commands/pipeline.md')).toEqual(['1. Run `/build`.']);
+  });
+
+  it('F-16 AC-053 gives no fixed text for a layout without such a placeholder, or for an empty value (negative case)', () => {
+    const plan = planOf(configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], RULES), FIXED_TEMPLATES);
+    expect(fixedOf(plan, 'CLAUDE.md')).toEqual([]);
+    expect(fixedOf(plan, '.claude/agents/build-agent.md')).toEqual([]);
+    expect(fixedOf(plan, '.claude/rules/alpha.md')).toEqual([]);
   });
 });

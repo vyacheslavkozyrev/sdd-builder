@@ -21,6 +21,8 @@ import { ruleFileOf } from './values-text.js';
 // the config has none, so the model writes every file for this project and not for a generic one.
 // It carries the process too (F-16, AC-052): the pipeline, its flows in run order with their steps, and the rules, so
 // every file the model writes agrees with the whole process.
+// A planned file also carries its fixed texts (F-16, AC-053): the values of the placeholders in FIXED_VALUES that its
+// layout uses, so the reply check can require each of them as written.
 // A config with a blocker (AC-019 to AC-023) is refused before anything is planned: no file is listed and no layout is
 // rendered, and the result carries the blockers of the analysis in its order (AC-020).
 
@@ -35,6 +37,8 @@ export interface PlannedFile {
   readonly layout: string;
   readonly description: string;
   readonly ruleTags: readonly PlannedRuleTag[];
+  // The texts that code writes from the user's input and the model keeps as they are (F-16, AC-053), in layout order.
+  readonly fixed: readonly string[];
 }
 
 export interface PlannedStack {
@@ -93,27 +97,43 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
   const source = file.source;
   switch (source.kind) {
     case 'base':
-      return planned(file.path, renderLayout(source.layout, baseValues(config), file.path), source.description, []);
+      return planned(file.path, source.layout, baseValues(config), source.description, []);
     case 'pipeline':
-      return planned(file.path, renderLayout(templates.pipeline, pipelineValues(config.pipeline), file.path), '', []);
+      return planned(file.path, templates.pipeline, pipelineValues(config.pipeline), '', []);
     case 'flow':
       return planned(
         file.path,
-        renderLayout(templates.flow, flowValues(source.flow, config.rules), file.path),
+        templates.flow,
+        flowValues(source.flow, config.rules),
         source.flow.description ?? '',
         plannedTags(source.flow.ruleTags, config.rules),
       );
     case 'agent':
       return planned(
         file.path,
-        renderLayout(templates.agent, agentValues(source.block, config.rules), file.path),
+        templates.agent,
+        agentValues(source.block, config.rules),
         source.block.description,
         plannedTags(source.block.ruleTags, config.rules),
       );
     case 'rule':
       // The typed rule is the description: the model expands it under the headings of the layout (F-16, AC-051).
-      return planned(file.path, renderLayout(templates.rule, ruleValues(source.rule), file.path), source.rule.text, []);
+      return planned(file.path, templates.rule, ruleValues(source.rule), source.rule.text, []);
   }
+}
+
+// The placeholders whose values are facts of the user's input written by code (F-16, AC-053): the flow list and the
+// diagram of the process, the stack list, the steps of a flow's command and the flow list of the pipeline command.
+const FIXED_VALUES: readonly string[] = ['processFlows', 'processDiagram', 'stackList', 'flowSteps', 'pipelineFlows'];
+
+// The fixed texts of a layout: the value of each FIXED_VALUES placeholder the layout uses, in layout order, without the
+// line break it starts with; an empty value is no text.
+function fixedTexts(layout: string, values: Readonly<Record<string, string>>): string[] {
+  return FIXED_VALUES.map((name) => ({ name, at: layout.indexOf(`{{${name}}}`) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map(({ name }) => (values[name] ?? '').replace(/^\n+/, ''))
+    .filter((text) => text.trim() !== '');
 }
 
 // The rule tags of a planned file, each with the file name of the rule it names.
@@ -122,6 +142,19 @@ function plannedTags(tags: readonly RuleTag[] | undefined, rules: readonly Rule[
 }
 
 // A planned file with its own copy of the rule tags, so the plan never shares an array with the config.
-function planned(path: string, layout: string, description: string, ruleTags: readonly PlannedRuleTag[]): PlannedFile {
-  return { path, layout, description, ruleTags: ruleTags.map((tag) => ({ ...tag })) };
+// The layout is rendered with its values here, and its fixed texts are read from the same values.
+function planned(
+  path: string,
+  layout: string,
+  values: Readonly<Record<string, string>>,
+  description: string,
+  ruleTags: readonly PlannedRuleTag[],
+): PlannedFile {
+  return {
+    path,
+    layout: renderLayout(layout, values, path),
+    description,
+    ruleTags: ruleTags.map((tag) => ({ ...tag })),
+    fixed: fixedTexts(layout, values),
+  };
 }

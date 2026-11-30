@@ -2,6 +2,10 @@
 
 This project is built with a spec-driven process. The process and its flows are described in `process.md`.
 
+## Project
+
+Project name: {{projectName}}. The idea is in `spec/documents/idea.md` and the architecture in `spec/documents/architecture.md`. The stack:{{stackList}}
+
 ## Running the process
 
 Run `/pipeline` to run the whole process. It runs the flows in order: each flow runs its blocks in order, and a flow that asks for approval stops for the person's approval before the next flow starts.

@@ -62,7 +62,19 @@ describe('F-13 AC-021 templates in the browser', () => {
 
   it('reads a well-formed manifest into its path and layout pairs', () => {
     expect(baseEntries('[{"path":"CLAUDE.md","layout":"base/CLAUDE.md"}]')).toEqual([
-      { path: 'CLAUDE.md', layout: 'base/CLAUDE.md' },
+      { path: 'CLAUDE.md', layout: 'base/CLAUDE.md', description: '' },
     ]);
+  });
+
+  it('F-16 AC-049 reads the description of a manifest entry', () => {
+    expect(baseEntries('[{"path":"a.md","layout":"base/a.md","description":"What a.md says."}]')).toEqual([
+      { path: 'a.md', layout: 'base/a.md', description: 'What a.md says.' },
+    ]);
+  });
+
+  it('F-16 AC-049 refuses a manifest entry whose description is not text (negative case)', () => {
+    expect(() => baseEntries('[{"path":"a.md","layout":"base/a.md","description":3}]')).toThrow(
+      'base/manifest.json entries need a string description when they have one',
+    );
   });
 });

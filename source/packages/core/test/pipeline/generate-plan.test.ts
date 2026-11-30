@@ -295,13 +295,13 @@ describe('F-04 AC-013 a placeholder with no value makes planning throw', () => {
     // Base layouts take only the base values (AC-037): a placeholder that those do not name is a template error.
     const templates: GenerationTemplates = {
       ...TEMPLATES,
-      base: [{ path: 'CLAUDE.md', layout: 'Project {{projectName}}.' }],
+      base: [{ path: 'CLAUDE.md', layout: 'Project {{projectTitle}}.' }],
     };
     const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], RULES);
 
     expect(() => planOf(config, templates)).toThrow(GenerationError);
     expect(() => planOf(config, templates)).toThrow(
-      /the layout of CLAUDE\.md uses the placeholder \{\{projectName\}\}, which has no value/,
+      /the layout of CLAUDE\.md uses the placeholder \{\{projectTitle\}\}, which has no value/,
     );
   });
 });

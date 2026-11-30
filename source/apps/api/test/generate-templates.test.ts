@@ -130,6 +130,10 @@ describe('F-15 AC-002 a manifest that is not a list of { path, layout } throws',
     ['an entry with an empty path', '[{ "path": "", "layout": "base/CLAUDE.md" }]'],
     ['an entry with an empty layout', '[{ "path": "CLAUDE.md", "layout": "" }]'],
     ['an entry with a number path', '[{ "path": 1, "layout": "base/CLAUDE.md" }]'],
+    [
+      'F-16 AC-049 an entry whose description is not text',
+      '[{ "path": "CLAUDE.md", "layout": "base/CLAUDE.md", "description": 3 }]',
+    ],
   ])('refuses a manifest that is %s', (_label, manifest) => {
     const root = fixtureRoot(completeFixture(manifest));
 
@@ -142,5 +146,24 @@ describe('F-15 AC-002 a manifest that is not a list of { path, layout } throws',
     const root = fixtureRoot(completeFixture('[]'));
 
     expect(loadTemplates(root).base).toEqual([]);
+  });
+});
+
+describe('F-16 AC-049 the manifest gives each base file its description', () => {
+  it('F-16 AC-049 reads the description of an entry, and an empty one for an entry without', () => {
+    const manifest = JSON.stringify([
+      { path: 'CLAUDE.md', layout: 'base/CLAUDE.md', description: 'What CLAUDE.md says.' },
+      { path: 'other.md', layout: 'base/CLAUDE.md' },
+    ]);
+    const root = fixtureRoot(completeFixture(manifest));
+
+    expect(loadTemplates(root).base.map((file) => file.description)).toEqual(['What CLAUDE.md says.', '']);
+  });
+
+  it('F-16 AC-049 the real manifest gives idea.md and architecture.md a description', () => {
+    const base = loadTemplates(TEMPLATES_ROOT).base;
+    for (const path of ['spec/documents/idea.md', 'spec/documents/architecture.md', 'CLAUDE.md']) {
+      expect(base.find((file) => file.path === path)?.description, path).not.toBe('');
+    }
   });
 });

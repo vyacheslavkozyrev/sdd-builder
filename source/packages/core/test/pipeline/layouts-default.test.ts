@@ -9,7 +9,8 @@ import { defaultPipelineConfig, readLayout } from './layouts-loader.js';
 const MANIFEST_PATH = 'base/manifest.json';
 
 // Words and paths of this repository that a generated project must never mention (AC-037). The generated project is
-// self-contained: its own paths are the ones listed in the manifest and in the layouts, not these.
+// self-contained: its own paths are the ones listed in the manifest and in the layouts, not these. The generated project
+// has its own `spec/documents/idea.md` and `spec/documents/architecture.md` (F-16 AC-049), so those paths are not markers.
 const REPOSITORY_MARKERS = [
   'SDDBuilder',
   'sddbuilder',
@@ -18,8 +19,6 @@ const REPOSITORY_MARKERS = [
   'source/templates',
   'source/scripts',
   'spec/design',
-  'spec/documents/idea.md',
-  'spec/documents/architecture.md',
   'spec/documents/features.md',
   'spec/documents/ui.md',
 ];

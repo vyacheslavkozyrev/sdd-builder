@@ -7,7 +7,7 @@ import type { BaseTemplate, GenerationTemplates } from './templates.js';
 
 // The source of a planned file: what its text is built from (F-04, AC-001 to AC-004).
 export type FileSource =
-  | { readonly kind: 'base'; readonly layout: string }
+  | { readonly kind: 'base'; readonly layout: string; readonly description: string }
   | { readonly kind: 'pipeline' }
   | { readonly kind: 'flow'; readonly flow: Flow }
   | { readonly kind: 'agent'; readonly flow: Flow; readonly block: AgentBlock }
@@ -27,7 +27,7 @@ export function listFiles(config: ProjectConfig, templates: GenerationTemplates)
   const files: ListedFile[] = [
     ...templates.base.map((entry: BaseTemplate) => ({
       path: entry.path,
-      source: { kind: 'base', layout: entry.layout } as const,
+      source: { kind: 'base', layout: entry.layout, description: entry.description ?? '' } as const,
     })),
     { path: '.claude/commands/pipeline.md', source: { kind: 'pipeline' } },
     ...config.pipeline.flows.map((flow) => ({

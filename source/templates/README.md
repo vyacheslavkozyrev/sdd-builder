@@ -11,9 +11,9 @@ Layouts are text with `{{name}}` placeholders. F-05 adds them to this folder; `s
 
 ## Line breaks
 
-- A whole-line value (a list, a frontmatter line, a section or a paragraph of the body) starts with its own line break. It is empty when it has no lines. These are `flowArguments`, `flowArtifacts`, `flowBody`, `flowSteps`, `flowConditions`, `flowApproval`, `pipelineModel`, `pipelineTools`, `pipelineBody`, `pipelineArguments`, `pipelineFlows`, `agentModel`, `agentTools`, `agentBody`, `agentArguments`, `ruleText`, `processFlows`, `commandList`, `agentList` and `ruleList`.
+- A whole-line value (a list, a frontmatter line, a section or a paragraph of the body) starts with its own line break. It is empty when it has no lines. These are `flowArguments`, `flowArtifacts`, `flowBody`, `flowSteps`, `flowConditions`, `flowApproval`, `pipelineModel`, `pipelineTools`, `pipelineBody`, `pipelineArguments`, `pipelineFlows`, `agentModel`, `agentTools`, `agentBody`, `agentArguments`, `ruleText`, `processFlows`, `commandList`, `agentList`, `ruleList` and `stackList`.
 - Write such a placeholder right after the text it follows on its line, with no line break after it, so an empty value leaves no blank line. Several of them may follow each other on one line: the `description:` line of `pipeline.md` ends with `pipelineModel` and `pipelineTools`, and the `## Arguments` line of `agent.md` ends with `agentArguments`. Each brings its own line break, and the line ends after the last one.
-- An inline value (`flowName`, `flowDescriptionYaml`, `flowRuleTags`, `pipelineName`, `pipelineDescriptionYaml`, `agentName`, `agentDescription`, `ruleTitle`) is written inside a sentence, a heading or a frontmatter line, never alone on a line. Its line breaks become spaces (`agentName` is a file-safe name, so it never holds one).
+- An inline value (`flowName`, `flowDescriptionYaml`, `flowRuleTags`, `pipelineName`, `pipelineDescriptionYaml`, `agentName`, `agentDescription`, `ruleTitle`, `projectName`) is written inside a sentence, a heading or a frontmatter line, never alone on a line. Its line breaks become spaces (`agentName` is a file-safe name, so it never holds one).
 - A description may stand alone on its own line under its heading (owner decision 2026-11-19, option a): `flowDescription`, `pipelineDescription` and `agentPurpose`. Their line breaks also become spaces. `flowDescription` and `pipelineDescription` are empty when there is no description (an agent always has one, since a blank agent description is refused). In `pipeline.md` and `agent.md` the body value follows the description on the same template line; it brings its own line break, so the description still stands on a line of its own.
 - Two values are written on a line of their own and are not whole-line values: `agentRuleTags` under `## Rule tags`, and `processDiagram` inside the Mermaid fence. Neither starts with a line break. Both are never empty (`none` for no rule tags; a process always has a flow), so no blank line results.
 
@@ -76,6 +76,10 @@ Base files (base layouts, listed in `source/templates/base/manifest.json`, which
 | `agentList` | one bullet per Agent block: its agent file and its description if it has one |
 | `ruleList` | one bullet per rule: its rule file and its title |
 | `processDiagram` | the Mermaid flowchart of the process, written alone on its line inside the `mermaid` fence of `process.md` (described below) |
+| `projectName` | the project's name from the brief (inline; `Unnamed project` when the brief has none), in the headings of `idea.md` and `architecture.md` and in the Project section of `CLAUDE.md` |
+| `stackList` | one bullet per stack part the brief gives (`- Language: Swift`, then framework, platform, build tool and test framework), in that order; a blank part is left out |
+
+A manifest entry may also have a `description`: what the model writes in that file, sent with the file as its description (F-16 AC-049 and AC-050). `CLAUDE.md`, `idea.md` and `architecture.md` have one; the other base files have none. The model writes the sections of `idea.md` and `architecture.md` from the brief, under the headings of their layouts.
 
 `processDiagram` is the Mermaid flowchart of the process, written alone on its line inside the `mermaid` fence in `process.md`. The first line is `flowchart`, then one node per flow in `next` order (ids `F1`, `F2` and so on, labelled with the flow's name, with ` approval` at the end of the label when approval is on), then one unlabelled edge per `next` link. A line break in a flow name becomes a space, and a double quote, a square bracket, a brace, a pipe or a hash is written as a Mermaid entity code. Conditions and retry routes are not drawn.
 
@@ -94,3 +98,5 @@ Each layout file and the path it writes. The command file names come from the fl
 | `base/spec-template/stories.md` | `spec/specifications/F-00-template/stories.md` |
 | `base/spec-template/plan.md` | `spec/specifications/F-00-template/plan.md` |
 | `base/spec-template/progress.md` | `spec/specifications/F-00-template/progress.md` |
+| `base/idea.md` | `spec/documents/idea.md` |
+| `base/architecture.md` | `spec/documents/architecture.md` |

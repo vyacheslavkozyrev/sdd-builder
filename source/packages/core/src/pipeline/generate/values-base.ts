@@ -1,4 +1,4 @@
-import type { AgentBlock, Flow, ProjectConfig, Rule } from '../model.js';
+import type { AgentBlock, Flow, ProjectConfig, Rule, Stack } from '../model.js';
 import { flowFileName } from './flow-file.js';
 import { ruleFileName } from './rule-file.js';
 import { flowChain, processDiagram } from './mermaid.js';
@@ -7,7 +7,7 @@ import { inlineText, linesOf } from './values-text.js';
 
 // The values of the base layouts (F-04, AC-037, AC-038): the process, the commands, the agents and the rules of the
 // project, each as a list built in code, one line per item, empty when there are none, and the Mermaid process diagram
-// (F-05, AC-030 to AC-033). A base layout writes each of them at the end of a line, as the flow and pipeline layouts
+// (F-05, AC-030 to AC-033). The project's name and its stack list (F-16, AC-049 and AC-050) come from the brief. A base layout writes each of them at the end of a line, as the flow and pipeline layouts
 // do. The values are a pure function of the config: the same config always gives the same text, and the items come in
 // the order of the config (flows in the order of their `next` links, agents in the order of their flows).
 export function baseValues(config: ProjectConfig): Record<string, string> {
@@ -15,6 +15,8 @@ export function baseValues(config: ProjectConfig): Record<string, string> {
   const agents = flows.flatMap((flow) => flow.blocks).filter((block): block is AgentBlock => block.kind === 'agent');
 
   return {
+    projectName: inlineText(config.name ?? '') || UNNAMED_PROJECT,
+    stackList: linesOf(stackLines(config.stack ?? {})),
     processDiagram: processDiagram(config.pipeline),
     processFlows: linesOf(flowChain(flows).map((flow) => processItem(flow, config.rules))),
     commandList: linesOf([
@@ -28,6 +30,26 @@ export function baseValues(config: ProjectConfig): Record<string, string> {
       config.rules.map((rule) => item(`\`.claude/rules/${ruleFileName(rule)}.md\``, inlineText(rule.title))),
     ),
   };
+}
+
+// The name of a project whose brief has no name: the API accepts such a config, though the analysis blocks it.
+const UNNAMED_PROJECT = 'Unnamed project';
+
+// The stack parts with their labels, in the order the wizard asks for them.
+const STACK_PARTS: readonly (readonly [keyof Stack, string])[] = [
+  ['language', 'Language'],
+  ['framework', 'Framework'],
+  ['platform', 'Platform'],
+  ['buildTool', 'Build tool'],
+  ['testFramework', 'Test framework'],
+];
+
+// One bullet per stack part the brief gives, with its label; a blank part is left out.
+function stackLines(stack: Stack): string[] {
+  return STACK_PARTS.flatMap(([part, label]) => {
+    const value = inlineText(stack[part] ?? '');
+    return value === '' ? [] : [item(label, value)];
+  });
 }
 
 // The approval sentences of a flow in the process list: the same two sentences the pipeline command uses in

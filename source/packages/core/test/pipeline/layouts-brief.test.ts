@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import type { ProjectConfig } from '../../src/pipeline/model.js';
+import { checkReply } from '../../src/pipeline/generate/reply-check.js';
+import { planGeneration, type PlannedFile } from '../../src/pipeline/generate/plan.js';
+import type { GenerationTemplates } from '../../src/pipeline/generate/templates.js';
+import { validConfig } from './analyze-fixture.js';
+import { readLayout } from './layouts-loader.js';
+
+const IDEA_MD = 'spec/documents/idea.md';
+const ARCHITECTURE_MD = 'spec/documents/architecture.md';
+
+// The real layouts and the real base manifest, with the description of each entry, as the API and the web read them.
+function templates(): GenerationTemplates {
+  const manifest = JSON.parse(readLayout('base/manifest.json')) as {
+    path: string;
+    layout: string;
+    description?: string;
+  }[];
+  return {
+    base: manifest.map((entry) => ({
+      path: entry.path,
+      layout: readLayout(entry.layout),
+      description: entry.description ?? '',
+    })),
+    pipeline: readLayout('claude-code/pipeline.md'),
+    flow: readLayout('claude-code/flow.md'),
+    agent: readLayout('claude-code/agent.md'),
+    rule: readLayout('claude-code/rule.md'),
+  };
+}
+
+const BRIEF: ProjectConfig = {
+  ...validConfig(),
+  name: 'Drive and Guide',
+  idea: 'An iPhone app for long road trips.',
+  architecture: 'Single iOS app. No backend.',
+  stack: { language: 'Swift', framework: 'SwiftUI', platform: 'iOS', buildTool: 'xcodebuild', testFramework: 'XCTest' },
+};
+
+function fileOf(config: ProjectConfig, path: string): PlannedFile {
+  const plan = planGeneration(config, templates());
+  if (!plan.ok) throw new Error('the configuration must plan');
+  const file = plan.files.find((planned) => planned.path === path);
+  if (file === undefined) throw new Error(`the plan has no ${path}`);
+  return file;
+}
+
+describe('F-16 AC-049 the output has the idea and the architecture of the project', () => {
+  it('F-16 AC-049 plans idea.md with the project name and the four idea headings', () => {
+    expect(fileOf(BRIEF, IDEA_MD).layout).toBe(
+      '# Drive and Guide\n\n## Problem\n\n## Users\n\n## Main features\n\n## Out of scope\n',
+    );
+  });
+
+  it('F-16 AC-049 plans architecture.md with the four headings and the stack written by code', () => {
+    expect(fileOf(BRIEF, ARCHITECTURE_MD).layout).toBe(
+      [
+        '# Drive and Guide architecture',
+        '',
+        '## Components',
+        '',
+        '## Stack',
+        '',
+        'The stack of the project:',
+        '- Language: Swift',
+        '- Framework: SwiftUI',
+        '- Platform: iOS',
+        '- Build tool: xcodebuild',
+        '- Test framework: XCTest',
+        '',
+        '## Data flow',
+        '',
+        '## Decisions',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('F-16 AC-049 leaves a blank stack part out of the stack list', () => {
+    const config: ProjectConfig = { ...BRIEF, stack: { language: 'Swift', buildTool: '  ' } };
+    expect(fileOf(config, ARCHITECTURE_MD).layout).toContain(
+      'The stack of the project:\n- Language: Swift\n\n## Data flow',
+    );
+  });
+
+  it('F-16 AC-049 gives each of the two files a description that says what to write from the brief', () => {
+    expect(fileOf(BRIEF, IDEA_MD).description).toMatch(/^The idea of the project, from the brief's idea\./);
+    expect(fileOf(BRIEF, ARCHITECTURE_MD).description).toMatch(
+      /^The architecture of the project, from the brief's architecture and stack\./,
+    );
+  });
+
+  it('F-16 AC-049 a reply without one of the idea headings fails the reply check (negative case)', () => {
+    const file = fileOf(BRIEF, IDEA_MD);
+    const findings = checkReply(
+      { files: [file] },
+      new Map([
+        [
+          IDEA_MD,
+          '# Drive and Guide\n\n## Problem\n\nLong trips.\n\n## Users\n\nDrivers.\n\n## Main features\n\n- Route\n',
+        ],
+      ]),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.path).toBe(IDEA_MD);
+    expect(findings[0]?.message).toContain('## Out of scope');
+  });
+});
+
+describe('F-16 AC-050 CLAUDE.md names the project, its documents and its stack', () => {
+  it('F-16 AC-050 has a Project section with the name, the links and the stack', () => {
+    const text = fileOf(BRIEF, 'CLAUDE.md').layout;
+    expect(text).toContain(
+      [
+        '## Project',
+        '',
+        'Project name: Drive and Guide. The idea is in `spec/documents/idea.md` and the architecture in `spec/documents/architecture.md`. The stack:',
+        '- Language: Swift',
+      ].join('\n'),
+    );
+  });
+
+  it('F-16 AC-050 asks the model for a short summary of the project from the brief', () => {
+    expect(fileOf(BRIEF, 'CLAUDE.md').description).toContain('start with a short summary of the project');
+  });
+
+  it('F-16 AC-050 names a project with no name "Unnamed project" (negative case)', () => {
+    const config: ProjectConfig = { ...BRIEF, name: '  ' };
+    expect(fileOf(config, 'CLAUDE.md').layout).toContain('Project name: Unnamed project.');
+    expect(fileOf(config, IDEA_MD).layout.startsWith('# Unnamed project\n')).toBe(true);
+  });
+
+  it('F-16 AC-050 the other base files have no description', () => {
+    expect(fileOf(BRIEF, 'spec/documents/process.md').description).toBe('');
+  });
+});

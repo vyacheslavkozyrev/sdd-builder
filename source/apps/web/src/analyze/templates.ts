@@ -26,7 +26,7 @@ export function layoutText(relative: string): string {
 }
 
 // The base manifest is data in the repository; a malformed one is a programmer error and throws.
-export function baseEntries(manifestText: string): { path: string; layout: string }[] {
+export function baseEntries(manifestText: string): { path: string; layout: string; description: string }[] {
   const parsed: unknown = JSON.parse(manifestText);
   if (!Array.isArray(parsed)) {
     throw new Error('base/manifest.json must be a JSON array');
@@ -35,11 +35,14 @@ export function baseEntries(manifestText: string): { path: string; layout: strin
     if (typeof entry !== 'object' || entry === null) {
       throw new Error('base/manifest.json holds an entry that is not an object');
     }
-    const { path, layout } = entry as Record<string, unknown>;
+    const { path, layout, description } = entry as Record<string, unknown>;
     if (typeof path !== 'string' || typeof layout !== 'string') {
       throw new Error('base/manifest.json entries need a string path and a string layout');
     }
-    return { path, layout };
+    if (description !== undefined && typeof description !== 'string') {
+      throw new Error('base/manifest.json entries need a string description when they have one');
+    }
+    return { path, layout, description: description ?? '' };
   });
 }
 
@@ -49,6 +52,7 @@ export function loadGenerationTemplates(): GenerationTemplates {
   const base = baseEntries(layoutText('base/manifest.json')).map((entry) => ({
     path: entry.path,
     layout: layoutText(entry.layout),
+    description: entry.description,
   }));
   return {
     base,

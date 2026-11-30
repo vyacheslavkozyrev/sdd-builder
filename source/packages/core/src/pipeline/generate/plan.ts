@@ -88,7 +88,7 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
   const source = file.source;
   switch (source.kind) {
     case 'base':
-      return planned(file.path, renderLayout(source.layout, baseValues(config), file.path), '', []);
+      return planned(file.path, renderLayout(source.layout, baseValues(config), file.path), source.description, []);
     case 'pipeline':
       return planned(file.path, renderLayout(templates.pipeline, pipelineValues(config.pipeline), file.path), '', []);
     case 'flow':

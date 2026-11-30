@@ -4,6 +4,8 @@
 export interface BaseTemplate {
   readonly path: string;
   readonly layout: string;
+  // What the model writes in the file, from the manifest (F-16, AC-049 and AC-050); none when the manifest gives none.
+  readonly description?: string;
 }
 
 export interface GenerationTemplates {

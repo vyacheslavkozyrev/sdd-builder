@@ -312,7 +312,9 @@ describe('F-04 AC-038 the base values are the lists and the process diagram, a p
       'commandList',
       'processDiagram',
       'processFlows',
+      'projectName',
       'ruleList',
+      'stackList',
     ]);
     expect(values['processDiagram']).toBe('flowchart\nF1["build"]');
   });

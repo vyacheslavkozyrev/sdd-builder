@@ -39,12 +39,17 @@ function readLayout(root: string, layout: string): string {
 
 function readManifest(root: string): BaseTemplate[] {
   const entries = parseManifest(readLayout(root, MANIFEST), join(root, MANIFEST));
-  return entries.map((entry) => ({ path: entry.path, layout: readLayout(root, entry.layout) }));
+  return entries.map((entry) => ({
+    path: entry.path,
+    layout: readLayout(root, entry.layout),
+    description: entry.description ?? '',
+  }));
 }
 
 interface ManifestEntry {
   readonly path: string;
   readonly layout: string;
+  readonly description?: string;
 }
 
 function parseManifest(text: string, path: string): ManifestEntry[] {
@@ -55,7 +60,7 @@ function parseManifest(text: string, path: string): ManifestEntry[] {
     throw new Error(`Invalid template manifest ${path}: ${reason(error)}`, { cause: error });
   }
   if (!Array.isArray(parsed) || !parsed.every(isManifestEntry)) {
-    throw new Error(`Invalid template manifest ${path}: expected a list of { path, layout } strings`);
+    throw new Error(`Invalid template manifest ${path}: expected a list of { path, layout, description? } strings`);
   }
   return parsed;
 }
@@ -65,8 +70,14 @@ function isManifestEntry(value: unknown): value is ManifestEntry {
     return false;
   }
   const entry = value as Record<string, unknown>;
-  const { path, layout } = entry;
-  return typeof path === 'string' && path !== '' && typeof layout === 'string' && layout !== '';
+  const { path, layout, description } = entry;
+  return (
+    typeof path === 'string' &&
+    path !== '' &&
+    typeof layout === 'string' &&
+    layout !== '' &&
+    (description === undefined || typeof description === 'string')
+  );
 }
 
 function reason(error: unknown): string {

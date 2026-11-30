@@ -69,8 +69,16 @@ function configWith(flows: readonly Flow[], rules: readonly Rule[]): ProjectConf
 function planOf(config: ProjectConfig, templates: GenerationTemplates): GeneratedPlan {
   const result = planGeneration(config, templates);
   if (!result.ok) throw new Error(`the config has ${result.problems.length} blocker(s)`);
-  return { files: result.files };
+  return { brief: result.brief, files: result.files };
 }
+
+// The brief of a config that has no name, idea, architecture or stack.
+const EMPTY_BRIEF: GeneratedPlan['brief'] = {
+  name: '',
+  idea: '',
+  architecture: '',
+  stack: { language: '', framework: '', platform: '', buildTool: '', testFramework: '' },
+};
 
 function pathsOf(plan: GeneratedPlan): string[] {
   return plan.files.map((file) => file.path);
@@ -335,6 +343,7 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
   it('returns the expected plan twice from the same data', () => {
     const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], []);
     const expected: GeneratedPlan = {
+      brief: EMPTY_BRIEF,
       files: [
         {
           path: '.claude/agents/build-agent.md',
@@ -361,5 +370,53 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
 
     expect(planOf(config, TEMPLATES)).toEqual(expected);
     expect(planOf(config, TEMPLATES)).toEqual(expected);
+  });
+});
+
+describe('F-16 AC-048 the plan carries the brief of the project', () => {
+  it('F-16 AC-048 gives the name, idea, architecture and stack of the config as typed', () => {
+    const config: ProjectConfig = {
+      ...validConfig(),
+      name: 'Drive and Guide',
+      idea: 'An iPhone app for long road trips.',
+      architecture: 'Single iOS app.\nNo backend.',
+      stack: {
+        language: 'Swift',
+        framework: 'SwiftUI',
+        platform: 'iOS',
+        buildTool: 'xcodebuild',
+        testFramework: 'XCTest',
+      },
+    };
+    expect(planOf(config, TEMPLATES).brief).toEqual({
+      name: 'Drive and Guide',
+      idea: 'An iPhone app for long road trips.',
+      architecture: 'Single iOS app.\nNo backend.',
+      stack: {
+        language: 'Swift',
+        framework: 'SwiftUI',
+        platform: 'iOS',
+        buildTool: 'xcodebuild',
+        testFramework: 'XCTest',
+      },
+    });
+  });
+
+  it('F-16 AC-048 gives an empty value for each part the config does not have', () => {
+    expect(planOf(validConfig(), TEMPLATES).brief).toEqual(EMPTY_BRIEF);
+    const partial: ProjectConfig = { ...validConfig(), stack: { language: 'Swift' } };
+    expect(planOf(partial, TEMPLATES).brief.stack).toEqual({ ...EMPTY_BRIEF.stack, language: 'Swift' });
+  });
+
+  it('F-16 AC-048 refuses a config with a blocker without a brief (negative case)', () => {
+    const config: ProjectConfig = {
+      ...validConfig(),
+      name: 'X',
+      rules: [],
+      pipeline: { ...validConfig().pipeline, flows: [] },
+    };
+    const result = planGeneration(config, TEMPLATES);
+    expect(result.ok).toBe(false);
+    expect(result).not.toHaveProperty('brief');
   });
 });

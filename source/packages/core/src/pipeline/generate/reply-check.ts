@@ -25,7 +25,7 @@ const OWN_REFERENCES: readonly { readonly term: string; readonly pattern: RegExp
   { term: 'source/packages/core', pattern: /source\/packages\/core(?![\w-])/ },
 ];
 
-export function checkReply(plan: GeneratedPlan, reply: ReadonlyMap<string, unknown>): ReplyFinding[] {
+export function checkReply(plan: Pick<GeneratedPlan, 'files'>, reply: ReadonlyMap<string, unknown>): ReplyFinding[] {
   const findings: ReplyFinding[] = [];
   const planned = new Set(plan.files.map((file) => file.path));
   for (const file of plan.files) {

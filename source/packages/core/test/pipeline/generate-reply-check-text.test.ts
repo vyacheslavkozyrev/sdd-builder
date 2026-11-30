@@ -8,7 +8,7 @@ function file(path: string, layout = `layout of ${path}`): PlannedFile {
 }
 
 const DOC_LAYOUT = '# Project\n\n## Goal\n\nText.\n\n### Detail\n\n## Rules\n';
-const PLAN: GeneratedPlan = {
+const PLAN: Pick<GeneratedPlan, 'files'> = {
   files: [file('CLAUDE.md', DOC_LAYOUT), file('.claude/commands/pipeline.md'), file('.claude/rules/general.md')],
 };
 
@@ -68,7 +68,7 @@ describe('F-04 reply check of the text', () => {
   });
 
   it('F-04 AC-030 does not require headings of a layout that is not Markdown', () => {
-    const plan: GeneratedPlan = { files: [file('config.json', '## not a heading here')] };
+    const plan: Pick<GeneratedPlan, 'files'> = { files: [file('config.json', '## not a heading here')] };
     expect(checkReply(plan, replyOf([['config.json', '{"a": 1}']]))).toEqual([]);
   });
 

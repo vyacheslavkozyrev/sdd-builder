@@ -397,6 +397,25 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 
 ---
 
+### US-026: The generated project is written from the brief (owner review, 2026-11-30)
+
+**As a** user
+**I want to** find my idea, architecture and stack in the generated project, and rule files that are real working rules
+**So that** Claude Code works on this project, not on a generic one, and the rules say more than what I typed
+
+**Requirements:** R-16-27
+
+Owner decisions (2026-11-30): the model expands the idea and the architecture under fixed headings; a rule file is expanded from the typed rule; the brief goes to the model as context for every file.
+
+#### Acceptance Criteria
+
+- [ ] AC-048 `[auto]`: the generation plan carries the brief (name, idea, architecture and stack, each '' when missing), the generation request sends it before the files, and the prompt tells the model to write every file for that project, to name its stack where a file builds, tests or runs the project, and to add no fact the brief does not support.
+- [ ] AC-049 `[auto]`: the output has `spec/documents/idea.md` (headings Problem, Users, Main features, Out of scope) and `spec/documents/architecture.md` (headings Components, Stack, Data flow, Decisions). The Stack section lists the stack from the config, written by code; each file has a description from the manifest that tells the model what to write. A reply without one of these headings fails the reply check.
+- [ ] AC-050 `[auto]`: `CLAUDE.md` has a Project section with the project's name, its stack, and links to `spec/documents/idea.md` and `spec/documents/architecture.md`; its description asks the model for a short summary of the project from the brief.
+- [ ] AC-051 `[auto]`: a rule file's layout has the rule's title and the headings Scope, Rules and Examples, and its description is the typed rule. The prompt tells the model to turn that description into a working rule for the project's stack, keeping every point of it and adding nothing that contradicts it. A reply without one of these headings fails the reply check.
+
+---
+
 ## Requirement Coverage
 
 | Requirement | Covered by |
@@ -427,3 +446,4 @@ Every automated test names the feature and criterion it covers (`F-16 AC-003`).
 | R-16-24 — the stepper moves and shows what needs attention | AC-043, AC-044 |
 | R-16-25 — a link to an unreached block or an End is forward | AC-045, AC-046 |
 | R-16-26 — a route where two branches join is forward | AC-047 |
+| R-16-27 — the generated project is written from the brief | AC-048, AC-049, AC-050, AC-051 |

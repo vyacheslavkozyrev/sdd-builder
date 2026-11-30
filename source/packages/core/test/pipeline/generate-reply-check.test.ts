@@ -6,7 +6,7 @@ function file(path: string): PlannedFile {
   return { path, layout: `layout of ${path}`, description: '', ruleTags: [] };
 }
 
-const PLAN: GeneratedPlan = { files: [file('CLAUDE.md'), file('.claude/commands/pipeline.md')] };
+const PLAN: Pick<GeneratedPlan, 'files'> = { files: [file('CLAUDE.md'), file('.claude/commands/pipeline.md')] };
 
 function replyOf(entries: readonly (readonly [string, unknown])[]): Map<string, unknown> {
   return new Map(entries);

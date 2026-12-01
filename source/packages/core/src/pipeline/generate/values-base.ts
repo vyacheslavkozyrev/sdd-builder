@@ -7,7 +7,7 @@ import { inlineText, linesOf } from './values-text.js';
 
 // The values of the base layouts (F-04, AC-037, AC-038): the process, the commands, the agents and the rules of the
 // project, each as a list built in code, one line per item, empty when there are none, and the Mermaid process diagram
-// (F-05, AC-030 to AC-033). The project's name and its stack list (F-16, AC-049 and AC-050) come from the brief. A base layout writes each of them at the end of a line, as the flow and pipeline layouts
+// (F-05, AC-030 to AC-033), and one Phase Status row per flow for the progress template (F-16, AC-054). The project's name and its stack list (F-16, AC-049 and AC-050) come from the brief. A base layout writes each of them at the end of a line, as the flow and pipeline layouts
 // do. The values are a pure function of the config: the same config always gives the same text, and the items come in
 // the order of the config (flows in the order of their `next` links, agents in the order of their flows).
 export function baseValues(config: ProjectConfig): Record<string, string> {
@@ -19,6 +19,7 @@ export function baseValues(config: ProjectConfig): Record<string, string> {
     stackList: linesOf(stackLines(config.stack ?? {})),
     processDiagram: processDiagram(config.pipeline),
     processFlows: linesOf(flowChain(flows).map((flow) => processItem(flow, config.rules))),
+    phaseRows: linesOf(flowChain(flows).map(phaseRow)),
     commandList: linesOf([
       item('`.claude/commands/pipeline.md`', ''),
       ...flows.map((flow) => item(`\`.claude/commands/${flowFileName(flow)}.md\``, '')),
@@ -69,6 +70,17 @@ function processItem(flow: Flow, rules: readonly Rule[]): string {
   const conditions = text('flowConditions') === '' ? [] : text('flowConditions').slice(1).split('\n');
   const indented = conditions.map((line) => `  ${line}`);
   return [item(label, summary), ...(indented.length === 0 ? [] : ['  Conditions:', ...indented])].join('\n');
+}
+
+// One row of the Phase Status table of the progress template (F-16, AC-054): the flow's name and command, Pending, no
+// date, and a note when the process stops for approval at the end of the flow. A pipe in the name is escaped, so the
+// name stays one cell.
+const PHASE_APPROVAL_NOTE = "Stops for the person's approval at its end";
+
+function phaseRow(flow: Flow): string {
+  const name = inlineText(flow.name).replace(/\|/g, '\\|');
+  const note = flow.approval ? PHASE_APPROVAL_NOTE : '';
+  return `| ${name} (\`/${flowFileName(flow)}\`) | ⏳ Pending |  | ${note} |`;
 }
 
 // One list item: a bullet with its label, and its text after a colon when the text is not empty.

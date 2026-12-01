@@ -1,10 +1,10 @@
 # Implementation Plan — [Feature name] ([feature id])
 
-Each task is **one implement → review → test → commit cycle** and produces exactly one commit. Rules for tasks:
+## How a task runs
 
-- **Small:** about 50–200 changed lines, one clear purpose.
-- **Green:** the repository builds and all tests pass after the task.
-- **Tests travel with the code:** in the same task.
+Rules for tasks:
+
+- **Small:** one clear purpose.
 - **Ordered:** a task never depends on a later task.
 - **Traceable:** each task names the acceptance criteria it covers.
 

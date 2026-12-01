@@ -310,6 +310,7 @@ describe('F-04 AC-038 the base values are the lists and the process diagram, a p
     expect(Object.keys(values).sort()).toEqual([
       'agentList',
       'commandList',
+      'phaseRows',
       'processDiagram',
       'processFlows',
       'projectName',

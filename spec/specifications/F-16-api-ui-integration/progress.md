@@ -236,7 +236,7 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ### Amendment — 2026-11-30 (owner review: every generated file extends the user's input)
 **Changed**: stories.md gains US-027 (AC-052 to AC-055, R-16-28); plan.md gains T037 to T040. The model gets the whole process; code-written facts are checked in the reply; `process.md` gains prose per flow; the spec templates follow the user's pipeline; the output gains `spec/documents/features.md` (architecture.md §3, templates/README.md).
 **Reason**: the owner reviewed a generated project: generation must take the user's input and extend it with the model. The process, commands and agents mostly repeated the typed text, `progress.md` and `plan.md` carried SDDBuilder's own process (Research, UX, Verify; implement → review → test → commit), and the writer agent named a feature list the output did not have.
-**Impact**: Build reopens for T037 to T040; Verify re-runs.
+**Impact**: Build reopens for T037 to T040; Verify re-runs. F-05 tests change with T039: the progress template's Phase Status comes from `phaseRows` (AC-026), and the plan template gains the heading How a task runs (AC-028).
 ```
 
 ```

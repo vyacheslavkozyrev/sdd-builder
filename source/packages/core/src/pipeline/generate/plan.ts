@@ -123,8 +123,16 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
 }
 
 // The placeholders whose values are facts of the user's input written by code (F-16, AC-053): the flow list and the
-// diagram of the process, the stack list, the steps of a flow's command and the flow list of the pipeline command.
-const FIXED_VALUES: readonly string[] = ['processFlows', 'processDiagram', 'stackList', 'flowSteps', 'pipelineFlows'];
+// diagram of the process, the stack list, the steps of a flow's command, the flow list of the pipeline command and the
+// phase rows of the progress template (F-16, AC-054).
+const FIXED_VALUES: readonly string[] = [
+  'processFlows',
+  'processDiagram',
+  'stackList',
+  'flowSteps',
+  'pipelineFlows',
+  'phaseRows',
+];
 
 // The fixed texts of a layout: the value of each FIXED_VALUES placeholder the layout uses, in layout order, without the
 // line break it starts with; an empty value is no text.

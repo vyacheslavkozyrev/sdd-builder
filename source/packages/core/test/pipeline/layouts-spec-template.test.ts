@@ -24,7 +24,7 @@ const SPEC_TEMPLATE: readonly {
   {
     path: 'spec/specifications/F-00-template/plan.md',
     layout: 'base/spec-template/plan.md',
-    headings: ['## Tasks', '## Rationale', '## Layer Tags'],
+    headings: ['## How a task runs', '## Tasks', '## Rationale', '## Layer Tags'],
   },
   {
     path: 'spec/specifications/F-00-template/progress.md',
@@ -67,7 +67,11 @@ function readManifest(): ManifestEntry[] {
 
 // The real layouts and the real base manifest, as the caller passes them to the generator.
 function templates(): GenerationTemplates {
-  const base: BaseTemplate[] = readManifest().map((entry) => ({ path: entry.path, layout: readLayout(entry.layout) }));
+  const base: BaseTemplate[] = readManifest().map((entry) => ({
+    path: entry.path,
+    layout: readLayout(entry.layout),
+    description: (entry as { description?: string }).description ?? '',
+  }));
   return {
     base,
     pipeline: readLayout('claude-code/pipeline.md'),
@@ -102,7 +106,8 @@ describe('F-05 layouts: the base manifest lists the three spec template files', 
   it('F-05 AC-026 plans each spec template file with the text of its layout', () => {
     for (const expected of SPEC_TEMPLATE) {
       const file = plannedFile(expected.path);
-      expect(file.layout).toBe(readLayout(expected.layout));
+      const phaseRows = '\n| Build (`/build`) | ⏳ Pending |  |  |';
+      expect(file.layout).toBe(readLayout(expected.layout).replace('{{phaseRows}}', phaseRows));
     }
   });
 });
@@ -166,5 +171,65 @@ describe('F-05 layouts: the spec template files are self-contained', () => {
       const text = plannedFile(expected.path).layout;
       expect(text, expected.path).not.toMatch(/SDDBuilder|source\/|F-\d\d/);
     }
+  });
+});
+
+describe('F-16 AC-054 the spec templates follow the pipeline', () => {
+  const PROGRESS = 'spec/specifications/F-00-template/progress.md';
+  const PLAN = 'spec/specifications/F-00-template/plan.md';
+
+  function withFlows(): ProjectConfig {
+    const config = validConfig();
+    const [flow] = config.pipeline.flows;
+    if (flow === undefined) throw new Error('the fixture has a flow');
+    const { next: _next, ...last } = flow;
+    const second = { ...last, id: 'f2', index: 1, name: 'ship | it', approval: true };
+    const first = { ...flow, approval: false, next: 'f2' };
+    const blocks = second.blocks.map((block) => ({ ...block, id: `f2-${block.id}` }));
+    const linkedBlocks = blocks.map((block) =>
+      'next' in block && block.next !== undefined ? { ...block, next: `f2-${block.next}` } : block,
+    );
+    const named = linkedBlocks.map((block) => (block.kind === 'agent' ? { ...block, name: 'shipper' } : block));
+    return { ...config, pipeline: { ...config.pipeline, flows: [first, { ...second, blocks: named }] } };
+  }
+
+  function fileIn(config: ProjectConfig, path: string): PlannedFile {
+    const file = planOf(config).find((planned) => planned.path === path);
+    if (file === undefined) throw new Error(`the plan has no ${path}`);
+    return file;
+  }
+
+  it('F-16 AC-054 the Phase Status of progress.md has one row per flow in run order, with the approval note', () => {
+    const rows = [
+      '| Build (`/build`) | ⏳ Pending |  |  |',
+      "| ship \\| it (`/ship-it`) | ⏳ Pending |  | Stops for the person's approval at its end |",
+    ];
+    const file = fileIn(withFlows(), PROGRESS);
+    expect(file.layout).toContain(`| ----- | ------ | ---- | ----- |\n${rows.join('\n')}\n`);
+    expect(file.fixed).toEqual([rows.join('\n')]);
+  });
+
+  it('F-16 AC-054 progress.md and plan.md hold no fixed text of another process (negative case)', () => {
+    for (const path of [PROGRESS, PLAN]) {
+      const layout = plannedFile(path).layout;
+      for (const text of [
+        'implement → review → test → commit',
+        'Research',
+        '| UX',
+        'Verify',
+        '`implemented`',
+        '`reviewed`',
+        '`tested`',
+      ]) {
+        expect(layout, `${path}: ${text}`).not.toContain(text);
+      }
+    }
+  });
+
+  it('F-16 AC-054 the descriptions tell the model to describe a task from the flows of the process', () => {
+    expect(plannedFile(PLAN).description).toContain('how one task goes through this process');
+    expect(plannedFile(PLAN).description).toContain('Name only the flows, agents and checks of the process.');
+    expect(plannedFile(PROGRESS).description).toContain('Keep the Phase Status rows as they are');
+    expect(plannedFile(PROGRESS).description).toContain('name the steps a task goes through in this process');
   });
 });

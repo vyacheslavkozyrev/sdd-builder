@@ -39,6 +39,9 @@ export interface PlannedFile {
   readonly ruleTags: readonly PlannedRuleTag[];
   // The texts that code writes from the user's input and the model keeps as they are (F-16, AC-053), in layout order.
   readonly fixed: readonly string[];
+  // The body the user wrote for the pipeline, the flow or the Agent block of the file, '' when none (F-16, AC-056). It is
+  // input for the model: the layouts do not copy it.
+  readonly body: string;
 }
 
 export interface PlannedStack {
@@ -97,9 +100,16 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
   const source = file.source;
   switch (source.kind) {
     case 'base':
-      return planned(file.path, source.layout, baseValues(config), source.description, []);
+      return planned(file.path, source.layout, baseValues(config), source.description, [], '');
     case 'pipeline':
-      return planned(file.path, templates.pipeline, pipelineValues(config.pipeline), '', []);
+      return planned(
+        file.path,
+        templates.pipeline,
+        pipelineValues(config.pipeline),
+        '',
+        [],
+        config.pipeline.body ?? '',
+      );
     case 'flow':
       return planned(
         file.path,
@@ -107,6 +117,7 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
         flowValues(source.flow, config.rules),
         source.flow.description ?? '',
         plannedTags(source.flow.ruleTags, config.rules),
+        source.flow.body,
       );
     case 'agent':
       return planned(
@@ -115,10 +126,11 @@ function planFile(file: ListedFile, config: ProjectConfig, templates: Generation
         agentValues(source.block, config.rules),
         source.block.description,
         plannedTags(source.block.ruleTags, config.rules),
+        source.block.body ?? '',
       );
     case 'rule':
       // The typed rule is the description: the model expands it under the headings of the layout (F-16, AC-051).
-      return planned(file.path, templates.rule, ruleValues(source.rule), source.rule.text, []);
+      return planned(file.path, templates.rule, ruleValues(source.rule), source.rule.text, [], '');
   }
 }
 
@@ -157,6 +169,7 @@ function planned(
   values: Readonly<Record<string, string>>,
   description: string,
   ruleTags: readonly PlannedRuleTag[],
+  body: string,
 ): PlannedFile {
   return {
     path,
@@ -164,5 +177,6 @@ function planned(
     description,
     ruleTags: ruleTags.map((tag) => ({ ...tag })),
     fixed: fixedTexts(layout, values),
+    body: body.trim() === '' ? '' : body,
   };
 }

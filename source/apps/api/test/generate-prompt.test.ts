@@ -17,6 +17,7 @@ function plannedFile(
     description: `The description of ${path}.`,
     ruleTags: [{ ruleFile: 'style-guide', index: 0 }],
     fixed: [],
+    body: '',
     ...extra,
   };
 }
@@ -82,6 +83,7 @@ describe('F-15 AC-015 generation request', () => {
       description: 'The description of CLAUDE.md.',
       ruleTags: [{ ruleFile: 'style-guide', index: 0 }],
       fixed: [],
+      body: '',
     });
     expect(parsed.files[2]).toEqual({
       path: '.claude/agents/review.md',
@@ -89,6 +91,7 @@ describe('F-15 AC-015 generation request', () => {
       description: '',
       ruleTags: [],
       fixed: [],
+      body: '',
     });
   });
 
@@ -269,11 +272,25 @@ describe('F-16 AC-053 the generation request carries the fixed texts', () => {
       files: [plannedFile('.claude/commands/specify.md', { fixed: [steps] })],
     });
     const parsed = JSON.parse(request.content) as { files: Record<string, unknown>[] };
-    expect(Object.keys(parsed.files[0] ?? {})).toEqual(['path', 'layout', 'description', 'ruleTags', 'fixed']);
+    expect(Object.keys(parsed.files[0] ?? {})).toEqual(['path', 'layout', 'description', 'ruleTags', 'fixed', 'body']);
     expect(parsed.files[0]?.fixed).toEqual([steps]);
   });
 
   it('F-16 AC-053 the prompt says to keep each fixed text as given', () => {
     expect(GENERATION_PROMPT).toContain('Keep each "fixed" text of a file exactly as given, line for line');
+  });
+});
+
+describe('F-16 AC-056 the body is input for the model', () => {
+  it('F-16 AC-056 each file of the content has its body last, as typed', () => {
+    const body = 'Read the plan.\nThen build.';
+    const request = generationRequest({ ...plan, files: [plannedFile('.claude/agents/builder.md', { body })] });
+    const parsed = JSON.parse(request.content) as { files: Record<string, unknown>[] };
+    expect(parsed.files[0]?.body).toBe(body);
+  });
+
+  it('F-16 AC-056 the prompt says to write from the description and the body, without copying the body', () => {
+    expect(GENERATION_PROMPT).toContain("A file's description and body are input: write the file from both");
+    expect(GENERATION_PROMPT).toContain('Do not copy the body word for word.');
   });
 });

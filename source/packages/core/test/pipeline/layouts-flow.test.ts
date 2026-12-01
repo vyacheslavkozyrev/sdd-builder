@@ -110,12 +110,11 @@ function section(text: string, heading: string): string[] {
 }
 
 describe('F-05 layouts: the flow command layout', () => {
-  it('F-05 AC-006 writes the flow name as the title, its description under Purpose, and its body as Context with the line breaks kept', () => {
+  it('F-05 AC-006 and F-16 AC-056 write the flow name as the title, its description under Purpose, and an empty Context for the model', () => {
     const body = 'First line.\n\nSecond line,\n  indented.';
     const text = render(flowOf({ name: 'Build the thing', description: 'Builds the project.', body }));
-    expect(text).toContain(
-      '# Build the thing\n\n## Purpose\n\nBuilds the project.\n\n## Context\n\nFirst line.\n\nSecond line,\n  indented.\n\n## Arguments',
-    );
+    expect(text).toContain('# Build the thing\n\n## Purpose\n\nBuilds the project.\n\n## Context\n\n## Arguments');
+    expect(text).not.toContain('First line.');
   });
 
   it('F-05 AC-006 writes the description in the frontmatter as a quoted YAML string, escaping a quote and keeping `: ` inside it, and as plain text under Purpose', () => {
@@ -302,8 +301,6 @@ describe('F-05 layouts: the flow command layout', () => {
         'Builds the project.',
         '',
         '## Context',
-        '',
-        'Runs the build agent.',
         '',
         '## Arguments',
         'No arguments',

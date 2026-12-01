@@ -7,7 +7,9 @@ description: {{agentDescription}}{{agentModel}}{{agentTools}}
 
 ## Purpose
 
-{{agentPurpose}}{{agentBody}}
+{{agentPurpose}}
+
+## Instructions
 
 ## Arguments{{agentArguments}}
 

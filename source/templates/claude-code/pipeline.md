@@ -6,7 +6,7 @@ description: {{pipelineDescriptionYaml}}{{pipelineModel}}{{pipelineTools}}
 
 ## Purpose
 
-{{pipelineDescription}}{{pipelineBody}}
+{{pipelineDescription}}
 
 ## Arguments{{pipelineArguments}}
 

@@ -22,8 +22,11 @@ export const GENERATION_PROMPT = [
   'and its numbered "steps"; and its "rules", each with its "file", "title" and "text". "files" is a list of the files to',
   'write, in order. Each file has',
   '"path" (the file path), "layout" (the template the file follows, with its values filled in), "description" (what',
-  'the file is for, from the process; empty when it has none), "ruleTags" (the project rules that apply to the file) and',
-  '"fixed" (texts the layout holds that are written from the user\'s input).',
+  'the file is for, from the process; empty when it has none), "ruleTags" (the project rules that apply to the file),',
+  '"fixed" (texts the layout holds that are written from the user\'s input) and "body" (what the user wrote about how the',
+  'flow, agent or pipeline of the file works; empty when there is none).',
+  "A file's description and body are input: write the file from both, in your own words for this project, and keep",
+  'every point of them. Do not copy the body word for word.',
   'Write the text of every file in the list, following its layout and its description and keeping to the rules it names.',
   'Write every file for this project: use the brief, and name its stack where a file builds, tests or runs the',
   'project. Add no fact about the project that the brief does not support.',
@@ -69,7 +72,7 @@ function oneLine(text: string): string {
 }
 
 // The keys are written in the order given here: brief, then process, then files. The brief has name, idea, architecture and stack
-// (language, framework, platform, buildTool, testFramework); a file has path, layout, description, ruleTags and fixed; a rule
+// (language, framework, platform, buildTool, testFramework); a file has path, layout, description, ruleTags, fixed and body; a rule
 // tag has ruleFile then index.
 function planContent(plan: GeneratedPlan): string {
   const brief = briefContent(plan.brief);
@@ -79,6 +82,7 @@ function planContent(plan: GeneratedPlan): string {
     description: file.description,
     ruleTags: file.ruleTags.map((tag) => ({ ruleFile: tag.ruleFile, index: tag.index })),
     fixed: [...file.fixed],
+    body: file.body,
   }));
   return JSON.stringify({ brief, process: processContent(plan.process), files }, null, 2);
 }

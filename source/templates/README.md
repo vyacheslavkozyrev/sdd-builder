@@ -14,7 +14,7 @@ Layouts are text with `{{name}}` placeholders. F-05 adds them to this folder; `s
 - A whole-line value (a list, a frontmatter line, a section or a paragraph of the body) starts with its own line break. It is empty when it has no lines. These are `flowArguments`, `flowArtifacts`, `flowBody`, `flowSteps`, `flowConditions`, `flowApproval`, `pipelineModel`, `pipelineTools`, `pipelineBody`, `pipelineArguments`, `pipelineFlows`, `agentModel`, `agentTools`, `agentBody`, `agentArguments`, `ruleText`, `processFlows`, `commandList`, `agentList`, `ruleList` and `stackList`.
 - Write such a placeholder right after the text it follows on its line, with no line break after it, so an empty value leaves no blank line. Several of them may follow each other on one line: the `description:` line of `pipeline.md` ends with `pipelineModel` and `pipelineTools`, and the `## Arguments` line of `agent.md` ends with `agentArguments`. Each brings its own line break, and the line ends after the last one.
 - An inline value (`flowName`, `flowDescriptionYaml`, `flowRuleTags`, `pipelineName`, `pipelineDescriptionYaml`, `agentName`, `agentDescription`, `ruleTitle`, `projectName`) is written inside a sentence, a heading or a frontmatter line, never alone on a line. Its line breaks become spaces (`agentName` is a file-safe name, so it never holds one).
-- A description may stand alone on its own line under its heading (owner decision 2026-11-19, option a): `flowDescription`, `pipelineDescription` and `agentPurpose`. Their line breaks also become spaces. `flowDescription` and `pipelineDescription` are empty when there is no description (an agent always has one, since a blank agent description is refused). In `pipeline.md` and `agent.md` the body value follows the description on the same template line; it brings its own line break, so the description still stands on a line of its own.
+- A description may stand alone on its own line under its heading (owner decision 2026-11-19, option a): `flowDescription`, `pipelineDescription` and `agentPurpose`. Their line breaks also become spaces. `flowDescription` and `pipelineDescription` are empty when there is no description (an agent always has one, since a blank agent description is refused). A layout that writes a body value right after a description keeps the description on a line of its own, since the body value brings its own line break. The default layouts write no body: each planned file carries the body of its pipeline, flow or Agent block as input for the model (F-16 AC-056).
 - Two values are written on a line of their own and are not whole-line values: `agentRuleTags` under `## Rule tags`, and `processDiagram` inside the Mermaid fence. Neither starts with a line break. Both are never empty (`none` for no rule tags; a process always has a flow), so no blank line results.
 
 ## Value names
@@ -27,7 +27,7 @@ Flow command (`flow` layout):
 | `flowDescriptionYaml` | the flow's description as a double-quoted YAML string, for the `description:` frontmatter line; `""` if none |
 | `flowDescription` | the flow's description, standing alone under `## Purpose`; empty if none |
 | `flowRuleTags` | the file names of the flow's rule tags (each rule's file name without `.md`, F-16 AC-029), comma-separated in their order; `none` if there are none |
-| `flowBody` | the paragraph of the flow's body, under `## Context`, with its line breaks; empty when the body is blank or missing |
+| `flowBody` | the paragraph of the flow's body, with its line breaks; empty when the body is blank or missing. The default flow layout does not use it: the body goes to the model as input (F-16 AC-056) |
 | `flowArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
 | `flowArtifacts` | each artifact as a level 3 heading with its label and its template text; `No artifacts` when the flow has none |
 | `flowSteps` | every block of the flow's route, in walk order: the Start first, the End last; one numbered line per block, a Condition with its true and false routes as sub-lines |
@@ -43,7 +43,7 @@ Pipeline command (`pipeline` layout):
 | `pipelineDescription` | the pipeline's description, standing alone under `## Purpose` |
 | `pipelineModel` | the frontmatter line `model: …`; empty if none |
 | `pipelineTools` | the frontmatter line `tools: …`, the list quoted when YAML would break on a tool name; empty if none |
-| `pipelineBody` | the paragraph of the pipeline's body, under `## Purpose`; empty when the body is blank or missing |
+| `pipelineBody` | the paragraph of the pipeline's body; empty when the body is blank or missing. The default pipeline layout does not use it (F-16 AC-056) |
 | `pipelineArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
 | `pipelineFlows` | one numbered line per flow, in the order of the `next` links from the first flow, with its command (Run `/<flow file name>`) and, when it has one, its description; a flow with approval on is followed by its own numbered line that stops for the person (the last flow's line says the approval is at the end of the process) |
 
@@ -56,7 +56,7 @@ Agent file (`agent` layout):
 | `agentPurpose` | the agent's description as plain text, standing alone under `## Purpose` (no quotes) |
 | `agentModel` | the frontmatter line `model: …`; empty if none |
 | `agentTools` | the frontmatter line `tools: …`, the list quoted when YAML would break on a tool name; empty if none |
-| `agentBody` | the `## Instructions` heading and the paragraph of the agent's body; empty when the body is blank or missing |
+| `agentBody` | the `## Instructions` heading and the paragraph of the agent's body; empty when the body is blank or missing. The default agent layout does not use it: it has its own `## Instructions` heading, and the model writes the instructions from the description and the body (F-16 AC-056) |
 | `agentArguments` | one line per argument, with its name and whether it is required (the GUID id is not written); `No arguments` when there are none |
 | `agentRuleTags` | the file names of the agent's rule tags (each rule's file name without `.md`), comma-separated in their order, under `## Rule tags`; `none` if there are none |
 

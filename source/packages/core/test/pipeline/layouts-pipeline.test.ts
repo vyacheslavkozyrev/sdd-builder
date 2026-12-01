@@ -222,11 +222,10 @@ describe('F-05 layouts: the pipeline command layout', () => {
     expect(text.split('\n').slice(0, 5)).toEqual(['---', DESCRIPTION_LINE, 'model: sonnet', 'tools: Bash', '---']);
   });
 
-  it('F-05 AC-005 writes the body under Purpose only when the pipeline has a body', () => {
+  it('F-05 AC-005 and F-16 AC-056 write the description under Purpose and never copy the body', () => {
     const withBody = render(pipelineWith({ body: 'Runs the whole process for one feature.' }));
-    expect(withBody).toContain(
-      '## Purpose\n\nOne flow that builds the project.\n\nRuns the whole process for one feature.\n\n## Arguments',
-    );
+    expect(withBody).toContain('## Purpose\n\nOne flow that builds the project.\n\n## Arguments');
+    expect(withBody).not.toContain('Runs the whole process for one feature.');
     const withoutBody = render(validConfig().pipeline);
     expect(withoutBody).toContain('## Purpose\n\nOne flow that builds the project.\n\n## Arguments');
   });

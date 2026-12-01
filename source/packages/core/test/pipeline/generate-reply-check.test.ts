@@ -3,7 +3,7 @@ import type { GeneratedPlan, PlannedFile } from '../../src/pipeline/generate/pla
 import { checkReply } from '../../src/pipeline/generate/reply-check.js';
 
 function file(path: string): PlannedFile {
-  return { path, layout: `layout of ${path}`, description: '', ruleTags: [], fixed: [] };
+  return { path, layout: `layout of ${path}`, description: '', ruleTags: [], fixed: [], body: '' };
 }
 
 const PLAN: Pick<GeneratedPlan, 'files'> = { files: [file('CLAUDE.md'), file('.claude/commands/pipeline.md')] };

@@ -4,7 +4,7 @@ import type { GeneratedPlan, PlannedFile } from '../../src/pipeline/generate/pla
 import { checkReply } from '../../src/pipeline/generate/reply-check.js';
 
 function file(path: string, layout = `layout of ${path}`): PlannedFile {
-  return { path, layout, description: '', ruleTags: [], fixed: [] };
+  return { path, layout, description: '', ruleTags: [], fixed: [], body: '' };
 }
 
 const DOC_LAYOUT = '# Project\n\n## Goal\n\nText.\n\n### Detail\n\n## Rules\n';

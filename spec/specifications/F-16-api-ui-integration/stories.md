@@ -432,6 +432,7 @@ Owner decisions (2026-11-30): the model gets the brief and the whole pipeline fo
 - [ ] AC-053 `[auto]`: a planned file carries the texts that code writes and the model keeps as they are: the flow list and the diagram of `process.md`, the stack list of `architecture.md` and `CLAUDE.md`, the steps of a command and the flow list of the pipeline command. A reply that lacks one of them (line ends and trailing spaces aside) fails the reply check, and the prompt says so. `process.md` gains the heading "What each flow does", and its description asks the model, for each flow, what it is for in this project, what it reads and produces, and which agent does the work.
 - [ ] AC-054 `[auto]`: the spec templates follow the pipeline. The Phase Status of `progress.md` has one row per flow in the order of the run, and a flow with approval on says it stops for approval; there are no fixed Research, UX, Plan or Verify rows. `plan.md` and `progress.md` hold no fixed text of another process (no "implement → review → test → commit", no `implemented`, `reviewed` or `tested` steps); their descriptions tell the model to describe a task and its steps from the flows of the process.
 - [ ] AC-055 `[auto]`: the output has `spec/documents/features.md` with the headings Features and Order; its description asks the model for one feature per main feature of the idea (F-01, F-02 …) with its name, what it does and what it depends on, and for the order to build them in. `CLAUDE.md` links to it, and the stories template names it as the place of the feature entry.
+- [ ] AC-056 `[auto]`: a body the user wrote is input, not text to copy (owner decision 2026-11-30). The pipeline, flow and agent layouts do not copy the body: a flow's Context and an agent's Instructions are headings the model writes under. Each planned file carries the body of its pipeline, flow or Agent block (`''` for any other file or a blank body), sent with the file; the prompt tells the model to write the file from its description and body, keeping every point of them, without copying the body word for word.
 
 ---
 
@@ -466,4 +467,4 @@ Owner decisions (2026-11-30): the model gets the brief and the whole pipeline fo
 | R-16-25 — a link to an unreached block or an End is forward | AC-045, AC-046 |
 | R-16-26 — a route where two branches join is forward | AC-047 |
 | R-16-27 — the generated project is written from the brief | AC-048, AC-049, AC-050, AC-051 |
-| R-16-28 — every generated file extends the user's input | AC-052, AC-053, AC-054, AC-055 |
+| R-16-28 — every generated file extends the user's input | AC-052, AC-053, AC-054, AC-055, AC-056 |

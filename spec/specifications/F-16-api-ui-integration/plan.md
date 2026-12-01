@@ -70,6 +70,7 @@ Paths are relative to the repository root. Web tests live in `source/apps/web/te
 - [x] T038 [Core] [Templates] [API] A planned file carries its fixed texts (`fixed` in `PlannedFile`, from the values that code writes); the reply check refuses a reply that lacks one; `process.md` gains "What each flow does" with a manifest description. Tests `F-16 AC-053`. Covers AC-053
 - [x] T039 [Templates] [Core] The spec templates follow the pipeline: a `phaseRows` base value (one row per flow), no fixed text of another process in `plan.md` and `progress.md`, and manifest descriptions for both. Tests `F-16 AC-054`. Covers AC-054
 - [x] T040 [Templates] `spec/documents/features.md` base layout and description; `CLAUDE.md` and the stories template name it. Tests `F-16 AC-055`. Covers AC-055
+- [x] T041 [Templates] [Core] [API] The flow, agent and pipeline layouts no longer copy the body (an agent file always has `## Instructions`); `PlannedFile.body` carries it; the request sends it and the prompt says to write from description and body without copying. Tests `F-16 AC-056`; the F-05 AC-005, AC-006, AC-017, AC-020 and AC-023 tests change. Covers AC-056
 
 ## Rationale
 

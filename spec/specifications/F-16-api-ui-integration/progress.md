@@ -8,7 +8,7 @@
 | Specify  | ✅ Complete | 2026-11-24 | Approved by the user; 3 stories, 10 criteria: 4 `[auto]`, 6 `[device]` (the owner's checks in the browser with a real key) |
 | UX       | ➖ Not needed |  | No new screens: the analyze step is approved in F-13 |
 | Plan     | ✅ Complete | 2026-11-24 | Approved by the user; 2 tasks (T001 to T002); 10 criteria: 4 `[auto]` covered by T001, 6 `[device]` on the Verify checklist |
-| Build    | ✅ Complete |      | 40 of 40 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29, T033 to T040 on 2026-11-30) |
+| Build    | ✅ Complete |      | 41 of 41 tasks committed (T027 to T031 added by the UX review, T032 by an owner bug, 2026-11-29, T033 to T041 on 2026-11-30) |
 | Verify   | ⏳ Pending  |      | Criteria coverage and the manual checklist (the owner's end-to-end check) |
 
 Status values: ⏳ Pending · 🔄 In Progress · ✅ Complete · ➖ Optional / not needed · ⛔ Blocked
@@ -231,6 +231,13 @@ Scope check (`spec/documents/features.md` F-16): "the step sends the configurati
 ---
 
 ## Amendments
+
+```
+### Amendment — 2026-11-30 (owner decision: the body is input, not copied)
+**Changed**: stories.md gains AC-056 (R-16-28); plan.md gains T041. The flow, agent and pipeline layouts no longer write `flowBody`, `agentBody` or `pipelineBody` (the values stay for a custom layout); the body goes to the model with its file (architecture.md §3, templates/README.md).
+**Reason**: in a generated project each body was copied word for word and the model wrote around it. The owner wants the model to write every file from both the description and the body.
+**Impact**: T041 only. F-05 AC-005, AC-006, AC-017, AC-020 and AC-023 change: the body is no longer written under Purpose, Context or Instructions; an agent file always has an Instructions heading; a body with a `{{...}}` placeholder goes to the model as typed. Verify re-runs.
+```
 
 ```
 ### Amendment — 2026-11-30 (owner review: every generated file extends the user's input)

@@ -9,7 +9,7 @@ rules: {{flowRuleTags}}
 
 {{flowDescription}}
 
-## Context{{flowBody}}
+## Context
 
 ## Arguments{{flowArguments}}
 

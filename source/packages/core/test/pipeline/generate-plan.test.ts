@@ -374,6 +374,7 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
           description: 'Builds the project.',
           ruleTags: [],
           fixed: [],
+          body: '',
         },
         {
           path: '.claude/commands/build.md',
@@ -384,6 +385,7 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
           fixed: [
             '1. Start the flow.\n2. Run the agent `.claude/agents/build-agent.md`: Builds the project.\n3. End the flow, producing the artifact `out.md`.',
           ],
+          body: 'Runs the build agent.',
         },
         {
           path: '.claude/commands/pipeline.md',
@@ -391,8 +393,9 @@ describe('F-04 AC-036 the same fixture templates give the same plan in two runs'
           description: '',
           ruleTags: [],
           fixed: ['1. Run `/build`.'],
+          body: '',
         },
-        { path: 'CLAUDE.md', layout: 'Project instructions.', description: '', ruleTags: [], fixed: [] },
+        { path: 'CLAUDE.md', layout: 'Project instructions.', description: '', ruleTags: [], fixed: [], body: '' },
       ],
     };
 
@@ -562,5 +565,47 @@ describe('F-16 AC-053 a planned file carries the texts code writes from the inpu
     expect(fixedOf(plan, 'CLAUDE.md')).toEqual([]);
     expect(fixedOf(plan, '.claude/agents/build-agent.md')).toEqual([]);
     expect(fixedOf(plan, '.claude/rules/alpha.md')).toEqual([]);
+  });
+});
+
+describe('F-16 AC-056 a planned file carries the body the user wrote, as input', () => {
+  function withBodies(): ProjectConfig {
+    const config = configWith([flowOf('ea365500-e6ec-5064-90ea-fb6cc4bb49d6')], RULES);
+    const [flow] = config.pipeline.flows;
+    if (flow === undefined) throw new Error('the fixture has a flow');
+    const blocks = flow.blocks.map((block) =>
+      block.kind === 'agent' ? { ...block, body: 'Run the build.\nThen report.' } : block,
+    );
+    return {
+      ...config,
+      pipeline: {
+        ...config.pipeline,
+        body: 'The pipeline body.',
+        flows: [{ ...flow, body: 'The flow body.', blocks }],
+      },
+    };
+  }
+
+  it('F-16 AC-056 gives the body of the pipeline, the flow and the Agent block to their files', () => {
+    const plan = planOf(withBodies(), TEMPLATES);
+    expect(fileAt(plan, '.claude/commands/pipeline.md').body).toBe('The pipeline body.');
+    expect(fileAt(plan, '.claude/commands/build.md').body).toBe('The flow body.');
+    expect(fileAt(plan, '.claude/agents/build-agent.md').body).toBe('Run the build.\nThen report.');
+  });
+
+  it('F-16 AC-056 gives an empty body to a base or rule file, and to a body of only spaces (negative case)', () => {
+    const config = withBodies();
+    const blank: ProjectConfig = { ...config, pipeline: { ...config.pipeline, body: '  \n ' } };
+    const plan = planOf(blank, TEMPLATES);
+    expect(fileAt(plan, 'CLAUDE.md').body).toBe('');
+    expect(fileAt(plan, '.claude/rules/alpha.md').body).toBe('');
+    expect(fileAt(plan, '.claude/commands/pipeline.md').body).toBe('');
+  });
+
+  it('F-16 AC-056 gives a body with a placeholder as typed, without filling it (F-05 AC-023)', () => {
+    const config = withBodies();
+    const body = 'Write to {{agentName}} and read {{ruleText}} and {{unknown}}.';
+    const plan = planOf({ ...config, pipeline: { ...config.pipeline, body } }, TEMPLATES);
+    expect(fileAt(plan, '.claude/commands/pipeline.md').body).toBe(body);
   });
 });

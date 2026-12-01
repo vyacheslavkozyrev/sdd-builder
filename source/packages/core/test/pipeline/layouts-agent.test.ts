@@ -128,16 +128,15 @@ describe('F-05 layouts: the agent file layout', () => {
     expect(render(agentOf()).includes('tools:')).toBe(false);
   });
 
-  it('F-05 AC-020 writes the body under an Instructions heading after Purpose, with its line breaks kept', () => {
+  it('F-16 AC-056 writes an Instructions heading after Purpose for the model, and never copies the body', () => {
     const text = render(agentOf({ body: 'First line.\n\nSecond line.' }));
-    expect(text).toContain(
-      '## Purpose\n\nReviews the plan.\n\n## Instructions\n\nFirst line.\n\nSecond line.\n\n## Arguments',
-    );
+    expect(text).toContain('## Purpose\n\nReviews the plan.\n\n## Instructions\n\n## Arguments');
+    expect(text).not.toContain('First line.');
   });
 
-  it('F-05 AC-020 writes no Instructions section when the body is missing or blank', () => {
-    expect(render(agentOf()).includes('## Instructions')).toBe(false);
-    expect(render(agentOf({ body: '  \n \n' })).includes('## Instructions')).toBe(false);
+  it('F-16 AC-056 writes the Instructions heading also when the body is missing or blank', () => {
+    expect(render(agentOf()).includes('## Instructions')).toBe(true);
+    expect(render(agentOf({ body: '  \n \n' })).includes('## Instructions')).toBe(true);
   });
 
   it('F-05 AC-021 amended 2026-11-24 writes no Reads or Writes section: the Arguments section is followed by Rule tags', () => {
@@ -165,11 +164,6 @@ describe('F-05 layouts: the agent file layout', () => {
     expect(section(render(agentOf({ ruleTags: [] })), '## Rule tags')).toEqual(['', 'none', '']);
   });
 
-  it('F-05 AC-023 writes a placeholder in the body as typed, without filling it a second time', () => {
-    const body = 'Write to {{agentName}} and read {{ruleText}} and {{unknown}}.';
-    expect(render(agentOf({ body }))).toContain(`## Instructions\n\n${body}\n\n## Arguments`);
-  });
-
   it('F-05 AC-023 writes a placeholder in the description as typed, without filling it a second time', () => {
     expect(render(agentOf({ description: 'Checks {{agentName}}.' }))).toContain('\n\nChecks {{agentName}}.\n');
   });
@@ -187,6 +181,8 @@ describe('F-05 layouts: the agent file layout', () => {
         '## Purpose',
         '',
         'Reviews the plan.',
+        '',
+        '## Instructions',
         '',
         '## Arguments',
         'No arguments',

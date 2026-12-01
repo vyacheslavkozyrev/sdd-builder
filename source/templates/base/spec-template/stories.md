@@ -1,6 +1,6 @@
 # User Stories — [Feature name] ([feature id])
 
-Feature entry: the feature's line in the project's feature list, if there is one.
+Feature entry: the feature's entry in `spec/documents/features.md`.
 Requirements owned by this feature: [IDs, or "none yet"]
 
 ## Out of Scope

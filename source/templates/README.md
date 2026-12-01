@@ -79,12 +79,12 @@ Base files (base layouts, listed in `source/templates/base/manifest.json`, which
 | `ruleList` | one bullet per rule: its rule file and its title |
 | `phaseRows` | one Phase Status row per flow for the progress template, in the order of the `next` links: the flow's name and command, `⏳ Pending`, an empty date, and a note when the process stops for approval at the end of the flow (F-16 AC-054) |
 | `processDiagram` | the Mermaid flowchart of the process, written alone on its line inside the `mermaid` fence of `process.md` (described below) |
-| `projectName` | the project's name from the brief (inline; `Unnamed project` when the brief has none), in the headings of `idea.md` and `architecture.md` and in the Project section of `CLAUDE.md` |
+| `projectName` | the project's name from the brief (inline; `Unnamed project` when the brief has none), in the headings of `idea.md`, `architecture.md` and `features.md` and in the Project section of `CLAUDE.md` |
 | `stackList` | one bullet per stack part the brief gives (`- Language: Swift`, then framework, platform, build tool and test framework), in that order; a blank part is left out |
 
-A manifest entry may also have a `description`: what the model writes in that file, sent with the file as its description (F-16 AC-049, AC-050 and AC-053). `CLAUDE.md`, `process.md`, the plan and progress templates, `idea.md` and `architecture.md` have one; the stories template has none. In `process.md` the model writes one paragraph per flow under What each flow does; in the plan template it says how a task goes through the user's process (F-16 AC-054).
+A manifest entry may also have a `description`: what the model writes in that file, sent with the file as its description (F-16 AC-049, AC-050, AC-053 and AC-055). `CLAUDE.md`, `process.md`, the plan and progress templates, `idea.md`, `architecture.md` and `features.md` have one; the stories template has none. In `process.md` the model writes one paragraph per flow under What each flow does; in the plan template it says how a task goes through the user's process (F-16 AC-054).
 
-The values of `processFlows`, `processDiagram`, `stackList`, `flowSteps`, `pipelineFlows` and `phaseRows` are facts of the user's input written by code. They go to the model as the file's fixed texts, and a reply that does not keep each of them as written fails the check (F-16 AC-053). A custom layout that uses one of them gets the same check. The model writes the sections of `idea.md` and `architecture.md` from the brief, under the headings of their layouts.
+The values of `processFlows`, `processDiagram`, `stackList`, `flowSteps`, `pipelineFlows` and `phaseRows` are facts of the user's input written by code. They go to the model as the file's fixed texts, and a reply that does not keep each of them as written fails the check (F-16 AC-053). A custom layout that uses one of them gets the same check. The model writes the sections of `idea.md` and `architecture.md` from the brief, and the feature list of `features.md` (F-01, F-02 …) from the idea, under the headings of their layouts.
 
 `processDiagram` is the Mermaid flowchart of the process, written alone on its line inside the `mermaid` fence in `process.md`. The first line is `flowchart`, then one node per flow in `next` order (ids `F1`, `F2` and so on, labelled with the flow's name, with ` approval` at the end of the label when approval is on), then one unlabelled edge per `next` link. A line break in a flow name becomes a space, and a double quote, a square bracket, a brace, a pipe or a hash is written as a Mermaid entity code. Conditions and retry routes are not drawn.
 
@@ -105,3 +105,4 @@ Each layout file and the path it writes. The command file names come from the fl
 | `base/spec-template/progress.md` | `spec/specifications/F-00-template/progress.md` |
 | `base/idea.md` | `spec/documents/idea.md` |
 | `base/architecture.md` | `spec/documents/architecture.md` |
+| `base/features.md` | `spec/documents/features.md` |

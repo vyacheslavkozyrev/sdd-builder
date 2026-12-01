@@ -114,7 +114,7 @@ describe('F-16 AC-050 CLAUDE.md names the project, its documents and its stack',
       [
         '## Project',
         '',
-        'Project name: Drive and Guide. The idea is in `spec/documents/idea.md` and the architecture in `spec/documents/architecture.md`. The stack:',
+        'Project name: Drive and Guide. The idea is in `spec/documents/idea.md`, the feature list in `spec/documents/features.md` and the architecture in `spec/documents/architecture.md`. The stack:',
         '- Language: Swift',
       ].join('\n'),
     );
@@ -157,5 +157,36 @@ describe('F-16 AC-053 process.md keeps the facts of the pipeline and adds what e
       '- Language: Swift\n- Framework: SwiftUI\n- Platform: iOS\n- Build tool: xcodebuild\n- Test framework: XCTest';
     expect(fileOf(BRIEF, ARCHITECTURE_MD).fixed).toEqual([stack]);
     expect(fileOf(BRIEF, 'CLAUDE.md').fixed).toEqual([stack]);
+  });
+});
+
+describe('F-16 AC-055 the output has a feature list written from the idea', () => {
+  const FEATURES_MD = 'spec/documents/features.md';
+
+  it('F-16 AC-055 plans features.md with the project name and the headings Features and Order', () => {
+    expect(fileOf(BRIEF, FEATURES_MD).layout).toBe('# Drive and Guide features\n\n## Features\n\n## Order\n');
+  });
+
+  it('F-16 AC-055 its description asks for one numbered feature per main feature of the idea, and the build order', () => {
+    const description = fileOf(BRIEF, FEATURES_MD).description;
+    expect(description).toContain("from the brief's idea");
+    expect(description).toContain('one entry per main feature of the idea, numbered F-01, F-02');
+    expect(description).toContain('the features it depends on');
+    expect(description).toContain('Under Order, the order to build the features in');
+    expect(description).toContain('Add no feature the idea does not name.');
+  });
+
+  it('F-16 AC-055 a reply without the Features or the Order heading fails the check (negative case)', () => {
+    const file = fileOf(BRIEF, FEATURES_MD);
+    expect(
+      checkReply({ files: [file] }, new Map([[FEATURES_MD, '# Drive and Guide features\n\n## Features\n']])),
+    ).toEqual([{ path: FEATURES_MD, message: 'is missing the heading "## Order"' }]);
+  });
+
+  it('F-16 AC-055 CLAUDE.md links to it, and the stories template names it as the feature entry', () => {
+    expect(fileOf(BRIEF, 'CLAUDE.md').layout).toContain('the feature list in `spec/documents/features.md`');
+    expect(fileOf(BRIEF, 'spec/specifications/F-00-template/stories.md').layout).toContain(
+      "Feature entry: the feature's entry in `spec/documents/features.md`.",
+    );
   });
 });

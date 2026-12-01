@@ -69,7 +69,7 @@ Paths are relative to the repository root. Web tests live in `source/apps/web/te
 - [x] T037 [Core] [API] The plan carries the process (`PlannedProcess` in `generate/plan.ts`: the pipeline, each flow in run order with its steps, each rule); the generation request sends brief, process, files; the prompt says how commands and agents are written from the process. Tests `F-16 AC-052`. Covers AC-052
 - [x] T038 [Core] [Templates] [API] A planned file carries its fixed texts (`fixed` in `PlannedFile`, from the values that code writes); the reply check refuses a reply that lacks one; `process.md` gains "What each flow does" with a manifest description. Tests `F-16 AC-053`. Covers AC-053
 - [x] T039 [Templates] [Core] The spec templates follow the pipeline: a `phaseRows` base value (one row per flow), no fixed text of another process in `plan.md` and `progress.md`, and manifest descriptions for both. Tests `F-16 AC-054`. Covers AC-054
-- [ ] T040 [Templates] `spec/documents/features.md` base layout and description; `CLAUDE.md` and the stories template name it. Tests `F-16 AC-055`. Covers AC-055
+- [x] T040 [Templates] `spec/documents/features.md` base layout and description; `CLAUDE.md` and the stories template name it. Tests `F-16 AC-055`. Covers AC-055
 
 ## Rationale
 

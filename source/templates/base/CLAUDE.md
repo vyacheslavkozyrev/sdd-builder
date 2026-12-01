@@ -4,7 +4,7 @@ This project is built with a spec-driven process. The process and its flows are 
 
 ## Project
 
-Project name: {{projectName}}. The idea is in `spec/documents/idea.md` and the architecture in `spec/documents/architecture.md`. The stack:{{stackList}}
+Project name: {{projectName}}. The idea is in `spec/documents/idea.md`, the feature list in `spec/documents/features.md` and the architecture in `spec/documents/architecture.md`. The stack:{{stackList}}
 
 ## Running the process
 
